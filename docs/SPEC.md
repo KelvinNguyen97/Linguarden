@@ -1,75 +1,76 @@
-# Jptest — Product & Technical Specification
+# Product & Technical Specification
 
-> Status: **Draft v0.2** · Last updated: 2026-11-28
-> v0.2 adds the platform, account, language and AI-access decisions from review round 1 (see §13).
-> Remaining open questions are in §12. Items marked *(proposed)* are defaults that still need confirmation.
+> Working title: **Jptest** (to be renamed, see §12 Q1)
+> Status: **Draft v0.3** · Last updated: 2026-11-28
+> v0.3: languages now depend on the chosen model, one AI provider at a time, more mobile AI options, GitHub distribution, MIT license. See the decision log (§13).
 
 ---
 
 ## 1. Vision
 
-A cross-platform app for **studying and testing foreign languages with AI**. **Japanese is the flagship language**, and the app supports the **10 most widely spoken languages** both as languages to study and as interface/explanation languages.
+A cross-platform, open-source app for **studying and testing any language with AI**. It started with Japanese, and Japanese remains the first language with full built-in content.
 
-The app **does not run its own AI or require pay-per-use API keys**. It **uses AI the learner already has access to**: a chat subscription they already pay for (e.g. ChatGPT, Claude), a free AI service, or a local model on desktop. When the provider refuses (limit reached, offline, login expired), the app explains what happened and keeps working offline.
+The app **does not run its own AI or sell AI access**. The learner connects **one AI provider** they already have (a chat subscription, a free AI service, a local model on desktop, or a model built into their phone) and **chooses the model**. Which languages can be studied depends on **what that model can actually do**. The app checks this instead of shipping a fixed list.
 
 ### 1.1 Goals
 - G1. Learn: vocabulary, characters, grammar and reading, with AI explanations.
 - G2. Retain: spaced repetition (SRS) so reviewed items stay in long-term memory.
-- G3. Test: quizzes, placement tests and mock exams (JLPT, HSK, DELE, …) with graded, explained results.
-- G4. Practise output: free writing and conversation, corrected by AI.
-- G5. Provider freedom: the learner picks the AI source; nothing is locked to one vendor.
-- G6. Fully on-device: no account, no sync, no backend; all history stays on the device.
-- G7. Offline-first: reviews and stored content work without network or AI.
+- G3. Test: quizzes, placement tests and mock exams, graded and explained.
+- G4. Practise output: writing and conversation, corrected by AI.
+- G5. Freedom of AI: any supported provider, any model the learner picks.
+- G6. Fully on-device: no account, no sync, no backend.
+- G7. Offline-first: reviews and saved content work without network or AI.
 
 ### 1.2 Non-goals
-- User accounts, cloud sync, or any server operated by this project.
-- Selling AI access or managing billing/quotas (the provider enforces those).
-- Social features, leaderboards.
-- Local LLMs on mobile.
+- User accounts, cloud sync, or any server run by this project.
+- Selling AI access or enforcing budgets (providers enforce their own limits).
+- Using several AI providers at the same time.
+- Downloading and running LLMs on mobile (models built into the phone's OS are a separate case, §6.2 kind D).
 - Handwriting recognition and pronunciation scoring in v1.
 
 ---
 
-## 2. Platforms
+## 2. Platforms & distribution
 
 | Platform | Priority | Notes |
 |---|---|---|
-| **Windows** (10/11, x64 + arm64) | P0 | Desktop: all AI provider kinds, including local LLM. |
-| **macOS** (12+, Apple Silicon + Intel) | P0 | Same as Windows. |
-| **Android** (8.0+/API 26+) | P0 | Mobile: cloud and free providers only, no local LLM. |
-| **iOS** | P2 | After Android; same codebase. |
-| Linux | P2 | Comes almost for free with the desktop stack; not a test target. |
+| **Windows** 10/11 | P0 | All provider kinds. |
+| **macOS** 12+ | P0 | All provider kinds. |
+| **Android** 8.0+ | P0 | Hosted, keyless, on-device OS model, or desktop relay (§6.2). |
+| **iOS** | P2 | Same codebase, after Android. |
+| Linux | P2 | Built by CI, not a test target. |
 
-Each install is independent. Data moves between devices only via **manual export/import of a backup file** (§7).
+**Distribution: GitHub Releases** only (P0):
+- **Windows:** `.msi` / `.exe`. Without a code-signing certificate, SmartScreen shows a warning ("More info → Run anyway").
+- **macOS:** `.dmg` (universal). Unsigned/unnotarized, so Gatekeeper blocks the first launch. The README gives the steps (right-click → Open, or System Settings → Privacy & Security → Open Anyway). Optional later: an Apple Developer ID for notarization.
+- **Android:** signed `.apk` (sideload, "Install unknown apps"). Optional later: F-Droid, Google Play.
+- Because the app is not sandboxed by the Mac App Store, it can run external CLIs (§6.2 kind A).
+- In-app update check reads the latest GitHub Release (P1).
+
+Each install is independent. Data moves between devices only by **manual backup export/import** (§7).
 
 ---
 
 ## 3. Languages
 
-### 3.1 Supported languages *(proposed list — confirm in §12)*
-Ranked by total speakers, with Japanese added as the flagship:
+### 3.1 No fixed list: capability-driven
+- The learner can choose **any language** (BCP 47 code, e.g. `ja`, `zh-Hans`, `pt-BR`, `vi`) as:
+  - **Target language**: what they study (several allowed), and
+  - **Explanation language**: the language AI explanations and feedback are written in.
+- Before a language is used with AI, the app runs a **language capability check** against the current model (§6.5). The result decides whether that language is *Supported*, *Limited* or *Not supported by this model*.
+- Changing provider or model re-checks the languages in use.
 
-| # | Language | Script(s) | Level framework | Special handling |
-|---|---|---|---|---|
-| ★ | **Japanese** | Kana, Kanji | JLPT N5–N1 | furigana, romaji→kana input, kanji readings, stroke order |
-| 1 | English | Latin | CEFR A1–C2 | — |
-| 2 | Mandarin Chinese | Hanzi (Simplified; Traditional toggle) | HSK 1–9 | pinyin with tone marks, tone input (`ni3` → nǐ) |
-| 3 | Hindi | Devanagari | CEFR | transliteration toggle |
-| 4 | Spanish | Latin | CEFR / DELE | accent-insensitive matching option |
-| 5 | Arabic (MSA) | Arabic, RTL | CEFR | RTL layout, optional harakat (vowel marks) |
-| 6 | French | Latin | CEFR / DELF | accent-insensitive option |
-| 7 | Bengali | Bengali | CEFR | transliteration toggle |
-| 8 | Portuguese | Latin | CEFR | BR/PT variant setting |
-| 9 | Russian | Cyrillic | CEFR / TORFL | stress marks, Latin→Cyrillic input helper |
-| 10 | Indonesian | Latin | CEFR | — |
+### 3.2 Two levels of language support
 
-Strong alternatives for the last slots: **German, Korean, Vietnamese, Urdu**. The language-pack interface (§5.2) keeps adding a language mostly a data + prompt task.
+| Level | What you get | Languages |
+|---|---|---|
+| **Enhanced** (built-in pack) | Bundled dictionary/seed content usable offline, level framework (JLPT, HSK, CEFR…), special input & reading aids, curated exam formats. | **Japanese** first; more added over time (Chinese, Korean, Spanish… by demand). |
+| **AI-only** (generic) | Everything generated by the model: decks, quizzes, lessons, chat. Generic Unicode handling, script & text-direction detection (RTL), CEFR levels, device TTS if a voice exists. | Any language the model supports. |
 
-### 3.2 Two language roles
-- **Target language**: what the learner studies. Several per profile are allowed.
-- **Support language**: the language of the UI and AI explanations. Any supported language can be either role (e.g. Vietnamese speaker learning Japanese with explanations in Vietnamese, if Vietnamese is added).
+AI-generated decks and questions are saved locally, so even AI-only languages keep working offline once content exists.
 
-UI strings live in standard locale files; AI explanations are generated in the support language.
+### 3.3 App interface language
+UI strings ship as locale files: **English first**, and other locales are added through community translations on GitHub. This is separate from the explanation language, which can be anything the model supports.
 
 ---
 
@@ -79,141 +80,147 @@ Priority: **P0** = MVP, **P1** = next, **P2** = later.
 
 ### 4.1 Study
 - **F-S1 (P0)** Browse items by level / tag / deck; item page with reading, meaning, examples, audio (device TTS).
-- **F-S2 (P0)** "Explain this": AI explanation of an item, grammar point or sentence, in the support language, at the learner's level.
-- **F-S3 (P1)** Lessons: AI-assembled lesson on a topic (explanation → examples → mini-quiz).
-- **F-S4 (P1)** Graded reading: AI-written passages that use mostly known words; tap a word to see its meaning or add it to a deck.
-- **F-S5 (P2)** Import text / subtitles → extract vocabulary into a deck.
+- **F-S2 (P0)** "Explain this": AI explanation in the explanation language, at the learner's level.
+- **F-S3 (P1)** Lessons: AI-assembled lesson (explanation → examples → mini-quiz).
+- **F-S4 (P1)** Graded reading passages; tap a word to see its meaning or add it to a deck.
+- **F-S5 (P0)** **AI deck builder**: "Make me a deck of 30 A1 Spanish food words". This is the main way content gets into AI-only languages.
+- **F-S6 (P2)** Import text / subtitles → extract vocabulary.
 
 ### 4.2 Spaced repetition
-- **F-R1 (P0)** Daily review queue scheduled with **FSRS** (Again / Hard / Good / Easy).
-- **F-R2 (P0)** Typed answers with fuzzy matching, plus per-language input helpers (romaji→kana, pinyin tones, …).
+- **F-R1 (P0)** Daily review queue with **FSRS** scheduling.
+- **F-R2 (P0)** Typed answers with fuzzy matching; input helpers for Enhanced languages (romaji→kana for Japanese).
 - **F-R3 (P0)** Daily limits for new cards and reviews.
-- **F-R4 (P1)** Leech handling: cards that keep failing get an AI mnemonic and extra example sentences.
-- **F-R5 (P2)** Anki `.apkg` / CSV import & export.
+- **F-R4 (P1)** Leech handling with AI mnemonics.
+- **F-R5 (P2)** Anki / CSV import & export.
 
 ### 4.3 Testing
-- **F-T1 (P0)** Quick quiz: pick level, topic, question types and count → AI writes the questions → instant grading with explanations.
-- **F-T2 (P0)** MVP question types: multiple choice, cloze (fill in the blank), reading (e.g. kanji→kana), meaning, translation (free text, AI-graded).
-- **F-T3 (P1)** More types: sentence reordering, particle/preposition choice, listening (TTS → question), error correction, conjugation drills.
-- **F-T4 (P1)** Mock exam: exam-style sections, timer, section scores, estimated pass/fail.
-- **F-T5 (P1)** Placement test that estimates level and seeds the learner profile.
-- **F-T6 (P1)** Weak-area drill built from the items with the worst recent accuracy.
-- **F-T7 (P0)** Every graded answer shows the correct answer and the reason; free-text answers also get a corrected version with notes on each error.
-- **F-T8 (P0)** Generated questions are saved, so a test can be reviewed or retaken without AI.
+- **F-T1 (P0)** Quick quiz: level, topic, types, count → AI generates → instant grading with explanations.
+- **F-T2 (P0)** MVP types: multiple choice, cloze, reading (Enhanced), meaning, translation (AI-graded).
+- **F-T3 (P1)** Reordering, particle/preposition choice, listening (TTS), error correction, conjugation.
+- **F-T4 (P1)** Mock exam with sections, timer and score report (exam formats from Enhanced packs; generic CEFR-style for others).
+- **F-T5 (P1)** Placement test. **F-T6 (P1)** Weak-area drill.
+- **F-T7 (P0)** Every answer is explained; free text gets a corrected version with notes on each error.
+- **F-T8 (P0)** Generated questions are saved and can be retaken offline.
 
-### 4.4 Conversation & writing
-- **F-C1 (P1)** Tutor chat in the target language with role-play scenarios, vocabulary limited to the learner's level, an inline-corrections toggle, and reading aids (furigana/pinyin).
-- **F-C2 (P1)** Writing review: corrections, naturalness score, alternative phrasings.
-- **F-C3 (P2)** Voice mode: device speech-to-text in, TTS out.
+### 4.4 Conversation & writing (P1)
+- **F-C1** Tutor chat with role-play scenarios, level-limited vocabulary, and a corrections toggle.
+- **F-C2** Writing review. **F-C3 (P2)** Voice mode.
 
 ### 4.5 Progress
-- **F-P1 (P0)** Dashboard: reviews due, streak, items learned per level, accuracy trend.
-- **F-P2 (P1)** Breakdown per skill (vocab, characters, grammar, reading, listening) and test history.
+- **F-P1 (P0)** Dashboard: due reviews, streak, items learned, accuracy trend (per target language).
+- **F-P2 (P1)** Per-skill breakdown and test history.
 
 ### 4.6 AI connection
-- **F-A1 (P0)** Settings → AI: add one or more connections (§6), log in or connect, and a "Test connection" button.
-- **F-A2 (P0)** Choose a default connection, with optional per-task overrides (e.g. local model for question generation, subscription model for grading).
-- **F-A3 (P0)** **Clear status messages** in plain language for: usage limit reached (with reset time if the provider gives one), not logged in / session expired, no network, provider unavailable, model not installed (local). Each message offers next steps: retry, switch connection, or continue offline.
-- **F-A4 (P0)** Optional automatic **fallback order** across connections (e.g. Codex → Gemini free → offline).
-- **F-A5 (P0)** Without any working AI connection, SRS, saved tests and stored content keep working; AI-only buttons show a disabled state with the reason.
+- **F-A1 (P0)** **One active AI provider** at a time, set in Settings → AI. Switching provider replaces it; credentials for the old one are deleted unless the learner chooses to keep them.
+- **F-A2 (P0)** **Model picker**: list the models available from the chosen provider (e.g. installed Ollama models, OpenRouter model list, models offered by the CLI); the learner picks one. Show basic info where available (context size, free/paid, local/remote).
+- **F-A3 (P0)** "Test connection" button; runs a tiny request and the language check (§6.5) for the learner's languages.
+- **F-A4 (P0)** **Clear status messages**: limit reached (with reset time if known), not logged in / session expired, no network, provider down, model missing, **language not supported by this model**. Each offers: retry, pick another model, change provider, or continue offline.
+- **F-A5 (P0)** With no working AI, SRS and saved content keep working; AI buttons show the reason they're disabled.
 
 ---
 
-## 5. Content & language packs
+## 5. Content & Enhanced packs
 
-### 5.1 Seed content (bundled, offline)
-Open datasets, whose licenses must be followed and credited in an About screen:
+### 5.1 Seed content (Enhanced packs, offline)
+Open datasets, credited in an About screen and kept under their own licenses (§12.2):
 - **Japanese:** JMdict (vocab), KANJIDIC2 (kanji), KanjiVG (stroke order): CC BY-SA.
-- **Chinese:** CC-CEDICT (CC BY-SA), Make Me a Hanzi stroke data (LGPL/Arphic, check terms).
-- **Multilingual sentences:** Tatoeba (CC BY 2.0 FR).
-- **Frequency lists / other languages:** Wiktionary-derived data (CC BY-SA) or similar; chosen per pack.
+- **Sentences (multilingual):** Tatoeba (CC BY 2.0 FR).
+- Later packs choose their sources (e.g. CC-CEDICT for Chinese).
 
-Large packs are **downloaded on demand**, one language at a time, so the mobile app stays small.
+Packs download on demand to keep the app small.
 
-### 5.2 Language-pack interface
-Each pack provides: scripts and fonts, level framework, answer normalizer (variants, accents, width), input helper, reading-aid renderer (furigana / pinyin / stress / harakat), text direction, seed-data loader, and prompt fragments (grammar terminology, exam formats).
+### 5.2 Pack interface
+Scripts & fonts, level framework, answer normalizer, input helper, reading-aid renderer (furigana/pinyin/…), text direction, seed loader, prompt fragments (terminology, exam formats). AI-only languages use a **generic pack** with Unicode-based defaults.
 
 ---
 
 ## 6. AI layer
 
-### 6.1 Principle
-The app is a **client of the learner's own AI access**. It never ships or resells API credit, never runs a backend, and never stores AI credentials outside the device's secure storage.
+### 6.1 Principles
+- Client of the learner's own AI access; no backend, no resold credit.
+- **Exactly one active connection**, with a model the learner chooses.
+- Only **official clients and official/legitimate free services**. No reverse-engineered or scraping "free GPT" tools, and no shared or leaked keys (D7).
 
-### 6.2 Connection kinds
+### 6.2 Provider kinds
 
-| Kind | Desktop | Android/iOS | How it works | Status |
+| Kind | Desktop | Mobile | Description | Priority |
 |---|---|---|---|---|
-| **A. Subscription via official CLI** | ✅ | ❌ | The app runs the vendor's official command-line agent, which the learner has signed into with their subscription: **OpenAI Codex CLI** (ChatGPT plan) and **Claude Code** (Claude Pro/Max). The app calls it in non-interactive mode, passes the prompt, and reads JSON output. Usage counts against the learner's plan. | P0 |
-| **B. Free hosted models** | ✅ | ✅ | Providers with a no-cost tier, e.g. **Google Gemini**, **OpenRouter `:free` models**, **Groq**, **Mistral**. Usually needs a **free key** the learner gets once from the provider's site and pastes in; no payment. | P0 |
-| **C. Local model** | ✅ | ❌ | Talks to **Ollama** or **LM Studio** on `localhost` (OpenAI-compatible API). The app can detect them, list installed models, and suggest a model sized for the machine. | P0 |
-| **D. Bring-your-own API key** | ✅ | ✅ | Optional for power users: pay-as-you-go keys for Claude / OpenAI / Gemini. Off by default. | P2 |
-| **E. Phone uses desktop's AI over LAN** | — | ✅ | The Android app pairs with the desktop app on the same Wi-Fi (QR code) and sends AI requests through it, so a phone can use a subscription CLI or local model. Only AI requests travel; learning data stays on each device (not sync). | P2 *(proposed)* |
+| **A. Subscription via official CLI** | ✅ | ❌ | Runs **OpenAI Codex CLI** (ChatGPT plan) or **Claude Code** (Claude Pro/Max) in non-interactive mode. Usage counts against the learner's plan. *Terms of use & CLI flags to be verified in Phase 0.* | P0 |
+| **B. Hosted provider, free tier, sign-in** | ✅ | ✅ | **OpenRouter** with **"Sign in with OpenRouter"** (OAuth PKCE: the learner logs in on the OpenRouter site and the app receives a key automatically, no copy-paste), filtered to free models. Also free-tier keys for **Google Gemini**, **Groq**, **Mistral**, **GitHub Models** (free with a GitHub account). | P0 |
+| **C. Local model** | ✅ | ❌ | **Ollama** / **LM Studio** on `localhost`; auto-detect, list installed models. | P0 |
+| **D. On-device OS model** | ❌ | ✅ | The model built into the phone's OS, nothing to download: **Gemini Nano** via Android AICore / ML Kit GenAI on supported phones; **Apple Foundation Models** on iOS (Apple Intelligence devices). Free, offline, private, but small: the language check (§6.5) decides what it can handle. | P1 |
+| **E. Desktop relay** | — | ✅ | The phone pairs with the learner's own desktop app (QR code) and sends AI requests through it, so the phone can use the desktop's subscription CLI or local model. Works on the same Wi-Fi; over the internet via the learner's own private network (e.g. Tailscale). Only AI requests travel, learning data stays on each device. | P1 |
+| **F. Keyless community gateway** | ✅ | ✅ | Open-source services that offer free text models with no key (e.g. **Pollinations.ai**). Zero setup, but rate-limited, quality varies, and prompts go to a third party. Shown with a clear privacy note. *Terms & reliability to be evaluated in Phase 0.* | P1 *(if evaluation passes)* |
+| **G. Bring-your-own API key** | ✅ | ✅ | Pay-as-you-go keys (Claude, OpenAI, Gemini) for power users. | P2 |
 
-**Not supported: reverse-engineered "free GPT" projects** (tools that scrape the ChatGPT/Claude websites or share stolen keys). They break the providers' terms, change without warning, can leak the learner's data, and would likely get the app removed from Google Play / the App Store. Only **official clients and official free tiers** are allowed.
+**Mobile setup, easiest first:** F (no setup at all) → D (if the phone supports it) → B with "Sign in with OpenRouter" (one login) → E (use your desktop's subscription or local model).
 
-> **Mobile implication:** subscription CLIs (kind A) only run on desktop. On Android, a no-API-cost setup means **kind B (free tier with a free key)**, or later kind E. If this does not match what you had in mind, see open question Q1.
+Mobile can also use **content made on desktop**: build decks and question banks on desktop with a strong model, export them as a content file, and import it on the phone to study offline (same mechanism as backup, §7).
 
 ### 6.3 Provider abstraction
 ```ts
-interface AIConnection {
-  id: string;
-  kind: 'cli-codex' | 'cli-claude' | 'free-hosted' | 'local' | 'byok' | 'lan-relay';
-  capabilities: { streaming: boolean; jsonMode: boolean; maxContext: number };
-  run(task: AITask, input: TaskInput, signal: AbortSignal): AsyncIterable<AIEvent>;
-  status(): Promise<ConnectionStatus>;   // ok | not_logged_in | limit_reached | offline | unavailable
+interface AIProvider {
+  kind: 'cli-codex' | 'cli-claude' | 'hosted' | 'local' | 'os-model' | 'relay' | 'gateway' | 'byok';
+  listModels(): Promise<ModelInfo[]>;
+  status(): Promise<ConnectionStatus>;  // ok | not_logged_in | limit_reached | offline | unavailable | model_missing
+  run(req: AIRequest, signal: AbortSignal): AsyncIterable<AIEvent>;
 }
 ```
-- Each provider's errors map to a common set of **status codes**, which drive F-A3 messages.
-- **CLI adapters** (desktop): spawn process with a timeout, no shell interpolation, prompt via stdin, run in a sandboxed temp working directory with tool use / file editing disabled, parse JSON output, detect "not logged in" and "usage limit" from exit code / output.
-- **HTTP adapters**: official SDK or REST per provider; local = OpenAI-compatible endpoint.
+- Provider errors map to the common `ConnectionStatus` codes, which drive F-A4.
+- **CLI adapters:** spawn without a shell, prompt via stdin, timeout, temporary sandbox directory, tools/file edits disabled, JSON output parsed, login/limit states detected from exit code/output.
+- **HTTP adapters:** official SDK or REST per provider; local and most gateways use the OpenAI-compatible API format.
 
 ### 6.4 AI tasks
-Each task = a versioned prompt template (`prompts/<task>/<version>.md`) + a JSON Schema for the output + a default "tier" (light / strong).
+Each task = versioned prompt (`prompts/<task>/<version>.md`) + JSON Schema for the output.
+`generate_exercises`, `grade_free_text`, `explain`, `build_deck`, `tutor_chat`, `generate_passage`, `mnemonic`, `language_check`.
 
-| Task | Output | Tier |
-|---|---|---|
-| `generate_exercises` | exercises[] (type, prompt, options, answer, explanation, level, item refs) | light |
-| `grade_free_text` | score, verdict, errors[] (span, type, fix, note), corrected text | strong |
-| `explain` | markdown explanation + examples | strong |
-| `tutor_chat` | reply + corrections[] | strong |
-| `generate_passage` | text + glossary + questions | light |
-| `mnemonic` | mnemonic + example sentences | light |
+### 6.5 Language capability check
+Runs on first use of a language with the current model, after any provider/model change, or on "Re-check". It is cached per **(provider, model, language, role)**.
 
-### 6.5 Quality rules
-- Every structured reply is **validated against its schema**. If it fails: one repair retry, then a clear error. Small local and free models need this most.
-- **Objective answers are cross-checked** against bundled dictionary data (readings, meanings, pinyin); questions that disagree are dropped.
-- Learners can **report a bad question**; reported questions are hidden from future tests.
-- Prompts include the learner's level, support language, and a sample of known words, to control difficulty.
-- Request sizes stay small (batches of ~5–10 questions), so free tiers and subscription limits last longer.
+1. **Ask (in English):** "Can you read, write and explain grammar in *{language}*?" → JSON `{ can_read, can_write, can_explain, confidence, notes }`.
+2. **Probe** (models can overstate their ability, so test it): three tiny tasks:
+   - write two simple sentences in the language on a given topic;
+   - translate a given English sentence into it;
+   - answer a short question written in it (prepared probe text for common languages; otherwise generated by step 2a and back-checked).
+3. **Verify offline:** output is valid JSON; **script detection** (Unicode ranges match the language's script); **language identification** with an offline detector (e.g. CLD3 / `franc`) confirms the language.
+4. **Result:**
+   - **Supported**: self-report positive and all probes pass.
+   - **Limited**: probes pass partly or confidence is low. Usable with a warning ("answers may contain mistakes").
+   - **Not supported**: probes fail. AI features for that language are disabled with the message *"{Model} can't work in {language}. Try another model."* Saved content and offline reviews still work.
 
-### 6.6 Privacy
-- No telemetry, analytics or crash reporting by default.
-- Free-tier keys are stored in the OS keychain / Android Keystore. CLI logins are owned by the CLI itself; the app never reads them.
-- Settings → AI shows, for each connection, where data is sent (e.g. "Requests go to Google; free tiers may be used for training").
+The explanation language is checked the same way (writing ability only). Cost: one small request per language and model.
+
+### 6.6 Quality rules
+- Schema validation on every structured reply; one repair retry, then a clear error.
+- Objective answers cross-checked against pack data where it exists (Enhanced languages).
+- Report-bad-question button; reported questions are excluded.
+- Prompts include level, explanation language and sample known words.
+- Small batches (5–10 questions per request) to make free tiers and plan limits last.
+
+### 6.7 Privacy
+- No telemetry by default.
+- Keys/tokens in OS keychain / Android Keystore; CLI logins stay inside the CLI.
+- Settings → AI states where requests go and the provider's data policy in one line.
 
 ---
 
 ## 7. Data & storage
+- One **SQLite** database per device; versioned migrations.
+- **Backup/restore** to a single file (`.backup` zip of JSON + media).
+- **Content export**: decks and question banks only, for sharing between your own devices or with others.
 
-- One **SQLite** database per device, in the app's private data directory.
-- **Backup/restore:** export everything to a single file (`.jptest-backup`, zipped JSON + media) and import it on any device. This is the only way data moves between devices.
-- Schema migrations are versioned and run on startup.
-
-Initial tables:
 ```
-profiles(id, support_lang, created_at)
-target_languages(profile_id, lang_code, level, daily_new, daily_reviews)
-items(id, lang_code, type, payload_json, level, tags, source)
-decks(id, lang_code, name, kind[builtin|user|ai]) · deck_items(deck_id, item_id)
+profiles(id, ui_locale, explanation_lang, created_at)
+target_languages(profile_id, lang_tag, level, daily_new, daily_reviews)
+items(id, lang_tag, type, payload_json, level, tags, source[pack|ai|user])
+decks(id, lang_tag, name, kind) · deck_items(deck_id, item_id)
 cards(id, item_id, template, fsrs_state_json, due_at, suspended)
 reviews(id, card_id, grade, answer, elapsed_ms, reviewed_at)
-exercises(id, lang_code, type, payload_json, item_refs, connection_kind, model, prompt_version, flagged)
-tests(id, kind[quiz|mock|placement|drill], config_json, created_at) · test_exercises(test_id, exercise_id, ord)
-attempts(id, test_id, started_at, finished_at, score_json)
-answers(id, attempt_id, exercise_id, response, correct, score, feedback_json)
-chat_sessions(id, lang_code, scenario, created_at) · chat_messages(id, session_id, role, content, corrections_json)
-ai_connections(id, kind, label, config_json, secret_ref, priority)
+exercises(id, lang_tag, type, payload_json, item_refs, provider_kind, model, prompt_version, flagged)
+tests · test_exercises · attempts · answers
+chat_sessions · chat_messages
+ai_provider(id, kind, model, config_json, secret_ref)          -- single active row
+language_checks(provider_kind, model, lang_tag, role, result, details_json, checked_at)
 settings(key, value_json)
 ```
 
@@ -221,43 +228,22 @@ settings(key, value_json)
 
 ## 8. Architecture *(proposed)*
 
-**Tauri 2**: one codebase for Windows, macOS, Android (and iOS later). The UI is web (React + TypeScript), the native layer is Rust. No server.
+**Tauri 2**: one codebase for Windows, macOS, Android (iOS later); React + TypeScript UI, Rust native layer, no server.
 
 ```
-┌──────────── UI (React + TypeScript + Vite) ────────────┐
-│ Study · Review · Tests · Chat · Dashboard · Settings    │
-│ i18n (locale files) · RTL support · reading-aid render  │
-└───────────────┬─────────────────────────────────────────┘
-                │ Tauri commands / events (typed)
-┌───────────────▼─────────────────────────────────────────┐
-│ Core (TypeScript, shared): FSRS scheduler, test engine,  │
-│ answer normalizers, language packs, AI task orchestrator │
-├──────────────────────────────────────────────────────────┤
-│ Native (Rust):                                           │
-│  · SQLite (tauri-plugin-sql)  · secure storage           │
-│  · HTTP client (free hosted, local, LAN relay)           │
-│  · CLI runner — desktop only (Codex CLI, Claude Code)    │
-│  · TTS / STT bridges          · backup export/import     │
-└──────────────────────────────────────────────────────────┘
+UI (React + TS)  ──►  Core (TS): FSRS, test engine, packs, AI orchestrator, language check
+                           │
+Native (Rust): SQLite · secure storage · HTTP · CLI runner (desktop) ·
+               relay server (desktop) / relay client (mobile) · OS-model bridge (Android/iOS) · TTS
 ```
 
-Why Tauri 2 over the alternatives:
-- vs **Electron + React Native**: one codebase instead of two, and much smaller installers.
-- vs **Flutter**: the web UI makes ruby/furigana, RTL and complex text rendering simple, and the TypeScript core can be tested in Node.
+Repo layout: `apps/app` (Tauri), `packages/core`, `packages/ai`, `packages/packs/*` (ja first), `prompts/`, `docs/`.
 
-Risk: Tauri mobile is younger than its desktop support. A small Android spike happens in Phase 0 to confirm SQLite, secure storage, TTS and IME input behave before committing.
+Tauri mobile is younger than its desktop support, so Phase 0 includes an Android spike (SQLite, keystore, TTS, IME, OAuth redirect).
 
-Repo layout:
-```
-apps/app          Tauri app (UI + src-tauri)
-packages/core     domain, FSRS, test engine (pure TS, unit-tested)
-packages/ai       connection adapters, prompts, schemas
-packages/langs/*  language packs (ja first)
-prompts/          versioned prompt templates
-docs/             this spec, ADRs
-```
+Testing: Vitest for core logic, recorded-fixture tests per provider adapter and task, Playwright on desktop, manual Android checklist.
 
-Testing: Vitest (core, normalizers, FSRS), recorded-fixture tests per AI task and adapter, Playwright on the desktop build, a manual Android checklist per release.
+CI: GitHub Actions builds Windows, macOS and Android artifacts and attaches them to GitHub Releases.
 
 ---
 
@@ -265,25 +251,24 @@ Testing: Vitest (core, normalizers, FSRS), recorded-fixture tests per AI task an
 
 | Area | Requirement |
 |---|---|
-| Performance | Next review card < 100 ms; app cold start < 2 s desktop / < 3 s mid-range Android; AI replies streamed where the connection supports it. |
-| Size | Android base APK < 40 MB; language packs downloaded separately. |
+| Performance | Next card < 100 ms; cold start < 2 s desktop / < 3 s mid-range Android; streamed AI output where supported. |
+| Size | Android APK < 40 MB; packs downloaded separately. |
 | Offline | Everything except new AI generation works offline. |
-| Reliability | AI calls time out (default 60 s, configurable) and can be cancelled; failures never lose a test in progress. |
-| Accessibility | Keyboard-only review on desktop; screen-reader labels; scalable fonts (important for kanji/hanzi); WCAG AA contrast; dark mode. |
-| i18n | All UI strings externalized; RTL layout for Arabic (and Urdu if added). |
-| Security | No shell interpolation when running CLIs; secrets only in OS secure storage; network calls only to connections the learner configured. |
+| Reliability | AI calls cancellable with timeout (default 60 s); a test in progress is never lost. |
+| Accessibility | Keyboard-only review on desktop, screen-reader labels, scalable fonts, WCAG AA, dark mode. |
+| i18n | Externalized UI strings; RTL layout support. |
+| Security | No shell interpolation for CLIs; secrets only in secure storage; relay is paired and encrypted; network calls only to the configured provider. |
 
 ---
 
 ## 10. Key user flows
-
-1. **First run:** choose support language → choose target language(s) → optional placement test → set up AI (wizard detects installed Codex CLI / Claude Code / Ollama on desktop; on mobile, walks through getting a free key) or "Skip, use offline".
-2. **Daily review:** dashboard → "Review (N due)" → answer → grade → next → summary.
-3. **Quick quiz:** choose level, topic, types, count → generate (progress, cancelable) → answer → results with explanations → "add missed items to reviews".
-4. **AI limit reached mid-quiz:** questions already generated stay usable → banner "Your ChatGPT plan's limit was reached (resets in ~3 h). Switch to Gemini free / Continue with saved questions / Retry later."
-5. **Mock exam:** pick exam & level → timed sections → section report → drill suggestion.
-6. **Tutor chat:** pick scenario → converse → corrections toggle → save words to deck.
-7. **Move to a new device:** Settings → Backup → export file → import on the other device.
+1. **First run:** UI language → explanation language → target language(s) → choose AI provider (wizard detects Codex CLI / Claude Code / Ollama on desktop; offers keyless / OS model / OpenRouter sign-in / relay on mobile) → choose model → language check → optional placement test. Or "Skip, offline only".
+2. **Daily review** → due cards → summary.
+3. **Quick quiz** → generate → answer → results → add misses to reviews.
+4. **Language not supported:** learner adds Bengali → check fails on the current small local model → "Llama 3.2 3B can't work in Bengali. Try another model" → picks a bigger model → re-check passes.
+5. **Limit reached mid-quiz:** generated questions stay usable → banner with reset time and options.
+6. **Phone via desktop:** desktop Settings → "Pair a phone" shows a QR code → phone scans it → phone uses the desktop's provider.
+7. **Backup / content export** between devices.
 
 ---
 
@@ -291,30 +276,41 @@ Testing: Vitest (core, normalizers, FSRS), recorded-fixture tests per AI task an
 
 | Phase | Scope |
 |---|---|
-| **0 — Foundation** | Monorepo, CI (Windows/macOS/Android builds), Tauri shell, SQLite + migrations, i18n setup, **Android spike**, AI connection abstraction with: Codex CLI, Claude Code, one free hosted provider (Gemini), Ollama. |
-| **1 — MVP (Japanese)** | Japanese pack (N5–N4), item browser, FSRS reviews, quick quiz (F-T1/T2/T7/T8), explain, dashboard, AI status/fallback (F-A3–A5), backup/restore. Desktop + Android. |
-| **2 — Testing depth** | Mock exams, placement, weak-area drill, more question types, listening. |
-| **3 — Languages** | Remaining packs from §3.1 (Chinese and Spanish first), RTL (Arabic), all UI locales. |
-| **4 — Output skills** | Tutor chat, writing review, graded reading, leech mnemonics. |
-| **5 — Expansion** | iOS, LAN relay (kind E), BYOK, Anki import/export, voice mode. |
+| **0 — Foundation** | Monorepo, CI + GitHub Releases, Tauri shell, SQLite, i18n, Android spike. Provider abstraction + Codex CLI, Claude Code, Ollama/LM Studio, OpenRouter (OAuth). Language check. Verify CLI terms; evaluate keyless gateways. |
+| **1 — MVP** | Japanese Enhanced pack (N5–N4) + generic AI-only pack, AI deck builder, FSRS reviews, quick quiz, explain, dashboard, AI status messages, backup/restore. Desktop + Android. |
+| **2 — Mobile AI** | On-device OS model (Gemini Nano), desktop relay, keyless gateway (if approved), content export. |
+| **3 — Testing depth** | Mock exams, placement, weak-area drill, more question types, listening. |
+| **4 — Output skills** | Tutor chat, writing review, graded reading, mnemonics. |
+| **5 — Expansion** | More Enhanced packs, iOS (+ Apple Foundation Models), BYOK, Anki import/export, voice, UI translations. |
 
 **MVP acceptance criteria**
-- Installs and runs on Windows 11, macOS (Apple Silicon) and Android 10+.
-- Reviews ≥ 500 N5 items with correct FSRS scheduling across days, fully offline.
-- A 10-question N5 quiz generates and grades successfully through: Codex CLI, Claude Code, Gemini free tier, and an Ollama model (desktop); Gemini free tier (Android).
-- Usage-limit, logged-out and offline cases each show the right message (tested by simulating each).
-- ≥ 95% of generated questions pass schema validation after one repair retry, on the subscription and free hosted connections.
-- Backup from desktop restores correctly on Android and the reverse.
+- Installs from GitHub Releases on Windows 11, macOS (Apple Silicon) and Android 10+, following README steps.
+- ≥ 500 Japanese N5 items reviewed with correct FSRS scheduling across days, fully offline.
+- A 10-question quiz generates and grades through Codex CLI, Claude Code, Ollama (desktop) and OpenRouter free model (desktop + Android).
+- AI-only language works end-to-end (e.g. Spanish deck built by AI → reviewed → quizzed).
+- Language check correctly marks at least one known-unsupported (language, small model) pair as *Not supported* and one strong model as *Supported*.
+- Limit / logged-out / offline / unsupported-language cases each show the right message.
+- Backup from desktop restores on Android and the reverse.
 
 ---
 
-## 12. Open questions
+## 12. Open questions & notes
 
-1. **Mobile AI without any key:** is "get a free key once from Google/OpenRouter and paste it in" acceptable on Android? If not, the only key-free option is the LAN relay to desktop (kind E), which could move from P2 to P1.
-2. **Language list:** confirm the 10 languages in §3.1, or swap some (e.g. German, Korean, Vietnamese instead of Bengali/Hindi/Indonesian)?
-3. **Subscription CLIs:** is it OK that the desktop app needs Codex CLI / Claude Code installed separately? The setup wizard can detect them and link to their official installers; the app does not bundle them.
-4. **Distribution:** Google Play + direct download, Microsoft Store / Mac App Store, or GitHub Releases only? This affects signing and store review (App Store sandboxing can block running external CLIs, so the Mac build may need to ship outside the Mac App Store).
-5. **App name & license:** keep "Jptest"? Open source (which license) or closed? The share-alike dictionary data means derived data files must stay CC BY-SA either way.
+### 12.1 Open questions
+1. **App name.** Candidates (check GitHub, Google Play and trademarks before choosing):
+   - **Glossa**: Greek for "tongue / language"; short and neutral.
+   - **Kotoba**: Japanese 言葉 "words / language"; honours the Japanese origin.
+   - **Lingua Loop**: language + the review loop of SRS.
+   - **Polyglot AI**: descriptive, may be crowded.
+   - **OpenLingo**: open source + language.
+   - **Tutorly**: generic, tutor-focused.
+2. **Keyless gateway (kind F):** OK to offer it, given prompts go to a third-party community service? (Proposed: yes, with a privacy note, not as default.)
+3. **Relay over the internet:** support only the learner's own private network (e.g. Tailscale), or LAN only for v1?
+
+### 12.2 License
+- Project code: **MIT** (decided, D12). As the copyright holder you may choose any license for your own code.
+- Dependencies must be MIT-compatible (Tauri, React, FSRS libs are MIT/Apache-2.0). Avoid bundling GPL code.
+- Bundled **data** keeps its own license: JMdict / KANJIDIC2 / KanjiVG are **CC BY-SA**, Tatoeba **CC BY**. They ship as separate files with attribution and a `DATA_LICENSES.md`; this doesn't change the MIT license of the code.
 
 ---
 
@@ -322,10 +318,15 @@ Testing: Vitest (core, normalizers, FSRS), recorded-fixture tests per AI task an
 
 | # | Decision | Date |
 |---|---|---|
-| D1 | Platforms: desktop (Windows, macOS) + mobile (Android first, iOS later). | 2026-11-28 |
-| D2 | No accounts, no sync, no backend; all learning history stays on the device. | 2026-11-28 |
-| D3 | Support the ~10 most widely spoken languages (as target and support languages), with Japanese as flagship. | 2026-11-28 |
-| D4 | No pay-per-use API by default. AI comes from the learner's existing subscription or free AI services. | 2026-11-28 |
-| D5 | Local LLM is desktop-only. | 2026-11-28 |
-| D6 | The app enforces no budget; it reports provider limits and connection failures clearly. | 2026-11-28 |
-| D7 | Only official clients and official free tiers; no reverse-engineered/scraping "free GPT" projects. | 2026-11-28 |
+| D1 | Platforms: Windows, macOS, Android; iOS later. | 2026-11-28 |
+| D2 | No accounts, no sync, no backend; data stays on device. | 2026-11-28 |
+| D3 | ~~Fixed list of 10 languages~~ → superseded by D9. | 2026-11-28 |
+| D4 | No pay-per-use API by default; use the learner's subscription or free AI. | 2026-11-28 |
+| D5 | Downloaded local LLMs are desktop-only. | 2026-11-28 |
+| D6 | No budget enforcement; clear messages on limits and failures. | 2026-11-28 |
+| D7 | Only official clients and legitimate free services; no scraping/reverse-engineered tools or shared keys. | 2026-11-28 |
+| D8 | One active AI provider at a time; learner picks the model. | 2026-11-28 |
+| D9 | Any language allowed; availability decided by a per-model language capability check. | 2026-11-28 |
+| D10 | Distribution via GitHub Releases (unsigned at first, with install steps). | 2026-11-28 |
+| D11 | Rename the app to something language-neutral (name TBD). | 2026-11-28 |
+| D12 | Code license: MIT; bundled data keeps its own licenses. | 2026-11-28 |

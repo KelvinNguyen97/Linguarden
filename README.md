@@ -1,5 +1,7 @@
-# Jptest
+# Jptest (working title)
 
-On-device app (Windows, macOS, Android) for studying and testing Japanese and other major languages with AI, using your own AI subscription, free AI tiers, or a local model.
+Open-source, on-device app (Windows, macOS, Android) for studying and testing any language with AI. Bring your own AI: a subscription, a free AI service, a local model, or your phone's built-in model.
 
 See [docs/SPEC.md](docs/SPEC.md) for the specification.
+
+License: [MIT](LICENSE). Bundled language data keeps its own licenses.
