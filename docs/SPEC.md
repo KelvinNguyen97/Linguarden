@@ -1,8 +1,8 @@
 # Product & Technical Specification
 
-> Working title: **Jptest** (to be renamed, see §12 Q1)
-> Status: **Draft v0.3** · Last updated: 2026-11-28
-> v0.3: languages now depend on the chosen model, one AI provider at a time, more mobile AI options, GitHub distribution, MIT license. See the decision log (§13).
+> Working title: **Jptest** (rename pending, see §12 Q1)
+> Status: **Draft v0.4** · Last updated: 2026-11-28
+> v0.4: the app is built on **Google Gemini**, each device has its own AI setup (no desktop↔phone link), and the name check results are in §12.
 
 ---
 
@@ -10,67 +10,64 @@
 
 A cross-platform, open-source app for **studying and testing any language with AI**. It started with Japanese, and Japanese remains the first language with full built-in content.
 
-The app **does not run its own AI or sell AI access**. The learner connects **one AI provider** they already have (a chat subscription, a free AI service, a local model on desktop, or a model built into their phone) and **chooses the model**. Which languages can be studied depends on **what that model can actually do**. The app checks this instead of shipping a fixed list.
+The app is **built on Google Gemini**. The learner connects their own Gemini access (a **free Gemini API key** from Google AI Studio, or the **on-device Gemini Nano** on supported Android phones) and **chooses the Gemini model**. Which languages can be studied depends on **what that model can do**. The app checks this instead of shipping a fixed list.
 
 ### 1.1 Goals
 - G1. Learn: vocabulary, characters, grammar and reading, with AI explanations.
-- G2. Retain: spaced repetition (SRS) so reviewed items stay in long-term memory.
+- G2. Retain: spaced repetition (SRS).
 - G3. Test: quizzes, placement tests and mock exams, graded and explained.
 - G4. Practise output: writing and conversation, corrected by AI.
-- G5. Freedom of AI: any supported provider, any model the learner picks.
+- G5. Free to use: works on Gemini's free tier; no payment needed.
 - G6. Fully on-device: no account, no sync, no backend.
 - G7. Offline-first: reviews and saved content work without network or AI.
 
 ### 1.2 Non-goals
 - User accounts, cloud sync, or any server run by this project.
-- Selling AI access or enforcing budgets (providers enforce their own limits).
-- Using several AI providers at the same time.
-- Downloading and running LLMs on mobile (models built into the phone's OS are a separate case, §6.2 kind D).
+- Any link between the desktop app and the phone app: each device is set up and used on its own.
+- Selling AI access or enforcing budgets.
+- AI providers other than Gemini in v1 (the code stays provider-neutral so others *could* be added later, §6.6).
 - Handwriting recognition and pronunciation scoring in v1.
 
 ---
 
 ## 2. Platforms & distribution
 
-| Platform | Priority | Notes |
+| Platform | Priority | AI options |
 |---|---|---|
-| **Windows** 10/11 | P0 | All provider kinds. |
-| **macOS** 12+ | P0 | All provider kinds. |
-| **Android** 8.0+ | P0 | Hosted, keyless, on-device OS model, or desktop relay (§6.2). |
-| **iOS** | P2 | Same codebase, after Android. |
-| Linux | P2 | Built by CI, not a test target. |
+| **Windows** 10/11 | P0 | Gemini API (free key) |
+| **macOS** 12+ | P0 | Gemini API (free key) |
+| **Android** 8.0+ | P0 | Gemini API (free key); Gemini Nano on supported phones (P1) |
+| **iOS** | P2 | Gemini API (free key) |
+| Linux | P2 | Gemini API (free key); built by CI, not a test target |
 
-**Distribution: GitHub Releases** only (P0):
-- **Windows:** `.msi` / `.exe`. Without a code-signing certificate, SmartScreen shows a warning ("More info → Run anyway").
-- **macOS:** `.dmg` (universal). Unsigned/unnotarized, so Gatekeeper blocks the first launch. The README gives the steps (right-click → Open, or System Settings → Privacy & Security → Open Anyway). Optional later: an Apple Developer ID for notarization.
-- **Android:** signed `.apk` (sideload, "Install unknown apps"). Optional later: F-Droid, Google Play.
-- Because the app is not sandboxed by the Mac App Store, it can run external CLIs (§6.2 kind A).
-- In-app update check reads the latest GitHub Release (P1).
+**Distribution: GitHub Releases.**
+- **Windows** `.msi`/`.exe`: unsigned at first, so SmartScreen warns ("More info → Run anyway").
+- **macOS** `.dmg`: unsigned/unnotarized, so the first launch needs right-click → Open, or System Settings → Privacy & Security → Open Anyway. The README documents both.
+- **Android** signed `.apk`: sideloaded with "Install unknown apps".
+- In-app "new version available" check against GitHub Releases (P1).
 
-Each install is independent. Data moves between devices only by **manual backup export/import** (§7).
+Each install is independent. The learner can optionally move their own data with a **backup file** (§7); no AI settings or keys are included in it.
 
 ---
 
 ## 3. Languages
 
-### 3.1 No fixed list: capability-driven
-- The learner can choose **any language** (BCP 47 code, e.g. `ja`, `zh-Hans`, `pt-BR`, `vi`) as:
-  - **Target language**: what they study (several allowed), and
-  - **Explanation language**: the language AI explanations and feedback are written in.
-- Before a language is used with AI, the app runs a **language capability check** against the current model (§6.5). The result decides whether that language is *Supported*, *Limited* or *Not supported by this model*.
-- Changing provider or model re-checks the languages in use.
+### 3.1 Capability-driven, no fixed list
+- Any language (BCP 47 tag, e.g. `ja`, `zh-Hans`, `pt-BR`, `vi`) can be a **target language** (studied) or the **explanation language** (used for AI explanations and feedback).
+- Before a language is used with AI, the app runs a **language capability check** on the selected Gemini model (§6.4): *Supported*, *Limited* or *Not supported by this model*.
+- Changing the model re-checks the languages in use. This matters most for Gemini Nano, which is small and supports fewer languages than the cloud models.
 
-### 3.2 Two levels of language support
+### 3.2 Levels of support
 
 | Level | What you get | Languages |
 |---|---|---|
-| **Enhanced** (built-in pack) | Bundled dictionary/seed content usable offline, level framework (JLPT, HSK, CEFR…), special input & reading aids, curated exam formats. | **Japanese** first; more added over time (Chinese, Korean, Spanish… by demand). |
-| **AI-only** (generic) | Everything generated by the model: decks, quizzes, lessons, chat. Generic Unicode handling, script & text-direction detection (RTL), CEFR levels, device TTS if a voice exists. | Any language the model supports. |
+| **Enhanced** (built-in pack) | Offline dictionary/seed content, level framework (JLPT, HSK, CEFR…), input & reading aids, exam formats. | **Japanese** first; more by demand. |
+| **AI-only** (generic) | AI-generated decks, quizzes, lessons, chat; generic Unicode handling, RTL detection, CEFR levels, device TTS. | Any language the model supports. |
 
-AI-generated decks and questions are saved locally, so even AI-only languages keep working offline once content exists.
+AI-generated content is saved locally, so it stays available offline.
 
 ### 3.3 App interface language
-UI strings ship as locale files: **English first**, and other locales are added through community translations on GitHub. This is separate from the explanation language, which can be anything the model supports.
+UI strings ship as locale files: English first, other languages via community translations on GitHub.
 
 ---
 
@@ -81,146 +78,104 @@ Priority: **P0** = MVP, **P1** = next, **P2** = later.
 ### 4.1 Study
 - **F-S1 (P0)** Browse items by level / tag / deck; item page with reading, meaning, examples, audio (device TTS).
 - **F-S2 (P0)** "Explain this": AI explanation in the explanation language, at the learner's level.
-- **F-S3 (P1)** Lessons: AI-assembled lesson (explanation → examples → mini-quiz).
+- **F-S3 (P1)** AI lessons (explanation → examples → mini-quiz).
 - **F-S4 (P1)** Graded reading passages; tap a word to see its meaning or add it to a deck.
-- **F-S5 (P0)** **AI deck builder**: "Make me a deck of 30 A1 Spanish food words". This is the main way content gets into AI-only languages.
-- **F-S6 (P2)** Import text / subtitles → extract vocabulary.
+- **F-S5 (P0)** AI deck builder ("30 A1 Spanish food words").
+- **F-S6 (P2)** Import text / subtitles → vocabulary.
 
 ### 4.2 Spaced repetition
-- **F-R1 (P0)** Daily review queue with **FSRS** scheduling.
-- **F-R2 (P0)** Typed answers with fuzzy matching; input helpers for Enhanced languages (romaji→kana for Japanese).
-- **F-R3 (P0)** Daily limits for new cards and reviews.
-- **F-R4 (P1)** Leech handling with AI mnemonics.
-- **F-R5 (P2)** Anki / CSV import & export.
+- **F-R1 (P0)** FSRS review queue. **F-R2 (P0)** Typed answers, fuzzy matching, input helpers (romaji→kana).
+- **F-R3 (P0)** Daily limits. **F-R4 (P1)** Leech mnemonics. **F-R5 (P2)** Anki / CSV import & export.
 
 ### 4.3 Testing
-- **F-T1 (P0)** Quick quiz: level, topic, types, count → AI generates → instant grading with explanations.
-- **F-T2 (P0)** MVP types: multiple choice, cloze, reading (Enhanced), meaning, translation (AI-graded).
-- **F-T3 (P1)** Reordering, particle/preposition choice, listening (TTS), error correction, conjugation.
-- **F-T4 (P1)** Mock exam with sections, timer and score report (exam formats from Enhanced packs; generic CEFR-style for others).
-- **F-T5 (P1)** Placement test. **F-T6 (P1)** Weak-area drill.
-- **F-T7 (P0)** Every answer is explained; free text gets a corrected version with notes on each error.
+- **F-T1 (P0)** Quick quiz → AI generates → instant grading with explanations.
+- **F-T2 (P0)** Multiple choice, cloze, reading, meaning, translation (AI-graded).
+- **F-T3 (P1)** Reordering, particle/preposition choice, listening, error correction, conjugation.
+- **F-T4 (P1)** Mock exams. **F-T5 (P1)** Placement test. **F-T6 (P1)** Weak-area drill.
+- **F-T7 (P0)** Every answer is explained; free text gets a corrected version.
 - **F-T8 (P0)** Generated questions are saved and can be retaken offline.
 
 ### 4.4 Conversation & writing (P1)
-- **F-C1** Tutor chat with role-play scenarios, level-limited vocabulary, and a corrections toggle.
-- **F-C2** Writing review. **F-C3 (P2)** Voice mode.
+Tutor chat with scenarios and a corrections toggle; writing review. Voice mode P2.
 
 ### 4.5 Progress
-- **F-P1 (P0)** Dashboard: due reviews, streak, items learned, accuracy trend (per target language).
-- **F-P2 (P1)** Per-skill breakdown and test history.
+- **F-P1 (P0)** Dashboard per target language. **F-P2 (P1)** Per-skill breakdown, test history.
 
-### 4.6 AI connection
-- **F-A1 (P0)** **One active AI provider** at a time, set in Settings → AI. Switching provider replaces it; credentials for the old one are deleted unless the learner chooses to keep them.
-- **F-A2 (P0)** **Model picker**: list the models available from the chosen provider (e.g. installed Ollama models, OpenRouter model list, models offered by the CLI); the learner picks one. Show basic info where available (context size, free/paid, local/remote).
-- **F-A3 (P0)** "Test connection" button; runs a tiny request and the language check (§6.5) for the learner's languages.
-- **F-A4 (P0)** **Clear status messages**: limit reached (with reset time if known), not logged in / session expired, no network, provider down, model missing, **language not supported by this model**. Each offers: retry, pick another model, change provider, or continue offline.
-- **F-A5 (P0)** With no working AI, SRS and saved content keep working; AI buttons show the reason they're disabled.
+### 4.6 AI connection (Gemini)
+- **F-A1 (P0)** Setup wizard: "Get a free Gemini key". It opens Google AI Studio in the browser, the learner creates a key and pastes it in. The key is stored in the OS keychain / Android Keystore.
+- **F-A2 (P0)** **Model picker**: lists the Gemini models available to that key (from the Gemini API model list), with notes such as "fast / free tier", "best quality". On supported Android phones, **Gemini Nano (on-device, offline)** also appears (P1).
+- **F-A3 (P0)** "Test connection": a tiny request plus the language check for the learner's languages.
+- **F-A4 (P0)** **Clear status messages**: daily/minute limit reached (with reset time; Gemini daily quotas reset at midnight Pacific time), invalid or revoked key, no network, Gemini unavailable, model retired, Gemini Nano not available on this phone, **language not supported by this model**. Each message offers next steps: retry later, pick another model, fix key, or continue offline.
+- **F-A5 (P0)** With no working AI, SRS and saved content keep working; AI buttons show why they're disabled.
+- **F-A6 (P0)** Privacy notice during setup: on the free tier, **Google may use prompts and responses to improve its products** (Google states this does not apply when billing is enabled). The learner must accept the notice before finishing setup.
 
 ---
 
 ## 5. Content & Enhanced packs
-
-### 5.1 Seed content (Enhanced packs, offline)
-Open datasets, credited in an About screen and kept under their own licenses (§12.2):
-- **Japanese:** JMdict (vocab), KANJIDIC2 (kanji), KanjiVG (stroke order): CC BY-SA.
-- **Sentences (multilingual):** Tatoeba (CC BY 2.0 FR).
-- Later packs choose their sources (e.g. CC-CEDICT for Chinese).
-
-Packs download on demand to keep the app small.
-
-### 5.2 Pack interface
-Scripts & fonts, level framework, answer normalizer, input helper, reading-aid renderer (furigana/pinyin/…), text direction, seed loader, prompt fragments (terminology, exam formats). AI-only languages use a **generic pack** with Unicode-based defaults.
+- **Japanese seed data:** JMdict, KANJIDIC2, KanjiVG (CC BY-SA); Tatoeba sentences (CC BY). Credited in About and `DATA_LICENSES.md`.
+- Packs are downloaded on demand.
+- Pack interface: scripts & fonts, level framework, answer normalizer, input helper, reading-aid renderer, text direction, seed loader, prompt fragments. AI-only languages use a generic pack.
 
 ---
 
-## 6. AI layer
+## 6. AI layer (Gemini)
 
-### 6.1 Principles
-- Client of the learner's own AI access; no backend, no resold credit.
-- **Exactly one active connection**, with a model the learner chooses.
-- Only **official clients and official/legitimate free services**. No reverse-engineered or scraping "free GPT" tools, and no shared or leaked keys (D7).
+### 6.1 Access paths
 
-### 6.2 Provider kinds
+| Path | Platforms | How | Notes |
+|---|---|---|---|
+| **Gemini API, free tier** | all | Learner's own key from Google AI Studio; HTTPS calls to the Gemini API. | Rate-limited per project (requests/minute, tokens/minute, requests/day; numbers vary by model and change over time, so the app reads errors instead of hard-coding limits). Free-tier data may be used by Google (F-A6). |
+| **Gemini API, paid tier** | all | Same key after the learner enables billing in Google AI Studio. Nothing changes in the app. | Higher limits; data not used for training. The learner's own choice. |
+| **Gemini Nano (on-device)** | Android (supported devices) | Android's built-in model via AICore / ML Kit GenAI. | Free, offline, private; small model, so the language check decides what it can handle; only some phones. P1. |
 
-| Kind | Desktop | Mobile | Description | Priority |
-|---|---|---|---|---|
-| **A. Subscription via official CLI** | ✅ | ❌ | Runs **OpenAI Codex CLI** (ChatGPT plan) or **Claude Code** (Claude Pro/Max) in non-interactive mode. Usage counts against the learner's plan. *Terms of use & CLI flags to be verified in Phase 0.* | P0 |
-| **B. Hosted provider, free tier, sign-in** | ✅ | ✅ | **OpenRouter** with **"Sign in with OpenRouter"** (OAuth PKCE: the learner logs in on the OpenRouter site and the app receives a key automatically, no copy-paste), filtered to free models. Also free-tier keys for **Google Gemini**, **Groq**, **Mistral**, **GitHub Models** (free with a GitHub account). | P0 |
-| **C. Local model** | ✅ | ❌ | **Ollama** / **LM Studio** on `localhost`; auto-detect, list installed models. | P0 |
-| **D. On-device OS model** | ❌ | ✅ | The model built into the phone's OS, nothing to download: **Gemini Nano** via Android AICore / ML Kit GenAI on supported phones; **Apple Foundation Models** on iOS (Apple Intelligence devices). Free, offline, private, but small: the language check (§6.5) decides what it can handle. | P1 |
-| **E. Desktop relay** | — | ✅ | The phone pairs with the learner's own desktop app (QR code) and sends AI requests through it, so the phone can use the desktop's subscription CLI or local model. Works on the same Wi-Fi; over the internet via the learner's own private network (e.g. Tailscale). Only AI requests travel, learning data stays on each device. | P1 |
-| **F. Keyless community gateway** | ✅ | ✅ | Open-source services that offer free text models with no key (e.g. **Pollinations.ai**). Zero setup, but rate-limited, quality varies, and prompts go to a third party. Shown with a clear privacy note. *Terms & reliability to be evaluated in Phase 0.* | P1 *(if evaluation passes)* |
-| **G. Bring-your-own API key** | ✅ | ✅ | Pay-as-you-go keys (Claude, OpenAI, Gemini) for power users. | P2 |
+**Not used:** Gemini CLI with a Google login. Google ended Gemini CLI service for individual and Google AI Pro/Ultra plans on **2026-06-18**, so subscription-based access through the CLI is no longer an option. The consumer Gemini app subscription can't be used by third-party apps.
 
-**Mobile setup, easiest first:** F (no setup at all) → D (if the phone supports it) → B with "Sign in with OpenRouter" (one login) → E (use your desktop's subscription or local model).
+### 6.2 Integration
+- Use Google's official **Gen AI SDK** (`@google/genai`) from the TypeScript core, or plain REST if the SDK doesn't run in the mobile webview. Decided in the Phase 0 spike.
+- **Structured output**: Gemini's JSON-schema response mode for every task that returns data.
+- **Streaming** for explanations, lessons and chat.
+- **Error mapping:** HTTP 429 / `RESOURCE_EXHAUSTED` → *limit reached*; 400/403 key errors → *invalid key*; 5xx/`UNAVAILABLE` → *Gemini unavailable* (one automatic retry with backoff); network failure → *offline*.
+- **Token thrift for free tier:** small batches (5–10 questions per request), short system prompts, cached reusable instructions where supported, and generated content is saved and reused.
 
-Mobile can also use **content made on desktop**: build decks and question banks on desktop with a strong model, export them as a content file, and import it on the phone to study offline (same mechanism as backup, §7).
-
-### 6.3 Provider abstraction
-```ts
-interface AIProvider {
-  kind: 'cli-codex' | 'cli-claude' | 'hosted' | 'local' | 'os-model' | 'relay' | 'gateway' | 'byok';
-  listModels(): Promise<ModelInfo[]>;
-  status(): Promise<ConnectionStatus>;  // ok | not_logged_in | limit_reached | offline | unavailable | model_missing
-  run(req: AIRequest, signal: AbortSignal): AsyncIterable<AIEvent>;
-}
-```
-- Provider errors map to the common `ConnectionStatus` codes, which drive F-A4.
-- **CLI adapters:** spawn without a shell, prompt via stdin, timeout, temporary sandbox directory, tools/file edits disabled, JSON output parsed, login/limit states detected from exit code/output.
-- **HTTP adapters:** official SDK or REST per provider; local and most gateways use the OpenAI-compatible API format.
-
-### 6.4 AI tasks
-Each task = versioned prompt (`prompts/<task>/<version>.md`) + JSON Schema for the output.
+### 6.3 AI tasks
+Versioned prompts (`prompts/<task>/<version>.md`) + JSON Schemas:
 `generate_exercises`, `grade_free_text`, `explain`, `build_deck`, `tutor_chat`, `generate_passage`, `mnemonic`, `language_check`.
 
-### 6.5 Language capability check
-Runs on first use of a language with the current model, after any provider/model change, or on "Re-check". It is cached per **(provider, model, language, role)**.
-
-1. **Ask (in English):** "Can you read, write and explain grammar in *{language}*?" → JSON `{ can_read, can_write, can_explain, confidence, notes }`.
-2. **Probe** (models can overstate their ability, so test it): three tiny tasks:
-   - write two simple sentences in the language on a given topic;
-   - translate a given English sentence into it;
-   - answer a short question written in it (prepared probe text for common languages; otherwise generated by step 2a and back-checked).
-3. **Verify offline:** output is valid JSON; **script detection** (Unicode ranges match the language's script); **language identification** with an offline detector (e.g. CLD3 / `franc`) confirms the language.
+### 6.4 Language capability check
+Run on first use of a language with a model, after a model change, or on "Re-check". Cached per **(model, language, role)**.
+1. **Ask (in English):** "Can you read, write and explain grammar in *{language}*?" → `{ can_read, can_write, can_explain, confidence, notes }`.
+2. **Probe** with three tiny tasks: write two sentences, translate one English sentence, answer a question written in the language.
+3. **Verify offline:** valid JSON, **script detection** (Unicode ranges), **language identification** with an offline detector (e.g. CLD3 / `franc`).
 4. **Result:**
-   - **Supported**: self-report positive and all probes pass.
-   - **Limited**: probes pass partly or confidence is low. Usable with a warning ("answers may contain mistakes").
-   - **Not supported**: probes fail. AI features for that language are disabled with the message *"{Model} can't work in {language}. Try another model."* Saved content and offline reviews still work.
+   - *Supported*: the model says yes and all probes pass.
+   - *Limited*: partial pass; usable with a warning.
+   - *Not supported*: AI is disabled for that language, with "{Model} can't work in {language}. Try another model."
 
-The explanation language is checked the same way (writing ability only). Cost: one small request per language and model.
-
-### 6.6 Quality rules
+### 6.5 Quality & privacy
 - Schema validation on every structured reply; one repair retry, then a clear error.
-- Objective answers cross-checked against pack data where it exists (Enhanced languages).
-- Report-bad-question button; reported questions are excluded.
-- Prompts include level, explanation language and sample known words.
-- Small batches (5–10 questions per request) to make free tiers and plan limits last.
+- Objective answers cross-checked against pack data (Enhanced languages).
+- Report-bad-question button.
+- No telemetry. The key never leaves the device except in requests to Google. Backups never contain the key.
 
-### 6.7 Privacy
-- No telemetry by default.
-- Keys/tokens in OS keychain / Android Keystore; CLI logins stay inside the CLI.
-- Settings → AI states where requests go and the provider's data policy in one line.
+### 6.6 Keeping the door open
+All AI calls go through a small internal `AIProvider` interface (`listModels`, `status`, `run`) with one implementation: **Gemini** (API + Nano). Adding another provider later (e.g. a local Gemma model via Ollama on desktop) would only mean writing a new implementation, not touching app features. Nothing beyond Gemini is planned for now.
 
 ---
 
 ## 7. Data & storage
 - One **SQLite** database per device; versioned migrations.
-- **Backup/restore** to a single file (`.backup` zip of JSON + media).
-- **Content export**: decks and question banks only, for sharing between your own devices or with others.
+- **Backup/restore** (optional, manual): single file with learning data; excludes the API key and AI settings.
 
 ```
 profiles(id, ui_locale, explanation_lang, created_at)
 target_languages(profile_id, lang_tag, level, daily_new, daily_reviews)
 items(id, lang_tag, type, payload_json, level, tags, source[pack|ai|user])
-decks(id, lang_tag, name, kind) · deck_items(deck_id, item_id)
-cards(id, item_id, template, fsrs_state_json, due_at, suspended)
+decks · deck_items · cards(id, item_id, template, fsrs_state_json, due_at, suspended)
 reviews(id, card_id, grade, answer, elapsed_ms, reviewed_at)
-exercises(id, lang_tag, type, payload_json, item_refs, provider_kind, model, prompt_version, flagged)
-tests · test_exercises · attempts · answers
-chat_sessions · chat_messages
-ai_provider(id, kind, model, config_json, secret_ref)          -- single active row
-language_checks(provider_kind, model, lang_tag, role, result, details_json, checked_at)
+exercises(id, lang_tag, type, payload_json, item_refs, model, prompt_version, flagged)
+tests · test_exercises · attempts · answers · chat_sessions · chat_messages
+ai_settings(model, access[api|nano], key_ref)                 -- single row
+language_checks(model, lang_tag, role, result, details_json, checked_at)
 settings(key, value_json)
 ```
 
@@ -231,19 +186,18 @@ settings(key, value_json)
 **Tauri 2**: one codebase for Windows, macOS, Android (iOS later); React + TypeScript UI, Rust native layer, no server.
 
 ```
-UI (React + TS)  ──►  Core (TS): FSRS, test engine, packs, AI orchestrator, language check
-                           │
-Native (Rust): SQLite · secure storage · HTTP · CLI runner (desktop) ·
-               relay server (desktop) / relay client (mobile) · OS-model bridge (Android/iOS) · TTS
+UI (React + TS) ──► Core (TS): FSRS, test engine, packs, AI tasks, language check
+                         │
+                         ├─ AIProvider: Gemini API (HTTPS) · Gemini Nano (Android bridge)
+                         │
+Native (Rust/Kotlin): SQLite · keychain/Keystore · HTTP · TTS · AICore bridge (Android)
 ```
 
 Repo layout: `apps/app` (Tauri), `packages/core`, `packages/ai`, `packages/packs/*` (ja first), `prompts/`, `docs/`.
 
-Tauri mobile is younger than its desktop support, so Phase 0 includes an Android spike (SQLite, keystore, TTS, IME, OAuth redirect).
+Phase 0 Android spike checks: SQLite, Keystore, TTS, IME input, Gemini API from the webview, and an AICore plugin prototype.
 
-Testing: Vitest for core logic, recorded-fixture tests per provider adapter and task, Playwright on desktop, manual Android checklist.
-
-CI: GitHub Actions builds Windows, macOS and Android artifacts and attaches them to GitHub Releases.
+CI: GitHub Actions builds Windows, macOS and Android artifacts for GitHub Releases. Tests: Vitest (core), recorded Gemini fixtures (no live calls in CI), Playwright (desktop), manual Android checklist.
 
 ---
 
@@ -251,24 +205,24 @@ CI: GitHub Actions builds Windows, macOS and Android artifacts and attaches them
 
 | Area | Requirement |
 |---|---|
-| Performance | Next card < 100 ms; cold start < 2 s desktop / < 3 s mid-range Android; streamed AI output where supported. |
+| Performance | Next card < 100 ms; cold start < 2 s desktop / < 3 s mid-range Android; streamed AI output. |
 | Size | Android APK < 40 MB; packs downloaded separately. |
-| Offline | Everything except new AI generation works offline. |
-| Reliability | AI calls cancellable with timeout (default 60 s); a test in progress is never lost. |
+| Offline | Everything except new AI generation works offline (and AI too with Gemini Nano). |
+| Free-tier friendliness | A typical day (reviews + one 10-question quiz + a few explanations) fits comfortably within free-tier limits. |
+| Reliability | Cancellable AI calls with timeout; a test in progress is never lost. |
 | Accessibility | Keyboard-only review on desktop, screen-reader labels, scalable fonts, WCAG AA, dark mode. |
-| i18n | Externalized UI strings; RTL layout support. |
-| Security | No shell interpolation for CLIs; secrets only in secure storage; relay is paired and encrypted; network calls only to the configured provider. |
+| i18n | Externalized UI strings; RTL support. |
+| Security | Key only in OS secure storage; network calls only to Google's Gemini endpoint (and GitHub for update checks). |
 
 ---
 
 ## 10. Key user flows
-1. **First run:** UI language → explanation language → target language(s) → choose AI provider (wizard detects Codex CLI / Claude Code / Ollama on desktop; offers keyless / OS model / OpenRouter sign-in / relay on mobile) → choose model → language check → optional placement test. Or "Skip, offline only".
+1. **First run:** UI language → explanation language → target language(s) → "Connect Gemini" (open AI Studio → paste key, or choose Gemini Nano if available) → pick model → privacy notice → language check → optional placement test. Or "Skip, offline only".
 2. **Daily review** → due cards → summary.
 3. **Quick quiz** → generate → answer → results → add misses to reviews.
-4. **Language not supported:** learner adds Bengali → check fails on the current small local model → "Llama 3.2 3B can't work in Bengali. Try another model" → picks a bigger model → re-check passes.
-5. **Limit reached mid-quiz:** generated questions stay usable → banner with reset time and options.
-6. **Phone via desktop:** desktop Settings → "Pair a phone" shows a QR code → phone scans it → phone uses the desktop's provider.
-7. **Backup / content export** between devices.
+4. **Free-tier limit reached:** generated questions stay usable → "You've reached today's free Gemini limit. It resets at {local time}. Try a lighter model, or continue with saved questions."
+5. **Language not supported:** learner adds Amharic while on Gemini Nano → check fails → "Gemini Nano can't work in Amharic. Switch to a Gemini cloud model?"
+6. **Backup** (optional) → restore on another device → connect Gemini there separately.
 
 ---
 
@@ -276,41 +230,35 @@ CI: GitHub Actions builds Windows, macOS and Android artifacts and attaches them
 
 | Phase | Scope |
 |---|---|
-| **0 — Foundation** | Monorepo, CI + GitHub Releases, Tauri shell, SQLite, i18n, Android spike. Provider abstraction + Codex CLI, Claude Code, Ollama/LM Studio, OpenRouter (OAuth). Language check. Verify CLI terms; evaluate keyless gateways. |
-| **1 — MVP** | Japanese Enhanced pack (N5–N4) + generic AI-only pack, AI deck builder, FSRS reviews, quick quiz, explain, dashboard, AI status messages, backup/restore. Desktop + Android. |
-| **2 — Mobile AI** | On-device OS model (Gemini Nano), desktop relay, keyless gateway (if approved), content export. |
-| **3 — Testing depth** | Mock exams, placement, weak-area drill, more question types, listening. |
+| **0 — Foundation** | Monorepo, CI + GitHub Releases, Tauri shell, SQLite, i18n, Android spike, Gemini API client + error mapping, model picker, language check. |
+| **1 — MVP** | Japanese Enhanced pack (N5–N4) + generic pack, AI deck builder, FSRS reviews, quick quiz, explain, dashboard, status messages, backup/restore. Windows, macOS, Android. |
+| **2 — Testing depth** | Mock exams, placement, weak-area drill, more question types, listening. |
+| **3 — On-device** | Gemini Nano on supported Android phones. |
 | **4 — Output skills** | Tutor chat, writing review, graded reading, mnemonics. |
-| **5 — Expansion** | More Enhanced packs, iOS (+ Apple Foundation Models), BYOK, Anki import/export, voice, UI translations. |
+| **5 — Expansion** | More Enhanced packs, iOS, Anki import/export, voice, UI translations. |
 
 **MVP acceptance criteria**
-- Installs from GitHub Releases on Windows 11, macOS (Apple Silicon) and Android 10+, following README steps.
-- ≥ 500 Japanese N5 items reviewed with correct FSRS scheduling across days, fully offline.
-- A 10-question quiz generates and grades through Codex CLI, Claude Code, Ollama (desktop) and OpenRouter free model (desktop + Android).
-- AI-only language works end-to-end (e.g. Spanish deck built by AI → reviewed → quizzed).
-- Language check correctly marks at least one known-unsupported (language, small model) pair as *Not supported* and one strong model as *Supported*.
-- Limit / logged-out / offline / unsupported-language cases each show the right message.
-- Backup from desktop restores on Android and the reverse.
+- Installs from GitHub Releases on Windows 11, macOS (Apple Silicon), Android 10+.
+- ≥ 500 N5 items reviewed with correct FSRS scheduling, fully offline.
+- With a **free-tier Gemini key**: 10-question quiz generated and graded on desktop and Android; an AI-only language (e.g. Spanish) works end-to-end.
+- Limit-reached, invalid-key, offline and unsupported-language cases each show the right message.
+- Backup restores across devices without carrying the key.
 
 ---
 
 ## 12. Open questions & notes
 
-### 12.1 Open questions
-1. **App name.** Candidates (check GitHub, Google Play and trademarks before choosing):
-   - **Glossa**: Greek for "tongue / language"; short and neutral.
-   - **Kotoba**: Japanese 言葉 "words / language"; honours the Japanese origin.
-   - **Lingua Loop**: language + the review loop of SRS.
-   - **Polyglot AI**: descriptive, may be crowded.
-   - **OpenLingo**: open source + language.
-   - **Tutorly**: generic, tutor-focused.
-2. **Keyless gateway (kind F):** OK to offer it, given prompts go to a third-party community service? (Proposed: yes, with a privacy note, not as default.)
-3. **Relay over the internet:** support only the learner's own private network (e.g. Tailscale), or LAN only for v1?
+### 12.1 App name: "Glossa" check (2026-11-28)
+Result: **not recommended as-is.** This is a quick search, not legal advice.
+- **Registered US trademark "GLOSSA"** (Reg. No. 7033617, Serial 90741510), owned by Stichting Linguistics in Open Access, covering **Class 9 (software)** and **Class 41 (language education)**, reported active. These are the same areas as this app, so this is the main risk.
+- **Existing apps with the same or similar name:** "Glossa" (Android vocabulary app, JCharisTech), "Glossa" (Modern Greek tutor, iOS), "Glossa – AI Church Translation" (iOS), **"Glosa: Learn Any Language"** (an AI language-learning app, iOS), and the well-known **Glossika**.
+- GitHub: no notable repo named exactly `glossa` was found, so the repo name itself is free.
+- **Options:** (a) choose a different coined name (recommended), (b) a compound such as "Glossa Lab" (lower but not zero risk, given the trademark covers the same field).
+
+**Q1.** Pick a new name, or should I propose and check a shortlist of coined names?
 
 ### 12.2 License
-- Project code: **MIT** (decided, D12). As the copyright holder you may choose any license for your own code.
-- Dependencies must be MIT-compatible (Tauri, React, FSRS libs are MIT/Apache-2.0). Avoid bundling GPL code.
-- Bundled **data** keeps its own license: JMdict / KANJIDIC2 / KanjiVG are **CC BY-SA**, Tatoeba **CC BY**. They ship as separate files with attribution and a `DATA_LICENSES.md`; this doesn't change the MIT license of the code.
+Code: **MIT** (D12). Bundled data keeps its own licenses (CC BY-SA / CC BY), shipped as separate files with attribution.
 
 ---
 
@@ -321,12 +269,14 @@ CI: GitHub Actions builds Windows, macOS and Android artifacts and attaches them
 | D1 | Platforms: Windows, macOS, Android; iOS later. | 2026-11-28 |
 | D2 | No accounts, no sync, no backend; data stays on device. | 2026-11-28 |
 | D3 | ~~Fixed list of 10 languages~~ → superseded by D9. | 2026-11-28 |
-| D4 | No pay-per-use API by default; use the learner's subscription or free AI. | 2026-11-28 |
-| D5 | Downloaded local LLMs are desktop-only. | 2026-11-28 |
+| D4 | No pay-per-use API required; free tier must be enough. | 2026-11-28 |
+| D5 | ~~Local LLM desktop-only~~ → superseded by D13 (Gemini only). | 2026-11-28 |
 | D6 | No budget enforcement; clear messages on limits and failures. | 2026-11-28 |
-| D7 | Only official clients and legitimate free services; no scraping/reverse-engineered tools or shared keys. | 2026-11-28 |
-| D8 | One active AI provider at a time; learner picks the model. | 2026-11-28 |
-| D9 | Any language allowed; availability decided by a per-model language capability check. | 2026-11-28 |
-| D10 | Distribution via GitHub Releases (unsigned at first, with install steps). | 2026-11-28 |
-| D11 | Rename the app to something language-neutral (name TBD). | 2026-11-28 |
-| D12 | Code license: MIT; bundled data keeps its own licenses. | 2026-11-28 |
+| D7 | Only official clients/services; no scraping or reverse-engineered tools. | 2026-11-28 |
+| D8 | One AI provider; learner picks the model. | 2026-11-28 |
+| D9 | Any language; availability decided per model by a capability check. | 2026-11-28 |
+| D10 | Distribution via GitHub Releases. | 2026-11-28 |
+| D11 | Rename the app (name TBD; "Glossa" has trademark conflict, §12.1). | 2026-11-28 |
+| D12 | Code license MIT; data keeps its own licenses. | 2026-11-28 |
+| D13 | AI provider is **Google Gemini**: Gemini API (learner's free key) on all platforms, Gemini Nano on supported Android. | 2026-11-28 |
+| D14 | Desktop and mobile are independent: no relay or AI sharing between devices. | 2026-11-28 |
