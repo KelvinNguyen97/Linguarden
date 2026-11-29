@@ -1,0 +1,302 @@
+<title>Linguarden Mockups</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm, friendly study tool
+   IDEA a kitchen garden: every word is a plant that grows from seed to bloom as you review it
+   PICTURE the garden bed on the home screen, one plant per 5 words, drawn by memory stage
+   COLOUR white ground, leaf green leads, pale moss fields, petal pink for what matters, soil brown
+   TYPE Lexend (built for reading) + Noto Sans JP for Japanese
+   LAYOUT desktop window: sidebar + main; screen picker above; on phones the sidebar becomes a top strip */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f2,#0d1411);--win:light-dark(#ffffff,#141d18);--side:light-dark(#eef6f0,#18241e);--ink:light-dark(#14211b,#e7efe9);--soft:light-dark(#566a5f,#9fb3a7);--line:light-dark(#dde7df,#2a3a31);--leaf:light-dark(#1f8a4c,#4cc47f);--leaf2:light-dark(#156b3a,#7bd9a1);--moss:light-dark(#e3f3e8,#1c3326);--petal:light-dark(#e8416a,#ff7a98);--petalbg:light-dark(#fde8ee,#3a1c25);--soil:light-dark(#7a5536,#5e432c);--soil2:light-dark(#9b6f49,#76563a);--sun:light-dark(#f6b93b,#f6c15a);--sky:light-dark(#f4faf6,#101a15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip;padding-block:24px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.jp{font-family:"Noto Sans JP",Lexend,sans-serif}
+.top{max-width:1240px;margin:0 auto 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px}
+.top h1{font-size:clamp(26px,3vw,34px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.top p{margin:0;color:var(--soft);font-size:14px}
+.picker{max-width:1240px;margin:0 auto 14px;display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.picker a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--win)}
+.picker a.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.window{max-width:1240px;margin:0 auto;background:var(--win);border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
+.dot{width:12px;height:12px;border-radius:50%;background:#ff5f57}.dot:nth-child(2){background:#febc2e}.dot:nth-child(3){background:#28c840}
+.bar span{margin-left:auto;margin-right:auto}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:640px}
+.side{background:var(--side);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:19px;margin:0 6px 14px}
+.lang{display:flex;justify-content:space-between;align-items:center;background:var(--win);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:14px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;text-decoration:none;color:var(--ink);font-size:15px}
+.nav a:hover{background:var(--moss)}
+.nav a.on{background:var(--leaf);color:#fff}
+.nav a b{margin-left:auto;font-weight:600;font-size:12px;background:var(--petal);color:#fff;border-radius:999px;padding:1px 8px}
+.nav svg{width:18px;height:18px;flex:none}
+.allow{margin-top:auto;background:var(--win);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;color:var(--soft)}
+.allow strong{display:block;color:var(--ink);font-size:14px;font-weight:600}
+.meter{height:8px;background:var(--moss);border-radius:9px;margin:8px 0 4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--leaf);border-radius:9px}
+main{padding:28px clamp(18px,3vw,40px) 36px}
+.screen[hidden]{display:none}
+h2{font-size:clamp(28px,3vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 10px}
+.sub{color:var(--soft);margin:0 0 20px}
+.btn{font:inherit;font-size:15px;font-weight:600;border:0;border-radius:10px;padding:11px 18px;cursor:pointer;background:var(--leaf);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:var(--leaf2)}.btn:focus-visible,.opt:focus-visible,.grade button:focus-visible{outline:3px solid var(--petal);outline-offset:2px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:var(--moss)}
+.panel{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--win)}
+.tint{background:var(--moss);border-color:transparent}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi b{display:block;font-size:28px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--soft)}
+.tag{font-size:12px;font-weight:500;padding:3px 9px;border-radius:999px;background:var(--moss);color:var(--leaf2);white-space:nowrap}
+.tag.ai{background:var(--petalbg);color:var(--petal)}
+/* garden */
+.garden{position:relative;height:300px;border-radius:14px;overflow:hidden;background:var(--sky);border:1px solid var(--line)}
+.garden svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.legend div{font-size:13px;color:var(--soft)}.legend b{display:block;font-size:20px;color:var(--ink)}
+.hero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px;margin-bottom:18px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.item small{display:block;color:var(--soft);font-size:13px}
+/* review */
+.card{max-width:640px;margin:0 auto;text-align:center;border:1px solid var(--line);border-radius:18px;padding:34px 24px 26px}
+.word{font-size:clamp(56px,8vw,84px);line-height:1.2;font-weight:500}
+.word rt{font-size:.28em;color:var(--soft)}
+.ans{display:flex;gap:10px;max-width:420px;margin:18px auto 0}
+.ans input{flex:1;font:inherit;font-size:18px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--win);color:var(--ink)}
+.reveal{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.ok{color:var(--leaf);font-weight:600}
+.meaning{font-size:24px;font-weight:600;margin:4px 0}
+.ex{color:var(--soft)}
+.grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px;margin:18px auto 0}
+.grade button{font:inherit;border:1px solid var(--line);background:var(--win);color:var(--ink);border-radius:12px;padding:12px 6px;cursor:pointer}
+.grade button:hover{background:var(--moss)}
+.grade button b{display:block;font-size:15px}.grade button span{font-size:13px;color:var(--soft)}
+.grade .again b{color:var(--petal)}.grade .good{border-color:var(--leaf)}
+.prog{max-width:640px;margin:0 auto 14px;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--soft)}
+.prog .meter{flex:1;margin:0}
+/* quiz */
+.q{font-size:clamp(26px,3.4vw,36px);line-height:1.4;margin:8px 0 18px}
+.blank{display:inline-block;min-width:2.2em;border-bottom:3px solid var(--leaf);text-align:center;color:var(--leaf)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:620px}
+.opt{font:inherit;font-size:22px;text-align:left;border:1px solid var(--line);background:var(--win);color:var(--ink);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:center}
+.opt kbd{font:13px Lexend,sans-serif;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--soft)}
+.opt.right{border-color:var(--leaf);background:var(--moss)}.opt.wrong{border-color:var(--petal);background:var(--petalbg)}
+.explain{margin-top:18px;max-width:620px}
+/* results */
+.ring{width:150px;height:150px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+.res td,.res th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:15px}
+.res th{font-size:13px;color:var(--soft);font-weight:500}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.y{color:var(--leaf);font-weight:700}.n{color:var(--petal);font-weight:700}
+/* builder */
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+label{font-size:13px;color:var(--soft);display:flex;flex-direction:column;gap:6px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--win);color:var(--ink)}
+.chk{width:18px;height:18px;accent-color:var(--leaf)}
+/* onboarding */
+.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:18px 0}
+.lt{border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;background:var(--win);text-align:left;font:inherit;color:var(--ink)}
+.lt b{display:block;font-size:24px;font-weight:600}.lt span{font-size:13px;color:var(--soft)}
+.lt.on{border:2px solid var(--leaf);background:var(--moss)}
+.steps{display:flex;gap:8px;margin-bottom:18px}.steps i{height:6px;flex:1;max-width:80px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--leaf)}
+.levels{display:flex;flex-wrap:wrap;gap:8px}
+.levels button{font:inherit;border:1px solid var(--line);background:var(--win);color:var(--ink);border-radius:999px;padding:8px 16px;cursor:pointer}
+.levels button.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+/* settings */
+.msg{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:14px;border:1px solid var(--line)}
+.msg.warn{background:var(--petalbg);border-color:transparent}
+.msg svg{flex:none;width:22px;height:22px;margin-top:2px}
+.status{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--leaf)}
+.status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--leaf)}
+.note{font-size:13px;color:var(--soft);max-width:1240px;margin:14px auto 0}
+@media(max-width:980px){.grid2{grid-template-columns:minmax(0,1fr)}.form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid var(--line);padding:12px}.brand{margin:0 4px 8px}.nav{display:flex;gap:4px;overflow-x:auto}.nav a{flex:none}.allow,.lang{display:none}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.legend{grid-template-columns:repeat(2,minmax(0,1fr))}.grade{grid-template-columns:repeat(2,minmax(0,1fr))}.score{grid-template-columns:minmax(0,1fr);justify-items:center}.form{grid-template-columns:minmax(0,1fr)}.garden{height:240px}.bar span{display:none}}
+</style>
+
+<div class="top"><h1>Linguarden screen mockups</h1><p>Desktop app, first draft. Click the screens below; reviews and quiz answers respond.</p></div>
+<nav class="picker" id="picker"></nav>
+
+<div class="window">
+<div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>Linguarden</span></div>
+<div class="app">
+<aside class="side">
+ <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 24V12" stroke="var(--leaf)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 14C13 8 8 5 3 6c0 6 4 9 10 8z" fill="var(--leaf)"/><path d="M13 12c0-5 4-8 10-7 0 5-4 8-10 7z" fill="var(--leaf2)"/></svg>Linguarden</div>
+ <div class="lang"><span><span class="jp">日本語</span> · N5</span><span style="color:var(--soft)">▾</span></div>
+ <nav class="nav" id="nav"></nav>
+ <div class="allow"><strong>18 of 30 AI actions left</strong><div class="meter"><i style="width:60%"></i></div>Refreshes tomorrow. Ready-made content is free.</div>
+</aside>
+<main>
+
+<section class="screen" id="s-welcome">
+ <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+ <h2>What would you like to grow?</h2>
+ <p class="sub">Pick a language to study. You can add more later.</p>
+ <div class="langs" id="langs"></div>
+ <div class="grid2">
+  <div class="panel"><h3>Your level in Japanese</h3><div class="levels" id="levels"></div><p class="sub" style="margin:12px 0 0;font-size:14px">Not sure? Take a 5-minute placement test after setup.</p></div>
+  <div class="panel"><h3>Explanations in</h3><select id="explang" aria-label="Explanation language"><option>English</option><option>Tiếng Việt</option><option>Español</option><option>Français</option></select><p class="sub" style="margin:12px 0 0;font-size:14px">AI explains grammar and mistakes in this language.</p></div>
+ </div>
+ <div class="row" style="margin-top:20px;justify-content:space-between"><a class="btn ghost" href="#garden">Skip for now</a><a class="btn" href="#garden">Plant my garden →</a></div>
+</section>
+
+<section class="screen" id="s-garden">
+ <div class="hero"><div><h2>42 words are ready for review</h2><p class="sub" style="margin:0">Japanese N5 · about 9 minutes</p></div><a class="btn" href="#review">Start review</a></div>
+ <div class="garden" id="garden"></div>
+ <div class="legend" id="legend"></div>
+ <div class="grid2" style="margin-top:20px">
+  <div class="panel"><h3>Continue</h3><div class="list">
+   <div class="item"><div>Food and drink quiz<small>10 questions · ready-made</small></div><a class="btn ghost" href="#quiz">Resume</a></div>
+   <div class="item"><div>Particles に, で, を<small>Grammar lesson · 3 of 5 done</small></div><span class="tag">Ready-made</span></div>
+   <div class="item"><div>Konbini vocabulary<small>Your deck · 20 words · built with AI</small></div><span class="tag ai">AI deck</span></div>
+  </div></div>
+  <div class="kpis"><div class="kpi"><b>12 days</b><span>Streak</span></div><div class="kpi"><b>87%</b><span>Review accuracy, last 7 days</span></div><div class="kpi"><b>18</b><span>Reviews due tomorrow</span></div><div class="kpi"><b>206</b><span>Words in bloom or leaf</span></div></div>
+ </div>
+</section>
+
+<section class="screen" id="s-review">
+ <div class="prog"><span>12 / 42</span><div class="meter"><i style="width:28%"></i></div><span>Esc to stop</span></div>
+ <div class="card">
+  <span class="tag">Vocabulary · N5</span>
+  <div class="word jp"><ruby>食<rt id="rt">たべ</rt></ruby>べる</div>
+  <p class="ex" style="margin:0">Type the reading</p>
+  <form class="ans" id="ansform"><input id="ans" class="jp" value="たべる" aria-label="Your answer"><button class="btn" type="submit">Check</button></form>
+  <div class="reveal" id="reveal" hidden>
+   <div class="ok">✓ Correct: たべる</div>
+   <div class="meaning">to eat</div>
+   <div class="ex jp">毎朝パンを<b>食べます</b>。</div><div class="ex">I eat bread every morning.</div>
+   <div class="row" style="justify-content:center;margin-top:14px"><button class="btn ghost" type="button">Explain this</button><span class="tag ai">Uses 1 AI action</span></div>
+  </div>
+ </div>
+ <div class="grade" id="grade" hidden>
+  <button class="again"><b>Again</b><span>1 · in 1 min</span></button>
+  <button><b>Hard</b><span>2 · in 2 days</span></button>
+  <button class="good"><b>Good</b><span>3 · in 4 days</span></button>
+  <button><b>Easy</b><span>4 · in 9 days</span></button>
+ </div>
+</section>
+
+<section class="screen" id="s-quiz">
+ <div class="row" style="justify-content:space-between"><span class="tag">Grammar · N5 · Question 4 of 10</span><span class="tag">Ready-made · no AI used</span></div>
+ <p class="q jp">私は毎日学校<span class="blank" id="blank">＿＿</span>行きます。</p>
+ <p class="sub">Choose the particle that fits. Press 1–4.</p>
+ <div class="opts" id="opts"></div>
+ <div class="explain panel tint" id="explain" hidden></div>
+ <div class="row" style="margin-top:18px"><a class="btn" href="#results">Next question →</a></div>
+</section>
+
+<section class="screen" id="s-results">
+ <div class="score">
+  <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--moss)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="var(--leaf)" stroke-width="14" stroke-linecap="round" stroke-dasharray="311.6 389.6" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)" font-family="Lexend">8/10</text></svg>
+  <div><h2>Good harvest: 8 of 10 correct</h2><p class="sub">Food and drink quiz · N5 · 6 min. You confused で and に twice, so we added a short drill.</p><div class="row"><a class="btn" href="#review">Add 2 missed words to reviews</a><a class="btn ghost" href="#quiz">Practise で vs に</a></div></div>
+ </div>
+ <div class="scroll" style="margin-top:22px"><table class="res"><thead><tr><th>#</th><th>Question</th><th>Your answer</th><th>Correct</th></tr></thead><tbody id="restable"></tbody></table></div>
+</section>
+
+<section class="screen" id="s-build">
+ <h2>Build a deck with AI</h2>
+ <p class="sub">Describe what you want to learn. Gemini writes the words; you choose what to keep.</p>
+ <div class="form panel">
+  <label for="topic">Topic<input id="topic" value="Food at a Japanese convenience store"></label>
+  <label for="lvl">Level<select id="lvl"><option>N5</option><option>N4</option><option>N3</option></select></label>
+  <label for="cnt">Words<select id="cnt"><option>10</option><option selected>20</option><option>30</option></select></label>
+  <button class="btn" type="button">Generate</button>
+ </div>
+ <div class="row" style="margin:16px 0 10px;justify-content:space-between"><h3 style="margin:0">20 words suggested</h3><span class="tag ai">Used 1 AI action · 18 left today</span></div>
+ <div class="scroll"><table class="res"><thead><tr><th></th><th>Word</th><th>Reading</th><th>Meaning</th></tr></thead><tbody id="deck"></tbody></table></div>
+ <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" type="button">Regenerate</button><button class="btn" type="button">Save 6 words as deck</button></div>
+</section>
+
+<section class="screen" id="s-settings">
+ <h2>AI settings</h2>
+ <p class="sub">Linguarden includes AI from Google Gemini. No key or account needed.</p>
+ <div class="grid2">
+  <div class="list">
+   <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Built-in AI</h3><span class="status">Working</span></div>
+    <div class="meter" style="margin-top:14px"><i style="width:40%"></i></div>
+    <p class="sub" style="margin:0;font-size:14px">12 of 30 AI actions used today · refreshes at midnight</p></div>
+   <div class="panel"><h3>Use your own Gemini key</h3><p class="sub" style="font-size:14px;margin:0 0 12px">Optional. Removes the daily limit. Get a free key at Google AI Studio.</p>
+    <div class="row"><input type="password" placeholder="Paste key" aria-label="Gemini key" style="flex:1"><button class="btn ghost" type="button">Save</button></div></div>
+   <div class="panel"><h3>Privacy</h3><p class="sub" style="font-size:14px;margin:0">Only the text of each AI request goes to Google. Your learning history stays on this computer.</p></div>
+  </div>
+  <div class="list"><h3 style="margin:0">Messages you might see</h3>
+   <div class="msg warn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--petal)"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>Today's AI actions are used up</b><br><span class="sub" style="font-size:14px">They refresh tomorrow. Reviews and ready-made quizzes still work.</span></div></div>
+   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--sun)"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>AI is busy for everyone right now</b><br><span class="sub" style="font-size:14px">Try again later, or add your own Gemini key.</span></div></div>
+   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--soft)"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>You're offline</b><br><span class="sub" style="font-size:14px">Everything you've saved is still here.</span></div></div>
+   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--soft)"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>Gemini can't work in this language yet</b><br><span class="sub" style="font-size:14px">You can still study ready-made content.</span></div></div>
+  </div>
+ </div>
+</section>
+
+</main>
+</div>
+</div>
+<p class="note">Sample content only. Words, scores and counts are made up to show the layout.</p>
+
+<script>
+{
+const screens=[["welcome","Welcome"],["garden","Garden"],["review","Review"],["quiz","Quiz"],["results","Results"],["build","Build with AI"],["settings","AI settings"]];
+const icons={garden:'<path d="M12 21v-8M12 13c0-5-4-8-9-7 0 5 4 8 9 7zM12 11c0-4 3-7 8-6 0 4-3 7-8 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',review:'<rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8" stroke="currentColor" stroke-width="2"/>',quiz:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',results:'<path d="M5 19V11M12 19V5M19 19v-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',build:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',settings:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const navNames={garden:"Garden",review:"Review",quiz:"Quiz",results:"Progress",build:"Build with AI",settings:"Settings"};
+document.getElementById("picker").innerHTML=screens.map(([k,n])=>`<a href="#${k}" data-k="${k}">${n}</a>`).join("");
+document.getElementById("nav").innerHTML=Object.keys(navNames).map(k=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${navNames[k]}${k==="review"?"<b>42</b>":""}</a>`).join("");
+function show(){const k=(location.hash.slice(1)||"garden");const id=screens.some(s=>s[0]===k)?k:"garden";document.querySelectorAll(".screen").forEach(s=>s.hidden=s.id!=="s-"+id);document.querySelectorAll("[data-k]").forEach(a=>a.classList.toggle("on",a.dataset.k===id));if(id==="garden")drawGarden()}
+addEventListener("hashchange",show);
+
+const langs=[["日本語","Japanese","Full built-in content",1],["Español","Spanish","Ready-made packs"],["Français","French","Ready-made packs"],["中文","Chinese","Ready-made packs"],["한국어","Korean","AI-generated"],["+ Other","Any language","AI checks support first"]];
+document.getElementById("langs").innerHTML=langs.map(l=>`<button class="lt${l[3]?" on":""}" type="button"><b class="jp">${l[0]}</b>${l[1]}<br><span>${l[2]}</span></button>`).join("");
+document.getElementById("langs").addEventListener("click",e=>{const b=e.target.closest(".lt");if(!b)return;document.querySelectorAll(".lt").forEach(x=>x.classList.toggle("on",x===b))});
+document.getElementById("levels").innerHTML=["Beginner","N5","N4","N3","N2","N1"].map((l,i)=>`<button type="button" class="${i===1?"on":""}">${l}</button>`).join("");
+document.getElementById("levels").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#levels button").forEach(x=>x.classList.toggle("on",x===b))});
+
+const stages=[["Blooms","mastered",120],["Leaves","young",86],["Sprouts","learning",34],["Seeds","new",260]];
+document.getElementById("legend").innerHTML=stages.map(s=>`<div><b>${s[2]}</b>${s[0]} · ${s[1]}</div>`).join("");
+const g=document.getElementById("garden");
+function plant(x,y,stage,r,sc){const st='stroke="var(--leaf2)" stroke-width="'+(2.2*sc)+'" stroke-linecap="round" fill="none"';
+ if(stage===3)return `<ellipse cx="${x}" cy="${y-2}" rx="${4*sc}" ry="${2.6*sc}" fill="var(--soil2)"/>`;
+ const h=(stage===2?16:stage===1?30:40)*sc*(0.85+r*0.3);let s=`<path d="M${x} ${y}q${(r-.5)*6} ${-h/2} 0 ${-h}" ${st}/>`;
+ const leaf=(ly,dir,len)=>`<path d="M${x} ${ly}c${dir*len*.4} ${-len*.5} ${dir*len} ${-len*.5} ${dir*len} ${-len*.1}c${-dir*len*.3} ${len*.4} ${-dir*len*.7} ${len*.4} ${-dir*len} ${len*.1}z" fill="var(--leaf)"/>`;
+ s+=leaf(y-h*.55,-1,9*sc)+leaf(y-h*.7,1,9*sc);
+ if(stage<=1)s+=leaf(y-h*.3,1,11*sc)+leaf(y-h*.35,-1,10*sc);
+ if(stage===0){const cy=y-h,pr=6*sc;let p="";for(let i=0;i<5;i++){const a=i*1.2566+r;p+=`<circle cx="${(x+Math.cos(a)*pr).toFixed(1)}" cy="${(cy+Math.sin(a)*pr).toFixed(1)}" r="${4.6*sc}" fill="var(--petal)"/>`}s+=p+`<circle cx="${x}" cy="${cy}" r="${3.6*sc}" fill="var(--sun)"/>`}
+ return s}
+function drawGarden(){const W=g.clientWidth,H=g.clientHeight;if(!W)return;let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+ const items=[];stages.forEach((s,i)=>{for(let k=0;k<Math.round(s[2]/5);k++)items.push(i)});
+ const rows=W<520?5:4,cols=Math.ceil(items.length/rows),top=H*0.42,bottom=H-18,sc=Math.max(.7,Math.min(1.15,W/900));
+ let out=`<rect width="${W}" height="${H}" fill="var(--sky)"/><circle cx="${W-60}" cy="54" r="26" fill="var(--sun)" opacity=".85"/>`;
+ out+=`<path d="M0 ${top-20}C${W*.3} ${top-50} ${W*.6} ${top-10} ${W} ${top-36}V${H}H0z" fill="var(--moss)"/>`;
+ for(let r=0;r<rows;r++){const y=top+(bottom-top)*(r+1)/rows;out+=`<rect x="10" y="${y-4}" width="${W-20}" height="${10*sc}" rx="5" fill="var(--soil)" opacity="${.55+r*.1}"/>`}
+ items.forEach((st,i)=>{const r=Math.floor(i/cols),c=i%cols,x=20+(W-40)*(c+.5)/cols+(rnd()-.5)*4,y=top+(bottom-top)*(r+1)/rows-2;out+=plant(x.toFixed(1),y.toFixed(1),st,rnd(),sc)});
+ out+=`<text x="16" y="26" font-size="14" fill="var(--soft)" font-family="Lexend">Each plant is 5 words</text>`;
+ g.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Garden: 120 mastered, 86 young, 34 learning, 260 new words">${out}</svg>`}
+const ro=new ResizeObserver(drawGarden);ro.observe(g);
+
+const form=document.getElementById("ansform");
+form.addEventListener("submit",e=>{e.preventDefault();document.getElementById("reveal").hidden=false;document.getElementById("grade").hidden=false});
+document.getElementById("grade").addEventListener("click",e=>{if(e.target.closest("button")){document.getElementById("reveal").hidden=true;document.getElementById("grade").hidden=true}});
+
+const opts=[["に",1,"に marks the destination of movement. With 行きます (go), the place you go to takes に (or へ)."],["を",0,"を marks the object of an action, like パンを食べます. 学校 is where you go, not what you act on."],["で",0,"で marks where an action happens (学校で勉強します: I study at school). Going to a place uses に."],["が",0,"が marks the subject. The subject here is 私, already marked by は."]];
+document.getElementById("opts").innerHTML=opts.map((o,i)=>`<button class="opt jp" type="button" data-i="${i}"><kbd>${i+1}</kbd>${o[0]}</button>`).join("");
+function pick(i){const ex=document.getElementById("explain");document.querySelectorAll(".opt").forEach((b,j)=>{b.classList.toggle("right",opts[j][1]===1&&j===i||opts[j][1]===1&&opts[i][1]===0);b.classList.toggle("wrong",j===i&&opts[i][1]===0)});document.getElementById("blank").textContent=opts[i][0];ex.hidden=false;ex.innerHTML=`<b>${opts[i][1]?"✓ Correct":"✗ Not quite. The answer is に"}</b><p class="jp" style="margin:6px 0 0">${opts[i][2]}</p>`}
+document.getElementById("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)pick(+b.dataset.i)});
+addEventListener("keydown",e=>{if(location.hash!=="#quiz")return;const n=+e.key;if(n>=1&&n<=4)pick(n-1)});
+pick(0);
+
+const res=[["お茶を＿＿飲みます","を","を",1],["パン＿＿ください","を","を",1],["コンビニ＿＿買います","に","で",0],["学校＿＿行きます","に","に",1],["おにぎりは＿＿ですか","いくら","いくら",1],["水を一本＿＿","ください","ください",1],["レストラン＿＿食べます","に","で",0],["コーヒーが＿＿です","すき","すき",1],["朝ごはん","あさごはん","あさごはん",1],["牛乳","ぎゅうにゅう","ぎゅうにゅう",1]];
+document.getElementById("restable").innerHTML=res.map((r,i)=>`<tr><td>${i+1}</td><td class="jp">${r[0]}</td><td class="jp ${r[3]?"y":"n"}">${r[3]?"✓":"✗"} ${r[1]}</td><td class="jp">${r[2]}</td></tr>`).join("");
+
+const deck=[["おにぎり","おにぎり","rice ball",1],["弁当","べんとう","boxed meal",1],["飲み物","のみもの","drink",1],["お茶","おちゃ","tea",1],["温める","あたためる","to heat up",1],["袋","ふくろ","bag",1],["割り箸","わりばし","disposable chopsticks",0],["レシート","れしーと","receipt",0]];
+document.getElementById("deck").innerHTML=deck.map((d,i)=>`<tr><td><input class="chk" type="checkbox" id="d${i}" ${d[3]?"checked":""} aria-label="Keep ${d[2]}"></td><td class="jp">${d[0]}</td><td class="jp">${d[1]}</td><td>${d[2]}</td></tr>`).join("")+`<tr><td></td><td colspan="3" style="color:var(--soft);font-size:14px">+ 12 more words</td></tr>`;
+
+show();
+}
+</script>
