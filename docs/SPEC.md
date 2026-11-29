@@ -122,6 +122,7 @@ Tutor chat with scenarios and corrections toggle; writing review. Voice mode P2.
   - *installed, not signed in* → "Sign in" (runs the CLI's own login, which opens the browser);
   - *not installed* → "Install" shows the one official install command with a copy button, then re-detects automatically.
   - The model list comes from the provider; a sensible default is preselected.
+  - **Local model**: both **Ollama** (default `localhost:11434`) and **LM Studio** (its local server, default `localhost:1234`, OpenAI-compatible API) are detected. If both are running, the learner picks one; the model list comes from the chosen app. If LM Studio is open but its server is off, the app says how to start it (Developer tab → start server). Custom addresses can be entered under "Advanced".
 - **F-A10 (P0)** When a personal provider is active, the Linguarden daily allowance doesn't apply; the provider's own limits do, with the same clear messages (limit reached, signed out, not running).
 
 ---
