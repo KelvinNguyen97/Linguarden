@@ -42,7 +42,9 @@ function Options({ q, chosen, revealed, onPick, single }: { q: Question; chosen:
 function OrderQuestion({ q, revealed, onPick }: { q: Question; revealed: boolean; onPick: (i: number) => void }) {
   const [placed, setPlaced] = useState<number[]>([]);
   const star = q.starSlot ?? 2;
-  useEffect(() => setPlaced([]), [q]);
+  useEffect(() => {
+    setPlaced([]);
+  }, [q]);
   const parts = q.prompt.split(/(＿＿|★)/).filter(Boolean);
   let slot = 0;
   const shown = revealed && q.correctOrder ? q.correctOrder : placed;
@@ -96,21 +98,23 @@ export interface QuestionViewProps {
   chosen: number | null;
   revealed: boolean;
   onPick: (choice: number) => void;
+  /** Number keys pick options; turn off when several questions share a page. */
+  keyboard?: boolean;
 }
 
 /** One question of a set, in the right layout for its type. Keys 1–4 pick an option. */
-export function QuestionView({ set, qIndex, chosen, revealed, onPick }: QuestionViewProps) {
+export function QuestionView({ set, qIndex, chosen, revealed, onPick, keyboard = true }: QuestionViewProps) {
   const q = set.questions[qIndex]!;
   const isOrder = set.type === "sentence_order";
   useEffect(() => {
-    if (isOrder) return;
+    if (isOrder || !keyboard) return;
     const onKey = (e: KeyboardEvent) => {
       const n = Number(e.key);
       if (!revealed && n >= 1 && n <= q.options.length) onPick(n - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [q, revealed, onPick, isOrder]);
+  }, [q, revealed, onPick, isOrder, keyboard]);
 
   const longOptions = q.options.some((o) => o.length > 12);
   const body = (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BarChart3, Check, ChevronDown, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
+import { BarChart3, BookOpenText, Check, ChevronDown, MessagesSquare, PenLine, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
 import { Home } from "./screens/Home";
 import { Quiz } from "./screens/Quiz";
 import { Listening } from "./screens/Listening";
@@ -9,6 +9,9 @@ import { Library } from "./screens/Library";
 import { Settings } from "./screens/Settings";
 import { Progress } from "./screens/Progress";
 import { MockExam, Placement } from "./screens/Exam";
+import { Tutor } from "./screens/Tutor";
+import { Writing } from "./screens/Writing";
+import { Reading } from "./screens/Reading";
 import { allowanceLeft, DAILY_ALLOWANCE, getAiSettings, usesAllowance, type AiSettings } from "./lib/ai";
 import { builtinAiConfigured } from "./lib/builtinAi";
 import { ensureSample } from "./lib/live";
@@ -18,15 +21,18 @@ import { levelLabel, TrackContext, type TrackState } from "./lib/track";
 import { dailyUpdateCheck, openDownload, type UpdateInfo } from "./lib/update";
 import { stats, store } from "./lib/store";
 
-export type Screen = "home" | "review" | "quiz" | "drill" | "listening" | "mock" | "placement" | "progress" | "library" | "settings";
+export type Screen = "home" | "review" | "quiz" | "drill" | "listening" | "mock" | "placement" | "progress" | "tutor" | "writing" | "reading" | "library" | "settings";
 
-const NAV: { id: Screen; icon: typeof HomeIcon; group: "study" | "app" }[] = [
+const NAV: { id: Screen; icon: typeof HomeIcon; group: "study" | "practice" | "app" }[] = [
   { id: "home", icon: HomeIcon, group: "study" },
   { id: "review", icon: RefreshCcw, group: "study" },
   { id: "quiz", icon: ListChecks, group: "study" },
   { id: "listening", icon: Headphones, group: "study" },
   { id: "mock", icon: FileText, group: "study" },
   { id: "progress", icon: BarChart3, group: "study" },
+  { id: "tutor", icon: MessagesSquare, group: "practice" },
+  { id: "writing", icon: PenLine, group: "practice" },
+  { id: "reading", icon: BookOpenText, group: "practice" },
   { id: "library", icon: LibraryIcon, group: "app" },
   { id: "settings", icon: SettingsIcon, group: "app" },
 ];
@@ -142,6 +148,8 @@ export function App() {
         <nav className="nav" aria-label={t("nav.main")}>
           <div className="nav-label">{t("nav.study")}</div>
           {NAV.filter((n) => n.group === "study").map(navButton)}
+          <div className="nav-label">{t("nav.practice")}</div>
+          {NAV.filter((n) => n.group === "practice").map(navButton)}
           <div className="nav-label">{t("nav.app")}</div>
           {NAV.filter((n) => n.group === "app").map(navButton)}
         </nav>
@@ -184,6 +192,9 @@ export function App() {
           {screen === "placement" && <Placement key={exam} done={() => setScreen("home")} />}
           {screen === "progress" && <Progress onDrill={() => setScreen("drill")} onPlacement={() => setScreen("placement")} />}
           {screen === "listening" && <Listening key={exam} />}
+          {screen === "tutor" && <Tutor key={exam} />}
+          {screen === "writing" && <Writing key={exam} />}
+          {screen === "reading" && <Reading key={exam} />}
           {screen === "library" && <Library onChange={bump} />}
           {screen === "settings" && <Settings onChange={bump} />}
         </div>

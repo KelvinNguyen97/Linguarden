@@ -46,6 +46,19 @@ export interface TypeStat {
   correct: number;
 }
 
+export interface ChatMessage {
+  id: number;
+  role: "learner" | "tutor";
+  content: string;
+  extra: unknown;
+}
+export interface ChatSession {
+  id: number;
+  lang: string;
+  scenario: string;
+  createdAt: string;
+}
+
 export interface Stats {
   questionsAnswered: number;
   accuracy: number | null;
@@ -68,6 +81,10 @@ export interface Store {
   dueReviews(now: Date): Promise<ReviewCard[]>;
   allReviews(): Promise<ReviewCard[]>;
   saveReview(id: number, card: Card, grade: ReviewGrade): Promise<void>;
+  createChat(lang: string, scenario: string): Promise<number>;
+  addChatMessage(sessionId: number, role: "learner" | "tutor", content: string, extra?: unknown): Promise<void>;
+  chatMessages(sessionId: number): Promise<ChatMessage[]>;
+  recentChats(lang: string, limit: number): Promise<ChatSession[]>;
   usage(date: string): Promise<number>;
   addUsage(date: string): Promise<number>;
   getSetting<T>(key: string): Promise<T | undefined>;
@@ -110,6 +127,8 @@ class MemoryStore implements Store {
   answers: (AnswerRecord & { runId: number; at: string })[] = [];
   reviews: ReviewCard[] = [];
   usageByDay = new Map<string, number>();
+  chats: ChatSession[] = [];
+  chatMsgs: (ChatMessage & { sessionId: number })[] = [];
   settings = new Map<string, unknown>();
 
   async addSets(sets: StoredSet[], source: SetSource) {
@@ -169,6 +188,20 @@ class MemoryStore implements Store {
   async saveReview(id: number, card: Card) {
     const r = this.reviews.find((x) => x.id === id);
     if (r) r.card = card;
+  }
+  async createChat(lang: string, scenario: string) {
+    const id = this.chats.length + 1;
+    this.chats.push({ id, lang, scenario, createdAt: nowIso() });
+    return id;
+  }
+  async addChatMessage(sessionId: number, role: "learner" | "tutor", content: string, extra?: unknown) {
+    this.chatMsgs.push({ id: this.chatMsgs.length + 1, sessionId, role, content, extra: extra ?? null });
+  }
+  async chatMessages(sessionId: number) {
+    return this.chatMsgs.filter((m) => m.sessionId === sessionId);
+  }
+  async recentChats(lang: string, limit: number) {
+    return this.chats.filter((c) => c.lang === lang).slice(-limit).reverse();
   }
   async usage(date: string) {
     return this.usageByDay.get(date) ?? 0;
@@ -276,6 +309,21 @@ class SqlStore implements Store {
     await d.execute("UPDATE cards SET fsrs_state_json = $1, due_at = $2 WHERE id = $3", [JSON.stringify(card), card.due.toISOString(), id]);
     await d.execute("INSERT INTO reviews (card_id, grade, reviewed_at) VALUES ($1, $2, $3)", [id, grade, nowIso()]);
   }
+  async createChat(lang: string, scenario: string) {
+    const r = await (await this.db()).execute("INSERT INTO chat_sessions (lang_tag, scenario, created_at) VALUES ($1, $2, $3)", [lang, scenario, nowIso()]);
+    return r.lastInsertId ?? 0;
+  }
+  async addChatMessage(sessionId: number, role: "learner" | "tutor", content: string, extra?: unknown) {
+    await (await this.db()).execute("INSERT INTO chat_messages (session_id, role, content, corrections_json) VALUES ($1, $2, $3, $4)", [sessionId, role, content, extra === undefined ? null : JSON.stringify(extra)]);
+  }
+  async chatMessages(sessionId: number) {
+    const rows = await (await this.db()).select<{ id: number; role: "learner" | "tutor"; content: string; corrections_json: string | null }[]>("SELECT id, role, content, corrections_json FROM chat_messages WHERE session_id = $1 ORDER BY id", [sessionId]);
+    return rows.map((r) => ({ id: r.id, role: r.role, content: r.content, extra: r.corrections_json ? JSON.parse(r.corrections_json) : null }));
+  }
+  async recentChats(lang: string, limit: number) {
+    const rows = await (await this.db()).select<{ id: number; lang_tag: string; scenario: string; created_at: string }[]>("SELECT id, lang_tag, scenario, created_at FROM chat_sessions WHERE lang_tag = $1 ORDER BY id DESC LIMIT $2", [lang, limit]);
+    return rows.map((r) => ({ id: r.id, lang: r.lang_tag, scenario: r.scenario, createdAt: r.created_at }));
+  }
   async usage(date: string) {
     const rows = await (await this.db()).select<{ builtin_requests: number }[]>("SELECT builtin_requests FROM ai_usage WHERE date = $1", [date]);
     return rows[0]?.builtin_requests ?? 0;
@@ -297,7 +345,7 @@ class SqlStore implements Store {
   }
   async exportAll() {
     const d = await this.db();
-    const tables = ["settings", "quiz_runs", "bank_answers", "items", "cards", "reviews", "ai_usage"];
+    const tables = ["settings", "quiz_runs", "bank_answers", "items", "cards", "reviews", "ai_usage", "chat_sessions", "chat_messages"];
     const out: Record<string, unknown[]> = {};
     for (const t of tables) out[t] = await d.select(`SELECT * FROM ${t}`);
     return { format: 1, app: "linguarden", exportedAt: nowIso(), tables: out };
@@ -306,7 +354,7 @@ class SqlStore implements Store {
     const d = await this.db();
     const tables = (data as { tables?: Record<string, Record<string, unknown>[]> }).tables;
     if (!tables) throw new Error("Not a Linguarden backup file");
-    const allowed = ["settings", "quiz_runs", "bank_answers", "items", "cards", "reviews", "ai_usage"];
+    const allowed = ["settings", "quiz_runs", "bank_answers", "items", "cards", "reviews", "ai_usage", "chat_sessions", "chat_messages"];
     for (const t of allowed) {
       for (const row of tables[t] ?? []) {
         const cols = Object.keys(row).filter((c) => /^[a-z_]+$/.test(c));

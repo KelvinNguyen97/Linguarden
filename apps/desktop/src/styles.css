@@ -265,6 +265,42 @@ input.field { user-select: text; }
 /* home garden */
 .garden-box { border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, light-dark(#f2faf4, rgba(48, 209, 88, 0.07)), transparent); }
 
+/* practice: tutor, writing, reading */
+.scenarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.scenario { text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; color: var(--label); }
+.scenario:hover { border-color: var(--accent); }
+.chat-page { display: flex; flex-direction: column; min-height: calc(100vh - 110px); }
+.chat { flex: 1; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.bubble-row { display: flex; flex-direction: column; gap: 6px; }
+.bubble-row.learner { align-items: flex-end; }
+.bubble-row.tutor { align-items: flex-start; }
+.bubble { max-width: min(560px, 80%); padding: 10px 14px; border-radius: 18px; font-size: 16px; line-height: 1.7; display: flex; flex-direction: column; gap: 6px; }
+.bubble.learner { background: var(--accent-fill); color: #fff; border-bottom-right-radius: 6px; }
+.bubble.tutor { background: var(--surface); border: 0.5px solid var(--sep); border-bottom-left-radius: 6px; }
+.bubble.tutor rt { color: var(--label-2); }
+.bubble-tools { display: flex; gap: 2px; margin-left: -8px; }
+.bubble-tools .btn { width: 28px; height: 28px; color: var(--label-2); }
+.fix { max-width: min(560px, 80%); padding: 8px 12px; border-radius: 12px; background: var(--red-soft); font-size: 13px; display: flex; flex-direction: column; gap: 6px; }
+.fix s { color: var(--red); }
+.typing { flex-direction: row; gap: 4px; padding: 14px; }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--label-3); animation: blink 1.2s infinite; }
+.typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
+@keyframes blink { 50% { opacity: .25; } }
+.composer { position: sticky; bottom: 0; display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 22px; }
+.composer textarea { flex: 1; border: 0; background: none; resize: none; font-size: 16px; line-height: 1.5; padding: 6px 0; max-height: 140px; outline: none; user-select: text; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 0.5px solid var(--sep); background: var(--surface); color: var(--label); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 13px; }
+.chip small { color: var(--label-2); }
+.chip.on { background: var(--accent-fill); color: #fff; border-color: transparent; }
+.chip:disabled { opacity: .6; cursor: default; }
+.bubble .chip { background: var(--fill); }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--label-2); cursor: pointer; }
+.toggle input { appearance: none; width: 36px; height: 22px; border-radius: 999px; background: var(--fill-2); position: relative; cursor: pointer; transition: background .2s; margin: 0; }
+.toggle input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.toggle input:checked { background: var(--accent-fill); } .toggle input:checked::after { transform: translateX(14px); }
+.field-area { width: 100%; border-radius: 12px; border: 0.5px solid var(--sep); background: var(--surface-2); color: var(--label); padding: 12px 14px; font-size: 16px; line-height: 1.7; resize: vertical; user-select: text; }
+@media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+
 /* review card */
 .flash { max-width: 560px; margin: 10px auto 0; text-align: center; padding: 34px 24px; }
 .flash .word { font-family: var(--font-jp); font-size: 64px; line-height: 1.2; }

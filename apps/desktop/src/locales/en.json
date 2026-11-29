@@ -16,7 +16,11 @@
     "placement": "Level test",
     "switchLanguage": "Language and level",
     "language": "Language",
-    "level": "Level"
+    "level": "Level",
+    "practice": "Practice",
+    "tutor": "Tutor chat",
+    "writing": "Writing",
+    "reading": "Reading"
   },
   "side": {
     "left": "{{left}} of {{total}} AI actions left",
@@ -115,7 +119,8 @@
     "easy": "Easy",
     "none": "No reviews due. Words you miss in quizzes are added here.",
     "allDone": "All done: {{count}} review finished.",
-    "allDone_other": "All done: {{count}} reviews finished."
+    "allDone_other": "All done: {{count}} reviews finished.",
+    "memoryAid": "Memory aid"
   },
   "library": {
     "title": "Library",
@@ -282,5 +287,84 @@
     "check": "Check for updates",
     "error": "Couldn't reach GitHub. Try again later.",
     "upToDate": "You have the newest version."
+  },
+  "tutor": {
+    "title": "Tutor chat",
+    "sub": "Role-play in {{language}} at {{level}}. The tutor keeps it simple, corrects your mistakes and suggests new words.",
+    "corrections": "Correct me",
+    "end": "New conversation",
+    "listen": "Listen",
+    "translate": "Translation",
+    "plant": "Add to reviews",
+    "placeholder": "Write in {{language}}…",
+    "send": "Send",
+    "scenario": {
+      "free": "Free talk",
+      "cafe": "At a café",
+      "directions": "Asking the way",
+      "shopping": "Shopping for clothes",
+      "self_intro": "Introducing yourself",
+      "job_interview": "Job interview",
+      "doctor": "At the doctor",
+      "hotel": "Hotel check-in"
+    },
+    "scenarioSub": {
+      "free": "Talk about your day and interests",
+      "cafe": "Order drinks and snacks",
+      "directions": "Find the station, a shop or a museum",
+      "shopping": "Sizes, colours and prices",
+      "self_intro": "Name, work, hobbies",
+      "job_interview": "Experience and strengths",
+      "doctor": "Describe how you feel",
+      "hotel": "Reservation, breakfast, check-out"
+    }
+  },
+  "writing": {
+    "title": "Writing",
+    "sub": "Write a short text in {{language}} ({{level}}). AI corrects every mistake, explains it and scores your text.",
+    "placeholder": "Write in {{language}} here…",
+    "count": "{{count}} characters",
+    "review": "Review my writing",
+    "reviewing": "Reviewing…",
+    "corrected": "Corrected text",
+    "mistakes": "{{count}} mistake",
+    "mistakes_other": "{{count}} mistakes",
+    "better": "More natural ways to say it",
+    "edit": "Edit my text",
+    "new": "New text",
+    "topic": {
+      "my_weekend": "My weekend",
+      "my_town": "My town",
+      "favorite_food": "My favourite food",
+      "a_trip": "A trip I took",
+      "my_job_or_school": "My job or school",
+      "a_letter": "A letter to a friend"
+    },
+    "type": {
+      "grammar": "Grammar",
+      "vocabulary": "Vocabulary",
+      "spelling": "Spelling",
+      "particle": "Particle",
+      "word_order": "Word order",
+      "style": "Style",
+      "other": "Other"
+    }
+  },
+  "reading": {
+    "title": "Graded reading",
+    "sub": "Short {{language}} texts written for {{level}}, with a glossary and questions. Tap a word to add it to your reviews.",
+    "generate": "Write a text",
+    "another": "Another text",
+    "writing": "Writing…",
+    "glossary": "Glossary",
+    "questions": "Questions",
+    "topic": {
+      "daily_life": "Daily life",
+      "travel": "Travel",
+      "food": "Food",
+      "work": "Work",
+      "nature": "Nature",
+      "culture": "Culture"
+    }
   }
 }
