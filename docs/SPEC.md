@@ -92,8 +92,10 @@ Full design: **[EXAM_FORMATS.md](EXAM_FORMATS.md)**.
 - **F-T1 (P0)** **Exam-style quiz**: questions follow the best-known test of the target language (JLPT for Japanese; HSK, TOEIC/IELTS, TOPIK, DELE, DELF… for others; generic CEFR otherwise).
 - **F-T2 (P0)** Default **10 questions**; question types are **picked at random** from those the real test uses at that level, weighted by how common each is.
 - **F-T3 (P0)** **Question sets**: a passage, notice or dialogue can carry several questions (e.g. a JLPT 中文 passage with 3 questions), counted within the 10.
+- **F-T7b (P0)** Every option gets an explanation: why the right answer is right, and why each wrong answer is wrong.
+- **F-T10 (P0)** **Listening tab** (separate from quizzes): 5 questions per session; dialogue text is generated but hidden, played with text-to-speech in different voices; the learner answers like the real test, then sees the answer, transcript and explanations. See EXAM_FORMATS.md §9.
 - **F-T9 (P0)** Questions come from the ready-made bank first; new sets are generated live by Gemini and **verified** (schema, level, dictionary, blind solve) before being shown.
-- **F-T4 (P1)** Mock exams with all sections, real counts and timing. **F-T5 (P1)** Placement test. **F-T6 (P1)** Weak-area drill. **F-T10 (P1)** Listening questions with text-to-speech.
+- **F-T4 (P1)** Mock exams with all sections, real counts and timing. **F-T5 (P1)** Placement test. **F-T6 (P1)** Weak-area drill. 
 - **F-T7 (P0)** Every answer explained. **F-T8 (P0)** Everything generated is saved and reusable offline.
 
 ### 4.4 Conversation & writing (P1)
@@ -323,6 +325,7 @@ Code: **MIT**. Ready-made packs and bundled data: CC BY-SA / CC BY, as separate 
 | D19 | **Desktop first** (Windows, macOS) via GitHub Releases; mobile moved to Phase 6. | 2026-11-29 |
 | D20 | ~~App name: Parlavo~~ → dropped after the Parlavoy conflict. | 2026-11-29 |
 | D21 | App name: **Linguarden**. | 2026-11-29 |
+| D23 | Listening is a separate tab: 5 questions per session, hidden script played with text-to-speech. Every quiz option gets its own explanation. | 2026-11-29 |
 | D22 | Quizzes follow the question types of each language's best-known exam (JLPT first); 10 questions, random types, multi-question sets; original questions only. | 2026-11-29 |
 
 *(Earlier decisions D1, D3–D5, D8, D10, D11, D14, D18 were replaced by the ones above.)*

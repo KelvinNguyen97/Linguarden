@@ -17,10 +17,11 @@ All questions are **original**, written in the style of the test. Linguarden nev
 | **Question set** | What gets generated and stored: an optional **stimulus** (passage, notice, dialogue, audio script, two texts) + **1 to n questions** about it. Single questions are sets of size 1. |
 | **Quiz** | 10 questions (configurable 5–20) drawn as sets, shown in the real test's section order. |
 | **Mock exam** | (P1) Full-length version: all sections, official order, real question counts and timing. |
+| **Listening session** | 5 listening questions in the separate **Listening** tab (§9). Not mixed into quizzes. |
 
 ## 2. How a quiz is assembled
 
-Input: exam profile, level, sections switched on (default: vocabulary, grammar, reading; listening when audio is available), length `N = 10`.
+Input: exam profile, level, sections switched on (vocabulary, grammar, reading), length `N = 10`. Listening is **not** part of quizzes; it has its own tab (§9).
 
 1. **Pick types at random**, weighted by how often each type appears in the real test at that level, so practice feels like the exam. (P1: weights also lean toward the learner's weak types.)
 2. **Respect set sizes.** A type is only eligible if its minimum set size fits the remaining count. Example: with 2 questions left, a 3-question reading passage can't be picked, but a 2-question 情報検索 notice or two single questions can. The quiz always ends at exactly `N`.
@@ -54,11 +55,11 @@ Each question type has a **type card**: a versioned prompt file `prompts/exams/<
 - **Target items**: words or grammar the question should test. These are taken from the learner's weak items, or randomly from the level list.
 - **Distractor rules**: same word class and similar length; plausible but clearly wrong; never a second correct answer.
 - **One original example** of the type, written for the project (never an official question).
-- **Output schema**: stimulus + questions + options + correct answer + explanation in the learner's explanation language.
+- **Output schema**: stimulus + questions + options + correct answer + **an explanation for every option**, in the learner's explanation language. The correct option says why it's right; each wrong option says why it's wrong (e.g. "げんき means healthy, not free").
 
 Then it is **verified before anyone sees it**:
 
-1. **Schema check**: right number of options, exactly one marked correct, all options different.
+1. **Schema check**: right number of options, exactly one marked correct, all options different, and every option has its own explanation.
 2. **Level check**: every kanji and word in the stimulus is within the level, or has furigana. The share of above-level words stays under a limit.
 3. **Dictionary check** for objective types: the reading in 漢字読み and the spelling in 表記 must match JMdict / KANJIDIC2.
 4. **Blind solve**: a second Gemini call answers the questions **without** seeing the answer key. If its answer differs from the key, or it says two options fit, the set is thrown away and regenerated (max 2 tries).
@@ -160,13 +161,33 @@ Profiles are added one by one. Each needs the type matrix (from the organizer's 
 Stored sets (SQLite):
 ```
 question_sets(id, exam, level, type, stimulus_json, source[pack|live], model, prompt_version, verified_at, flagged)
-questions(id, set_id, ord, prompt_json, options_json, answer, explanation_json, item_refs)
+questions(id, set_id, ord, prompt_json, options_json, answer, option_explanations_json, item_refs)   -- one explanation per option
+audio_scripts(set_id, speakers_json, lines_json, question_audio_json)                               -- listening only; hidden until reveal
 quiz_runs(id, exam, level, n, started_at, finished_at)
 quiz_answers(run_id, question_id, choice, correct, ms)
 ```
 
 ## 8. Scope
 
-- **MVP:** JLPT N5 and N4, sections 文字・語彙, 文法, 読解 (all their types), renderers `choice`, `usage`, `order`, `passage-blanks`, `passage-questions`, `document`.
-- **P1:** JLPT N3–N1 (adds `multi-text`), listening with text-to-speech, mock exam mode, weak-type weighting.
+- **MVP:** JLPT N5 and N4, sections 文字・語彙, 文法, 読解 (all their types), renderers `choice`, `usage`, `order`, `passage-blanks`, `passage-questions`, `document`. Per-option explanations everywhere. **Listening tab** with 課題理解, ポイント理解, 即時応答 for N5–N4.
+- **P1:** JLPT N3–N1 (adds `multi-text`, 概要理解, 統合理解 listening), mock exam mode, weak-type weighting.
 - **P2:** pictures for 発話表現; next exam profiles (HSK, TOEIC, then by demand); writing/speaking grading.
+
+## 9. Listening practice (separate tab)
+
+Listening has its own **Listening** tab and is not mixed into quizzes.
+
+**Session:** 5 questions. Types are picked at random from the listening types the real test uses at that level (N5: 課題理解, ポイント理解, 即時応答; 発話表現 later, when pictures exist). The same set rules apply: an N2/N1 統合理解 set with 2 questions counts as 2.
+
+**How a question works**
+1. **Generated as text**, like any other set: a situation line, the dialogue or monologue as speaker-labelled lines, the question, the options, and an explanation for every option. It's verified the same way, plus a check that it sounds natural when spoken (short sentences, no furigana-only tricks).
+2. **The text stays hidden.** The learner only hears it. The app reads it with **text-to-speech**, giving each speaker a different voice (or the same voice with a different pitch if only one Japanese voice is installed). The order follows the real test: situation → question → dialogue → question again.
+3. **The learner answers like in the test:**
+   - 課題理解 / ポイント理解: the options are shown as text, as in the test booklet.
+   - 即時応答: the options are **only spoken** (3 options); the screen shows buttons 1, 2, 3.
+4. **Replays:** *Practice mode* (default) allows replaying and slowing down (0.8×). *Exam mode* plays once, at normal speed, with no transcript until the end.
+5. **Reveal** after each question (practice) or after all 5 (exam mode): correct answer, the **full transcript** with speakers, the **key sentence highlighted**, and why each option is right or wrong. Any line can be played again by clicking it.
+
+**Voices:** operating-system text-to-speech. macOS includes Japanese voices. On Windows the Japanese voice may need installing (Settings → Time & language → Speech); the app checks this and links to the steps. Later option: higher-quality Gemini speech for ready-made packs, generated once and shipped as audio files, so it costs no live AI.
+
+**Cost:** a live-generated listening session counts as **1 AI action**. Ready-made listening sets cost nothing.
