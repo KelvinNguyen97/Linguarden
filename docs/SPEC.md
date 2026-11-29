@@ -1,8 +1,8 @@
-# Parlavo: Product & Technical Specification
+# Linguarden: Product & Technical Specification
 
-> **Parlavo** (Italian: "I was speaking / I used to speak"), an open-source app for studying and testing languages with AI.
-> Status: **Draft v0.6** · Last updated: 2026-11-29
-> v0.6: **desktop first** (Windows, macOS); mobile moved to a later phase. Name decided: **Parlavo**.
+> **Linguarden** (lingua + garden: "a garden where languages grow"), an open-source app for studying and testing languages with AI.
+> Status: **Draft v0.7** · Last updated: 2026-11-29
+> v0.7: name decided: **Linguarden** (replaces Parlavo after a name conflict). v0.6: desktop first (Windows, macOS); mobile moved to a later phase.
 
 ---
 
@@ -282,25 +282,13 @@ CI: GitHub Actions builds Windows and macOS (and Linux) installers and publishes
 
 ## 12. Open questions & notes
 
-### 12.1 Name: Parlavo ⚠️ (re-checked 2026-11-29)
-- **Conflict found: "Parlavoy"** (parlavoy.com, launched on Product Hunt in 2026). It's an AI language-learning platform with an AI tutor, spaced repetition and JLPT/HSK/DELF exam prep, so almost the same product, and its name differs by only one letter. This is the kind of "confusingly similar" name that trademark disputes are about, even without a registered mark.
-- GitHub: an organization named **`parlavo`** already exists, so `github.com/parlavo` is taken (a repo named `parlavo` under your account is still possible).
-- No registered "Parlavo" trademark, app-store app, npm/PyPI/crates package found. Similar registered marks exist (PARLO for language classes, PARLAPP, PARLANO), but they're further away.
-- Domains (`parlavo.com/.app/.io`) could not be checked from this environment; check at a registrar.
-
-**Q0.** Keep Parlavo despite Parlavoy, or choose a different name? (Recommended: choose a different name.)
-
-#### Replacement candidates (checked 2026-11-29)
-Checked: exact-name web search, App Store / Google Play, trademark listings, GitHub users/orgs and repos, npm / PyPI / crates.io, and look-alike spellings.
-
-| Name | Meaning | Result |
-|---|---|---|
-| **Linguarden** | lingua + garden: "a garden where languages grow" | ✅ Nothing found anywhere; no look-alike language apps. |
-| **Glossmere** | gloss (word, explanation) + mere (lake): "a lake of words" | ✅ Nothing found anywhere; only unrelated beauty apps starting with "Gloss". |
-| **Polyglade** | poly + glade | ⚠️ Name of an Italian polyurethane product and an Etsy shop (unrelated fields); close to "Polygloss", a small language app. |
-| Verbolia, Lexiloom, Wordhaven, Polyverba, Vocalith | — | ❌ Existing company, or GitHub accounts/projects already use the name. |
-
-Remaining checks that need a browser or registrar: domain availability, and official searches on USPTO, EUIPO and WIPO Global Brand Database.
+### 12.1 Name: Linguarden ✅ (checked 2026-11-29)
+- Checked: exact-name web search, App Store / Google Play, trademark listings, GitHub users/orgs and repos, npm / PyPI / crates.io, and look-alike spellings ("Lingua Garden", "LinguaGarden"). Nothing found.
+- **Still to do before the first public release:**
+  - Register a domain (e.g. `linguarden.com` / `linguarden.app`) if wanted.
+  - Run official trademark searches on USPTO, EUIPO and WIPO Global Brand Database (classes 9 and 41).
+  - Rename the GitHub repo `Jptest` → `linguarden` (Settings → Repository name; old links redirect).
+- Previous choice **Parlavo** was dropped: "Parlavoy" (parlavoy.com) is a nearly identical AI language-learning product, and the `parlavo` GitHub organization is taken.
 
 ### 12.2 Cost & funding
 **Q1.** Built-in AI tier:
@@ -329,6 +317,7 @@ Code: **MIT**. Ready-made packs and bundled data: CC BY-SA / CC BY, as separate 
 | D16 | Built-in AI via the project's Firebase AI Logic, with hard caps and per-install allowance. | 2026-11-28 |
 | D17 | Ready-made content packs generated ahead of time, served from GitHub Releases. | 2026-11-28 |
 | D19 | **Desktop first** (Windows, macOS) via GitHub Releases; mobile moved to Phase 6. | 2026-11-29 |
-| D20 | App name: **Parlavo**, *on hold* after the Parlavoy conflict (§12.1). | 2026-11-29 |
+| D20 | ~~App name: Parlavo~~ → dropped after the Parlavoy conflict. | 2026-11-29 |
+| D21 | App name: **Linguarden**. | 2026-11-29 |
 
 *(Earlier decisions D1, D3–D5, D8, D10, D11, D14, D18 were replaced by the ones above.)*
