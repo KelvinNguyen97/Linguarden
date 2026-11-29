@@ -20,6 +20,11 @@ export interface GenerateOptions {
   generator: LLM;
   solver: LLM;
   explanationLanguage?: string;
+  /** Exam id stored on sets (e.g. "cefr-es"); defaults to the profile id. */
+  exam?: string;
+  /** Target language (for generic profiles) and its English name for prompts. */
+  language?: string;
+  languageName?: string;
   targets?: string[];
   avoid?: string[];
   maxTries?: number;
@@ -48,28 +53,33 @@ export async function generateSet(o: GenerateOptions): Promise<GenerateResult> {
   if (!type) throw new Error(`unknown type ${o.type}`);
   const maxTries = o.maxTries ?? 3;
   const log = o.log ?? (() => {});
-  const { system, prompt } = renderPrompt(o.cards, o.profile.id, {
+  const cardDir = o.profile.id;
+  const examId = o.exam ?? o.profile.id;
+  const { system, prompt } = renderPrompt(o.cards, cardDir, {
     level: o.level,
     type: o.type,
     options: type.options,
     explanationLanguage: o.explanationLanguage ?? "English",
     targets: o.targets ?? [],
     avoid: o.avoid ?? [],
+    languageName: o.languageName,
+    examName: o.profile.language === "*" && o.languageName ? `${o.profile.name} ${o.languageName}` : o.profile.name,
   });
+  const examLine = `\n\nUse "exam": "${examId}" in the JSON.`;
 
   let feedback = "";
   let problems: string[] = [];
   for (let attempt = 1; attempt <= maxTries; attempt++) {
     let raw: unknown;
     try {
-      raw = extractJson(await o.generator.complete({ system, prompt: prompt + feedback, json: true, temperature: 0.9 }));
+      raw = extractJson(await o.generator.complete({ system, prompt: prompt + examLine + feedback, json: true, temperature: 0.9 }));
     } catch (e) {
       problems = [`reply was not valid JSON: ${e instanceof Error ? e.message : String(e)}`];
       log(`  try ${attempt}: ${problems[0]}`);
       feedback = `\n\nYour previous reply was not a valid JSON object. Return only the JSON object.`;
       continue;
     }
-    const report = validateSet(raw, o.profile, o.data, { type: o.type, level: o.level });
+    const report = validateSet(raw, o.profile, o.data, { type: o.type, level: o.level, language: o.language });
     if (!report.ok || !report.set) {
       problems = report.errors;
       log(`  try ${attempt}: ${problems.join("; ")}`);

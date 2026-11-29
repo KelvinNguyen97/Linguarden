@@ -1,0 +1,157 @@
+{
+ "id": "toeic",
+ "name": "TOEIC-style Listening & Reading",
+ "language": "en",
+ "levels": [
+  "A2",
+  "B1",
+  "B2",
+  "C1"
+ ],
+ "levelLabels": {
+  "A2": "A2 · TOEIC 225+",
+  "B1": "B1 · TOEIC 550+",
+  "B2": "B2 · TOEIC 785+",
+  "C1": "C1 · TOEIC 945+"
+ },
+ "note": "Parts follow the public TOEIC Listening & Reading format; Part 1 (photographs) is not included yet. Weights approximate each part's share of questions.",
+ "sections": [
+  {
+   "id": "listening",
+   "label": "Listening",
+   "order": 1,
+   "requires": "audio"
+  },
+  {
+   "id": "reading",
+   "label": "Reading",
+   "order": 2
+  }
+ ],
+ "types": [
+  {
+   "id": "question_response",
+   "label": "Part 2 · Question–Response",
+   "section": "listening",
+   "renderer": "audio-choice",
+   "options": 3,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "A2": 25,
+    "B1": 25,
+    "B2": 25,
+    "C1": 25
+   },
+   "spokenOptions": true
+  },
+  {
+   "id": "conversations",
+   "label": "Part 3 · Conversations",
+   "section": "listening",
+   "renderer": "audio-choice",
+   "options": 4,
+   "setSize": [
+    3,
+    3
+   ],
+   "levels": {
+    "A2": 39,
+    "B1": 39,
+    "B2": 39,
+    "C1": 39
+   },
+   "long": true
+  },
+  {
+   "id": "talks",
+   "label": "Part 4 · Talks",
+   "section": "listening",
+   "renderer": "audio-choice",
+   "options": 4,
+   "setSize": [
+    3,
+    3
+   ],
+   "levels": {
+    "A2": 30,
+    "B1": 30,
+    "B2": 30,
+    "C1": 30
+   },
+   "long": true
+  },
+  {
+   "id": "incomplete_sentences",
+   "label": "Part 5 · Incomplete Sentences",
+   "section": "reading",
+   "renderer": "choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "A2": 30,
+    "B1": 30,
+    "B2": 30,
+    "C1": 30
+   }
+  },
+  {
+   "id": "text_completion",
+   "label": "Part 6 · Text Completion",
+   "section": "reading",
+   "renderer": "passage-blanks",
+   "options": 4,
+   "setSize": [
+    3,
+    4
+   ],
+   "levels": {
+    "A2": 16,
+    "B1": 16,
+    "B2": 16,
+    "C1": 16
+   }
+  },
+  {
+   "id": "single_passage",
+   "label": "Part 7 · Single Passage",
+   "section": "reading",
+   "renderer": "passage-questions",
+   "options": 4,
+   "setSize": [
+    2,
+    4
+   ],
+   "levels": {
+    "A2": 29,
+    "B1": 29,
+    "B2": 29,
+    "C1": 29
+   },
+   "long": true
+  },
+  {
+   "id": "multiple_passages",
+   "label": "Part 7 · Multiple Passages",
+   "section": "reading",
+   "renderer": "multi-text",
+   "options": 4,
+   "setSize": [
+    3,
+    5
+   ],
+   "levels": {
+    "A2": 25,
+    "B1": 25,
+    "B2": 25,
+    "C1": 25
+   },
+   "long": true
+  }
+ ]
+}

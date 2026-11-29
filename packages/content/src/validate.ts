@@ -2,7 +2,7 @@
 import {
   QuestionSet,
   isKanaOnly,
-  japaneseRatio,
+  languageRatio,
   kanjiIn,
   plainText,
   textWithoutRuby,
@@ -31,9 +31,6 @@ const STIMULUS_FOR: Record<string, Stimulus["kind"] | null> = {
   "audio-choice": "dialogue",
 };
 
-/** Listening types whose options are spoken, not printed (as in the real test). */
-const SPOKEN_OPTIONS = new Set(["quick_response", "summary_listening"]);
-
 /** Kana trailing a written word (okurigana), e.g. 新しい → しい. */
 function trailingKana(word: string): string {
   const m = /[ぁ-ゟ]+$/u.exec(word);
@@ -54,7 +51,7 @@ function stimulusTexts(s: Stimulus | null): string[] {
   }
 }
 
-export function validateSet(raw: unknown, profile: ExamProfile, data: LevelData, expect?: { type?: string; level?: string }): Report {
+export function validateSet(raw: unknown, profile: ExamProfile, data: LevelData, expect?: { type?: string; level?: string; language?: string }): Report {
   const errors: string[] = [];
   const warnings: string[] = [];
   const parsed = QuestionSet.safeParse(raw);
@@ -79,7 +76,7 @@ export function validateSet(raw: unknown, profile: ExamProfile, data: LevelData,
   const gotStim = set.stimulus?.kind ?? null;
   if (wantStim !== gotStim) errors.push(`stimulus should be ${wantStim ?? "null"}, got ${gotStim ?? "null"}`);
   if (set.stimulus?.kind === "dialogue") {
-    const spoken = SPOKEN_OPTIONS.has(set.type);
+    const spoken = Boolean(type.spokenOptions);
     if (Boolean(set.stimulus.spokenOptions) !== spoken) errors.push(spoken ? `${set.type} needs spokenOptions: true` : `${set.type} options are printed, not spoken`);
   }
 
@@ -124,10 +121,10 @@ export function validateSet(raw: unknown, profile: ExamProfile, data: LevelData,
         if (!q.correctOrder) at("needs correctOrder");
         if (!q.prompt.includes("★") || (q.prompt.match(/＿＿/g) ?? []).length !== 3) at("prompt needs three ＿＿ slots and one ★");
         break;
-      case "text_grammar":
+    }
+    if (type.renderer === "passage-blanks") {
         if (q.blank !== i + 1) at(`blank should be ${i + 1}`);
         if (set.stimulus?.kind === "passage" && !set.stimulus.text.includes(`[${i + 1}]`)) at(`passage is missing [${i + 1}]`);
-        break;
     }
   });
 
@@ -140,20 +137,23 @@ export function validateSet(raw: unknown, profile: ExamProfile, data: LevelData,
   }
 
   // ---- level check: kanji outside the level need furigana
-  const allowed = data.allowedKanji(set.level);
+  const language = expect?.language ?? (profile.language === "*" ? "en" : profile.language);
+  const allowed = language === "ja" ? data.allowedKanji(set.level) : null;
   const shown = [
     ...stimulusTexts(set.stimulus),
     ...set.questions.flatMap((q) => [q.prompt, ...(set.type === "orthography" ? [] : q.options)]),
   ];
-  if (!allowed) warnings.push(`no kanji list for ${set.level}; level check skipped`);
+  if (!allowed) {
+    if (language === "ja") warnings.push(`no kanji list for ${set.level}; level check skipped`);
+  }
   else {
     const over = new Set(shown.flatMap((t) => kanjiIn(textWithoutRuby(t))).filter((k) => !allowed.has(k)));
     if (over.size) errors.push(`kanji above ${set.level} without furigana: ${[...over].join(" ")}`);
   }
 
   // ---- language and explanations
-  const ratio = japaneseRatio(shown.join(""));
-  if (ratio < 0.8) errors.push(`text doesn't look like Japanese (ratio ${ratio.toFixed(2)})`);
+  const ratio = languageRatio(shown.join(""), language);
+  if (ratio < (language === "ja" || language === "zh" || language === "ko" ? 0.75 : 0.9)) errors.push(`text doesn't look like ${language} (ratio ${ratio.toFixed(2)})`);
   set.questions.forEach((q, i) => {
     if (new Set(q.explanations).size !== q.explanations.length) errors.push(`q${i + 1}: explanations repeat`);
     if (q.explanations.some((e) => e.trim().length < 8)) warnings.push(`q${i + 1}: an explanation is very short`);

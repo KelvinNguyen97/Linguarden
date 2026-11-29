@@ -1,0 +1,149 @@
+{
+ "id": "topik",
+ "name": "TOPIK-style",
+ "language": "ko",
+ "levels": [
+  "TOPIK1",
+  "TOPIK2",
+  "TOPIK3",
+  "TOPIK4",
+  "TOPIK5",
+  "TOPIK6"
+ ],
+ "levelLabels": {
+  "TOPIK1": "TOPIK I · 1급",
+  "TOPIK2": "TOPIK I · 2급",
+  "TOPIK3": "TOPIK II · 3급",
+  "TOPIK4": "TOPIK II · 4급",
+  "TOPIK5": "TOPIK II · 5급",
+  "TOPIK6": "TOPIK II · 6급"
+ },
+ "note": "Listening and reading of TOPIK I (levels 1–2) and TOPIK II (3–6). Writing is not included yet.",
+ "sections": [
+  {
+   "id": "listening",
+   "label": "듣기",
+   "order": 1,
+   "requires": "audio"
+  },
+  {
+   "id": "reading",
+   "label": "읽기",
+   "order": 2
+  }
+ ],
+ "types": [
+  {
+   "id": "listening_dialogue",
+   "label": "듣기 · 대화",
+   "section": "listening",
+   "renderer": "audio-choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "TOPIK1": 20,
+    "TOPIK2": 20,
+    "TOPIK3": 20,
+    "TOPIK4": 20,
+    "TOPIK5": 20,
+    "TOPIK6": 20
+   }
+  },
+  {
+   "id": "listening_long",
+   "label": "듣기 · 긴 대화",
+   "section": "listening",
+   "renderer": "audio-choice",
+   "options": 4,
+   "setSize": [
+    2,
+    2
+   ],
+   "levels": {
+    "TOPIK3": 10,
+    "TOPIK4": 10,
+    "TOPIK5": 10,
+    "TOPIK6": 10
+   },
+   "long": true
+  },
+  {
+   "id": "vocab_fill",
+   "label": "읽기 · 어휘",
+   "section": "reading",
+   "renderer": "choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "TOPIK1": 12,
+    "TOPIK2": 12,
+    "TOPIK3": 6,
+    "TOPIK4": 6,
+    "TOPIK5": 4,
+    "TOPIK6": 4
+   }
+  },
+  {
+   "id": "grammar_fill",
+   "label": "읽기 · 문법",
+   "section": "reading",
+   "renderer": "choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "TOPIK1": 10,
+    "TOPIK2": 10,
+    "TOPIK3": 10,
+    "TOPIK4": 10,
+    "TOPIK5": 10,
+    "TOPIK6": 10
+   }
+  },
+  {
+   "id": "reading_short",
+   "label": "읽기 · 짧은 글",
+   "section": "reading",
+   "renderer": "passage-questions",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "TOPIK1": 12,
+    "TOPIK2": 12,
+    "TOPIK3": 12,
+    "TOPIK4": 12,
+    "TOPIK5": 12,
+    "TOPIK6": 12
+   }
+  },
+  {
+   "id": "reading_passage",
+   "label": "읽기 · 긴 글",
+   "section": "reading",
+   "renderer": "passage-questions",
+   "options": 4,
+   "setSize": [
+    2,
+    2
+   ],
+   "levels": {
+    "TOPIK3": 12,
+    "TOPIK4": 12,
+    "TOPIK5": 12,
+    "TOPIK6": 12
+   },
+   "long": true
+  }
+ ]
+}

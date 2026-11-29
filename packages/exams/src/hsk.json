@@ -1,0 +1,128 @@
+{
+ "id": "hsk",
+ "name": "HSK-style",
+ "language": "zh",
+ "levels": [
+  "HSK1",
+  "HSK2",
+  "HSK3",
+  "HSK4",
+  "HSK5",
+  "HSK6"
+ ],
+ "levelLabels": {
+  "HSK1": "HSK 1",
+  "HSK2": "HSK 2",
+  "HSK3": "HSK 3",
+  "HSK4": "HSK 4",
+  "HSK5": "HSK 5",
+  "HSK6": "HSK 6"
+ },
+ "note": "Listening and reading parts of the HSK (levels 1–6). Writing is not included yet. HSK 1–2 text carries pinyin.",
+ "sections": [
+  {
+   "id": "listening",
+   "label": "听力",
+   "order": 1,
+   "requires": "audio"
+  },
+  {
+   "id": "reading",
+   "label": "阅读",
+   "order": 2
+  }
+ ],
+ "types": [
+  {
+   "id": "listening_short",
+   "label": "听力 · 短对话",
+   "section": "listening",
+   "renderer": "audio-choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "HSK1": 20,
+    "HSK2": 20,
+    "HSK3": 20,
+    "HSK4": 20,
+    "HSK5": 20,
+    "HSK6": 20
+   }
+  },
+  {
+   "id": "listening_long",
+   "label": "听力 · 长对话",
+   "section": "listening",
+   "renderer": "audio-choice",
+   "options": 4,
+   "setSize": [
+    2,
+    3
+   ],
+   "levels": {
+    "HSK4": 10,
+    "HSK5": 10,
+    "HSK6": 10
+   },
+   "long": true
+  },
+  {
+   "id": "word_fill",
+   "label": "阅读 · 选词填空",
+   "section": "reading",
+   "renderer": "choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "HSK1": 15,
+    "HSK2": 15,
+    "HSK3": 15,
+    "HSK4": 15,
+    "HSK5": 15,
+    "HSK6": 15
+   }
+  },
+  {
+   "id": "reading_short",
+   "label": "阅读 · 短文理解",
+   "section": "reading",
+   "renderer": "passage-questions",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "HSK1": 12,
+    "HSK2": 12,
+    "HSK3": 12,
+    "HSK4": 12,
+    "HSK5": 12,
+    "HSK6": 12
+   }
+  },
+  {
+   "id": "reading_passage",
+   "label": "阅读 · 长文理解",
+   "section": "reading",
+   "renderer": "passage-questions",
+   "options": 4,
+   "setSize": [
+    2,
+    4
+   ],
+   "levels": {
+    "HSK4": 10,
+    "HSK5": 10,
+    "HSK6": 10
+   },
+   "long": true
+  }
+ ]
+}

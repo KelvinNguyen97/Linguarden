@@ -2,7 +2,7 @@
  * Text markup used in question sets (docs/EXAM_FORMATS.md):
  *   {漢字|かんじ}   furigana (ruby) over a word
  *   〔...〕          underlined target (e.g. the word asked about in 漢字読み)
- *   （　）           a blank to fill
+ *   （　） or ___    a blank to fill (3+ ASCII underscores for non-Japanese text)
  *   [1] [2] ...      numbered blanks in a passage (文章の文法)
  *   ★               the star slot in 文の組み立て
  */
@@ -52,6 +52,12 @@ export function parseMarkup(src: string): Segment[] {
       i += 3;
       continue;
     }
+    if (ch === "_" && src.startsWith("___", i)) {
+      flush();
+      out.push({ kind: "blank" });
+      while (src[i] === "_") i++;
+      continue;
+    }
     if (ch === "[") {
       const m = /^\[(\d{1,2})\]/.exec(src.slice(i));
       if (m) {
@@ -82,7 +88,7 @@ export function plainText(src: string): string {
         s.kind === "text" ? s.text
         : s.kind === "ruby" ? s.base
         : s.kind === "underline" ? walk(s.children)
-        : s.kind === "blank" ? "（　）"
+        : s.kind === "blank" ? "___"
         : s.kind === "numbered-blank" ? `[${s.n}]`
         : "★",
       )
@@ -129,4 +135,28 @@ export function japaneseRatio(src: string): number {
 
 export function isKanaOnly(s: string): boolean {
   return /^[ぁ-ゟ゠-ヿー\s・。、]+$/u.test(s);
+}
+
+const SCRIPTS: Record<string, RegExp> = {
+  ja: /[\u3041-\u30ff\u3400-\u9fff々ー]/u,
+  zh: /[\u3400-\u9fff]/u,
+  ko: /[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]/u,
+  latin: /[A-Za-z\u00c0-\u024f]/u,
+  cyrillic: /[\u0400-\u04ff]/u,
+  arabic: /[\u0600-\u06ff]/u,
+  devanagari: /[\u0900-\u097f]/u,
+};
+const SCRIPT_OF: Record<string, string> = { ja: "ja", zh: "zh", ko: "ko", ru: "cyrillic", uk: "cyrillic", ar: "arabic", hi: "devanagari" };
+
+/** Share of letters written in the expected script for a language (Latin for most European languages). */
+export function languageRatio(src: string, lang: string): number {
+  const re = SCRIPTS[SCRIPT_OF[lang.split("-")[0]!] ?? "latin"]!;
+  let letters = 0;
+  let hits = 0;
+  for (const ch of plainText(src)) {
+    if (!LETTER.test(ch)) continue;
+    letters++;
+    if (re.test(ch)) hits++;
+  }
+  return letters === 0 ? 0 : hits / letters;
 }

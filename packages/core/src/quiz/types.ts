@@ -31,13 +31,18 @@ export interface QuestionType {
   /** Relative weight per level; a type is only valid at levels listed here. */
   levels: Record<string, number>;
   checks?: string[];
+  /** Options are spoken, not printed (listening). */
+  spokenOptions?: boolean;
 }
 
 export interface ExamProfile {
   id: string;
   name: string;
+  /** BCP 47 language, or "*" for generic profiles (CEFR) used with any language. */
   language: string;
   levels: string[];
+  /** Display names for levels, e.g. { "B1": "B1 · TOEIC 550+" }. */
+  levelLabels?: Record<string, string>;
   sections: ExamSection[];
   types: QuestionType[];
 }

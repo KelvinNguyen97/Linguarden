@@ -12,6 +12,6 @@ export const data = makeLevelData({
   readings: { 新しい: ["あたらしい"], 電車: ["でんしゃ"], 水: ["みず"] },
 });
 
-export const cardTypes = readdirSync(join(PROMPTS, "exams", "jlpt")).map((f) => f.replace(/\.md$/, ""));
+export const cardTypes = readdirSync(join(PROMPTS, "exams", "jlpt")).filter((f) => !f.startsWith("_")).map((f) => f.replace(/\.md$/, ""));
 
 export const cards = fileCards(PROMPTS);

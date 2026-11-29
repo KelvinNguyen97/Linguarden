@@ -39,7 +39,7 @@ describe("validator catches bad sets", () => {
   it("text that isn't Japanese", () => {
     const s = example("context");
     s.questions[0] = { ...s.questions[0], prompt: "It is cold, so please （　） the window.", options: ["close", "open", "wear", "enter"] };
-    expect(validateSet(s, jlpt, data).errors.join()).toMatch(/doesn't look like Japanese/);
+    expect(validateSet(s, jlpt, data).errors.join()).toMatch(/doesn't look like ja/);
   });
 });
 

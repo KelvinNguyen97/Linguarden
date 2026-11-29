@@ -1,0 +1,134 @@
+{
+ "id": "cefr",
+ "name": "CEFR-style",
+ "language": "*",
+ "levels": [
+  "A1",
+  "A2",
+  "B1",
+  "B2",
+  "C1",
+  "C2"
+ ],
+ "note": "Generic profile for languages without a dedicated exam profile yet (e.g. Spanish/DELE, French/DELF, German/Goethe). Sets are stored with exam id cefr-<language>.",
+ "sections": [
+  {
+   "id": "vocab",
+   "label": "Vocabulary",
+   "order": 1
+  },
+  {
+   "id": "grammar",
+   "label": "Grammar",
+   "order": 2
+  },
+  {
+   "id": "reading",
+   "label": "Reading",
+   "order": 3
+  },
+  {
+   "id": "listening",
+   "label": "Listening",
+   "order": 4,
+   "requires": "audio"
+  }
+ ],
+ "types": [
+  {
+   "id": "vocab_context",
+   "label": "Vocabulary in context",
+   "section": "vocab",
+   "renderer": "choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "A1": 15,
+    "A2": 15,
+    "B1": 15,
+    "B2": 15,
+    "C1": 15,
+    "C2": 15
+   }
+  },
+  {
+   "id": "grammar_fill",
+   "label": "Grammar",
+   "section": "grammar",
+   "renderer": "choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "A1": 15,
+    "A2": 15,
+    "B1": 15,
+    "B2": 15,
+    "C1": 15,
+    "C2": 15
+   }
+  },
+  {
+   "id": "cloze",
+   "label": "Text completion",
+   "section": "grammar",
+   "renderer": "passage-blanks",
+   "options": 4,
+   "setSize": [
+    3,
+    5
+   ],
+   "levels": {
+    "A2": 8,
+    "B1": 8,
+    "B2": 8,
+    "C1": 8,
+    "C2": 8
+   }
+  },
+  {
+   "id": "reading",
+   "label": "Reading comprehension",
+   "section": "reading",
+   "renderer": "passage-questions",
+   "options": 4,
+   "setSize": [
+    2,
+    4
+   ],
+   "levels": {
+    "A1": 12,
+    "A2": 12,
+    "B1": 12,
+    "B2": 12,
+    "C1": 12,
+    "C2": 12
+   },
+   "long": true
+  },
+  {
+   "id": "listening_dialogue",
+   "label": "Listening",
+   "section": "listening",
+   "renderer": "audio-choice",
+   "options": 4,
+   "setSize": [
+    1,
+    1
+   ],
+   "levels": {
+    "A1": 15,
+    "A2": 15,
+    "B1": 15,
+    "B2": 15,
+    "C1": 15,
+    "C2": 15
+   }
+  }
+ ]
+}
