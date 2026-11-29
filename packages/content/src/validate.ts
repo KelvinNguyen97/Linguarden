@@ -31,6 +31,9 @@ const STIMULUS_FOR: Record<string, Stimulus["kind"] | null> = {
   "audio-choice": "dialogue",
 };
 
+/** Listening types whose options are spoken, not printed (as in the real test). */
+const SPOKEN_OPTIONS = new Set(["quick_response", "summary_listening"]);
+
 /** Kana trailing a written word (okurigana), e.g. 新しい → しい. */
 function trailingKana(word: string): string {
   const m = /[ぁ-ゟ]+$/u.exec(word);
@@ -76,8 +79,8 @@ export function validateSet(raw: unknown, profile: ExamProfile, data: LevelData,
   const gotStim = set.stimulus?.kind ?? null;
   if (wantStim !== gotStim) errors.push(`stimulus should be ${wantStim ?? "null"}, got ${gotStim ?? "null"}`);
   if (set.stimulus?.kind === "dialogue") {
-    const quick = set.type === "quick_response";
-    if (Boolean(set.stimulus.spokenOptions) !== quick) errors.push(quick ? "quick_response needs spokenOptions: true" : "only quick_response has spokenOptions");
+    const spoken = SPOKEN_OPTIONS.has(set.type);
+    if (Boolean(set.stimulus.spokenOptions) !== spoken) errors.push(spoken ? `${set.type} needs spokenOptions: true` : `${set.type} options are printed, not spoken`);
   }
 
   // ---- type-specific format checks

@@ -19,7 +19,10 @@ export function makeLevelData(raw: {
     if (!src) return null;
     const idx = ORDER.indexOf(level);
     if (idx < 0) return null;
-    return ORDER.slice(0, idx + 1).flatMap((l) => src[l] ?? []);
+    const chain = ORDER.slice(0, idx + 1);
+    // a missing level list means "unknown", not "no kanji allowed"
+    if (chain.some((l) => !(l in src))) return null;
+    return chain.flatMap((l) => src[l]!);
   };
   return {
     allowedKanji: (level) => {

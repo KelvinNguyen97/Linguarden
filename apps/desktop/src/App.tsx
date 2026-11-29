@@ -1,24 +1,31 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronDown, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
+import { BarChart3, ChevronDown, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
 import { Home } from "./screens/Home";
 import { Quiz } from "./screens/Quiz";
 import { Listening } from "./screens/Listening";
 import { Review } from "./screens/Review";
 import { Library } from "./screens/Library";
 import { Settings } from "./screens/Settings";
+import { Progress } from "./screens/Progress";
+import { MockExam, Placement } from "./screens/Exam";
 import { allowanceLeft, DAILY_ALLOWANCE, getAiSettings, usesAllowance, type AiSettings } from "./lib/ai";
 import { builtinAiConfigured } from "./lib/builtinAi";
 import { ensureSample } from "./lib/live";
+import { loadAppearance } from "./lib/appearance";
 import { stats, store } from "./lib/store";
 
-export type Screen = "home" | "review" | "quiz" | "listening" | "library" | "settings";
+const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
+
+export type Screen = "home" | "review" | "quiz" | "drill" | "listening" | "mock" | "placement" | "progress" | "library" | "settings";
 
 const NAV: { id: Screen; icon: typeof HomeIcon; group: "study" | "app" }[] = [
   { id: "home", icon: HomeIcon, group: "study" },
   { id: "review", icon: RefreshCcw, group: "study" },
   { id: "quiz", icon: ListChecks, group: "study" },
   { id: "listening", icon: Headphones, group: "study" },
+  { id: "mock", icon: FileText, group: "study" },
+  { id: "progress", icon: BarChart3, group: "study" },
   { id: "library", icon: LibraryIcon, group: "app" },
   { id: "settings", icon: SettingsIcon, group: "app" },
 ];
@@ -45,6 +52,7 @@ export function App() {
 
   useEffect(() => {
     void (async () => {
+      await loadAppearance();
       await ensureSample();
       setLevel((await store.getSetting<string>("level")) ?? "N5");
     })();
@@ -63,7 +71,7 @@ export function App() {
   };
 
   const navButton = (n: (typeof NAV)[number]) => (
-    <button key={n.id} type="button" className={screen === n.id ? "on" : ""} aria-current={screen === n.id ? "page" : undefined} onClick={() => setScreen(n.id)}>
+    <button key={n.id} type="button" className={screen === n.id || (n.id === "quiz" && screen === "drill") ? "on" : ""} aria-current={screen === n.id ? "page" : undefined} onClick={() => setScreen(n.id)}>
       <n.icon />
       <span className="label-text">{t(`nav.${n.id}`)}</span>
       {n.id === "review" && due > 0 && <span className="count">{due}</span>}
@@ -75,7 +83,7 @@ export function App() {
       <aside className="sidebar glass">
         <div className="drag" style={{ position: "absolute", inset: "0 0 auto 0", height: 36 }} />
         <div className="brand"><Logo /><span>Linguarden</span></div>
-        <button type="button" className="lang-pill" onClick={() => changeLevel(level === "N5" ? "N4" : "N5")} title={t("nav.switchLevel")}>
+        <button type="button" className="lang-pill" onClick={() => changeLevel(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length]!)} title={t("nav.switchLevel")}>
           <span><span className="jp">日本語</span> <small>· JLPT {level}</small></span>
           <ChevronDown size={14} />
         </button>
@@ -110,7 +118,11 @@ export function App() {
         <div className="page" key={screen}>
           {screen === "home" && <Home go={setScreen} version={version} />}
           {screen === "review" && <Review onChange={bump} />}
-          {screen === "quiz" && <Quiz level={level} onLevel={changeLevel} />}
+          {screen === "quiz" && <Quiz level={level} onLevel={changeLevel} onPlacement={() => setScreen("placement")} />}
+          {screen === "drill" && <Quiz level={level} onLevel={changeLevel} drill />}
+          {screen === "mock" && <MockExam level={level} onLevel={changeLevel} />}
+          {screen === "placement" && <Placement onLevel={changeLevel} done={() => setScreen("home")} />}
+          {screen === "progress" && <Progress level={level} onDrill={() => setScreen("drill")} onPlacement={() => setScreen("placement")} />}
           {screen === "listening" && <Listening level={level} />}
           {screen === "library" && <Library onChange={bump} />}
           {screen === "settings" && <Settings onChange={bump} />}

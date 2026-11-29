@@ -4,8 +4,8 @@ import { cardExample, renderPrompt, validateSet } from "@linguarden/content";
 import { cardTypes, cards, data } from "./helpers";
 
 describe("prompt cards", () => {
-  it("cover every N5–N4 type", () => {
-    const needed = jlpt.types.filter((t) => "N5" in t.levels || "N4" in t.levels).map((t) => t.id);
+  it("cover every JLPT type", () => {
+    const needed = jlpt.types.map((t) => t.id);
     expect(cardTypes.sort()).toEqual([...new Set(needed)].sort());
   });
 

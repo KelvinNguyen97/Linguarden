@@ -24,6 +24,8 @@ export function buildFromBank(opts: {
   n: number;
   sections: string[];
   random?: () => number;
+  /** Multiplies a type's weight (e.g. weak-area drill). */
+  boost?: (typeId: string) => number;
 }): BuildResult {
   const random = opts.random ?? Math.random;
   const types = opts.profile.types.filter((t) => opts.sections.includes(t.section) && (t.levels[opts.level] ?? 0) > 0);
@@ -51,9 +53,10 @@ export function buildFromBank(opts: {
       return (byType.get(t.id) ?? []).some((s) => !used.has(s.id) && s.questions.length <= remaining);
     });
     if (!candidates.length) break;
-    const total = candidates.reduce((n, t) => n + (t.levels[opts.level] ?? 0), 0);
+    const weight = (t: (typeof types)[number]) => (t.levels[opts.level] ?? 0) * (opts.boost?.(t.id) ?? 1);
+    const total = candidates.reduce((n, t) => n + weight(t), 0);
     let r = random() * total;
-    const type = candidates.find((t) => (r -= t.levels[opts.level] ?? 0) < 0) ?? candidates[candidates.length - 1]!;
+    const type = candidates.find((t) => (r -= weight(t)) < 0) ?? candidates[candidates.length - 1]!;
     const set = byType.get(type.id)!.find((s) => !used.has(s.id) && s.questions.length <= remaining)!;
     chosen.push(set);
     used.add(set.id);
@@ -67,4 +70,13 @@ export function buildFromBank(opts: {
   const section = (s: BankSet) => opts.profile.types.find((t) => t.id === s.type)?.section ?? "";
   chosen.sort((a, b) => (order.get(section(a)) ?? 9) - (order.get(section(b)) ?? 9) || (typeOrder.get(a.type) ?? 0) - (typeOrder.get(b.type) ?? 0));
   return { sets: chosen, questions: opts.n - remaining, missingTypes: missing };
+}
+
+/** Drill weighting: types answered at least twice get more weight the lower their accuracy; untried types a little more. */
+export function weakBoost(stats: { type: string; answered: number; correct: number }[]): (typeId: string) => number {
+  const acc = new Map(stats.filter((s) => s.answered >= 2).map((s) => [s.type, s.correct / s.answered]));
+  return (typeId) => {
+    const a = acc.get(typeId);
+    return a === undefined ? 1.5 : 1 + 6 * (1 - a) ** 2;
+  };
 }

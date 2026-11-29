@@ -8,6 +8,7 @@ import { aiErrorMessage } from "../lib/live";
 import { detectProviders, type ProviderDetection } from "../lib/native";
 import { inTauri } from "../lib/platform";
 import { store } from "../lib/store";
+import { loadAppearance, saveAppearance, type Appearance } from "../lib/appearance";
 
 const PROVIDERS: { kind: ProviderKind; icon: typeof Bot; color: string }[] = [
   { kind: "builtin", icon: Sparkles, color: "var(--accent)" },
@@ -36,6 +37,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
   const [left, setLeft] = useState(DAILY_ALLOWANCE);
   const [lang, setLang] = useState("English");
   const [dataNote, setDataNote] = useState("");
+  const [appearance, setAppearance] = useState<Appearance>("system");
 
   const load = useCallback(async () => {
     setDet(await detectProviders());
@@ -43,6 +45,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
     setAi(s);
     setLeft(await allowanceLeft());
     setLang((await store.getSetting<string>("explanationLanguage")) ?? "English");
+    setAppearance(await loadAppearance());
   }, []);
   useEffect(() => {
     void load();
@@ -158,6 +161,19 @@ export function Settings({ onChange }: { onChange: () => void }) {
           <button type="button" className="btn bordered" onClick={() => void runTest()}>{t("settings.test")}</button>
           <button type="button" className="btn prominent" disabled={ai?.provider === sel && JSON.stringify(ai) === JSON.stringify(draft)} onClick={() => void use()}>{t("settings.use")}</button>
           {test && <span className="note selectable">{test}</span>}
+        </div>
+      </div>
+
+      <h3 className="section">{t("settings.appearance")}</h3>
+      <div className="group">
+        <div className="row">
+          <div className="grow">{t("settings.theme")}<small>{t("settings.themeSub")}</small></div>
+          <div className="segmented" role="radiogroup" aria-label={t("settings.theme")}>
+            {(["system", "light", "dark"] as const).map((m) => (
+              <button key={m} type="button" role="radio" aria-checked={appearance === m} className={appearance === m ? "on" : ""}
+                onClick={() => { setAppearance(m); void saveAppearance(m); }}>{t(`settings.${m}`)}</button>
+            ))}
+          </div>
         </div>
       </div>
 

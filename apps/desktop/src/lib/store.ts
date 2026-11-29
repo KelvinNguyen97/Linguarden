@@ -11,7 +11,7 @@ export type SetSource = "pack" | "live" | "sample";
 export interface BankSet extends StoredSet {
   source: SetSource;
 }
-export type RunKind = "quiz" | "listening";
+export type RunKind = "quiz" | "listening" | "drill" | "mock" | "placement";
 
 export interface AnswerRecord {
   setUid: string;
@@ -39,6 +39,13 @@ export interface ReviewCard {
   card: Card;
 }
 
+export interface TypeStat {
+  type: string;
+  level: string;
+  answered: number;
+  correct: number;
+}
+
 export interface Stats {
   questionsAnswered: number;
   accuracy: number | null;
@@ -56,6 +63,7 @@ export interface Store {
   saveAnswer(runId: number, a: AnswerRecord): Promise<void>;
   finishRun(runId: number): Promise<void>;
   recentRuns(limit: number): Promise<RunSummary[]>;
+  typeStats(): Promise<TypeStat[]>;
   addReview(word: string, reading: string | null, context: string, note: string): Promise<boolean>;
   dueReviews(now: Date): Promise<ReviewCard[]>;
   allReviews(): Promise<ReviewCard[]>;
@@ -133,6 +141,19 @@ class MemoryStore implements Store {
   }
   async recentRuns(limit: number) {
     return this.runs.filter((r) => r.finished).slice(-limit).reverse();
+  }
+  async typeStats() {
+    const m = new Map<string, TypeStat>();
+    for (const a of this.answers) {
+      const set = this.bank.get(a.setUid);
+      if (!set) continue;
+      const k = `${set.type}|${set.level}`;
+      const t = m.get(k) ?? { type: set.type, level: set.level, answered: 0, correct: 0 };
+      t.answered++;
+      if (a.correct) t.correct++;
+      m.set(k, t);
+    }
+    return [...m.values()];
   }
   async addReview(word: string, reading: string | null, context: string, note: string) {
     if (this.reviews.some((r) => r.word === word)) return false;
@@ -218,6 +239,12 @@ class SqlStore implements Store {
       [limit],
     );
     return rows.map((r) => ({ id: r.id, kind: r.kind, level: r.level, n: r.n, correct: r.correct, startedAt: r.started_at }));
+  }
+  async typeStats() {
+    const rows = await (await this.db()).select<{ type: string; level: string; answered: number; correct: number }[]>(
+      "SELECT s.type, s.level, COUNT(*) AS answered, SUM(a.correct) AS correct FROM bank_answers a JOIN bank_sets s ON s.uid = a.set_uid GROUP BY s.type, s.level",
+    );
+    return rows.map((r) => ({ ...r, correct: r.correct ?? 0 }));
   }
   async addReview(word: string, reading: string | null, context: string, note: string) {
     const d = await this.db();

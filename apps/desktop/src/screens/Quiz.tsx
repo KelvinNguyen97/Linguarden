@@ -4,7 +4,7 @@ import { ArrowRight, CircleCheck, Leaf, ListChecks, RotateCcw, Sparkles } from "
 import { jlpt } from "@linguarden/exams";
 import { QuestionView } from "../components/QuestionView";
 import { Markup } from "../components/Markup";
-import { buildFromBank } from "../lib/quizBuilder";
+import { buildFromBank, weakBoost } from "../lib/quizBuilder";
 import { store, type BankSet } from "../lib/store";
 import { topUpBank, type TopUp } from "../lib/live";
 
@@ -14,7 +14,7 @@ interface Answer { setUid: string; q: number; choice: number | null; correct: bo
 const READING_SECTIONS = ["vocab", "grammar", "reading"];
 const label = (id: string) => jlpt.types.find((t) => t.id === id)?.label ?? id;
 
-export function Quiz({ level, onLevel }: { level: string; onLevel: (l: string) => void }) {
+export function Quiz({ level, onLevel, drill = false, onPlacement }: { level: string; onLevel: (l: string) => void; drill?: boolean; onPlacement?: () => void }) {
   const { t } = useTranslation();
   const [phase, setPhase] = useState<Phase>({ kind: "setup" });
   const [bankSize, setBankSize] = useState(0);
@@ -29,26 +29,27 @@ export function Quiz({ level, onLevel }: { level: string; onLevel: (l: string) =
     setPhase({ kind: "preparing", note: t("quiz.preparing") });
     const top: TopUp = await topUpBank({ level, sections: READING_SECTIONS, onProgress: (note) => setPhase({ kind: "preparing", note }) });
     const bank = await store.sets("jlpt", level);
-    const built = buildFromBank({ profile: jlpt, level, bank, seen: await store.answeredCounts(), n: 10, sections: READING_SECTIONS });
+    const boost = drill ? weakBoost((await store.typeStats()).filter((x) => x.level === level)) : undefined;
+    const built = buildFromBank({ profile: jlpt, level, bank, seen: await store.answeredCounts(), n: 10, sections: READING_SECTIONS, boost });
     if (!built.sets.length) {
       setPhase({ kind: "setup" });
       setMessage(top.message ?? t("quiz.noQuestions"));
       return;
     }
     if (top.message) setMessage(top.message);
-    const runId = await store.startRun("quiz", "jlpt", level, built.questions);
+    const runId = await store.startRun(drill ? "drill" : "quiz", "jlpt", level, built.questions);
     setPhase({ kind: "run", sets: built.sets, runId });
   }, [level, t]);
 
   if (phase.kind === "setup" || phase.kind === "preparing") {
     return (
       <div className="page-inner">
-        <h1 className="title">{t("quiz.title")}</h1>
-        <p className="subtitle">{t("quiz.sub")}</p>
+        <h1 className="title">{drill ? t("drill.title") : t("quiz.title")}</h1>
+        <p className="subtitle">{drill ? t("drill.sub") : t("quiz.sub")}</p>
         <div className="card vstack">
           <div className="spread">
             <div className="segmented" role="tablist" aria-label={t("quiz.level")}>
-              {["N5", "N4"].map((l) => (
+              {jlpt.levels.map((l) => (
                 <button key={l} type="button" className={l === level ? "on" : ""} onClick={() => onLevel(l)}>{l}</button>
               ))}
             </div>
@@ -64,6 +65,7 @@ export function Quiz({ level, onLevel }: { level: string; onLevel: (l: string) =
             </button>
           </div>
           {message && <p className="note err">{message}</p>}
+          {onPlacement && !drill && <button type="button" className="btn" style={{ alignSelf: "flex-start", color: "var(--accent)", padding: 0 }} onClick={onPlacement}>{t("quiz.placementLink")}</button>}
         </div>
       </div>
     );

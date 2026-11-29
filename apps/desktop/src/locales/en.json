@@ -9,7 +9,11 @@
     "listening": "Listening",
     "library": "Library",
     "settings": "Settings",
-    "switchLevel": "Switch level"
+    "switchLevel": "Switch level",
+    "mock": "Mock exam",
+    "progress": "Progress",
+    "drill": "Weak-spot drill",
+    "placement": "Level test"
   },
   "side": {
     "left": "{{left}} of {{total}} AI actions left",
@@ -58,7 +62,8 @@
     "sample": "Sample",
     "next": "Next",
     "finish": "See results",
-    "enter": "Press Return to continue"
+    "enter": "Press Return to continue",
+    "placementLink": "Not sure of your level? Take the level test"
   },
   "q": {
     "correct": "Correct",
@@ -171,6 +176,12 @@
     "testing": "Testing…",
     "connected": "Connected in {{ms}} ms.",
     "use": "Use this provider",
+    "appearance": "Appearance",
+    "theme": "Theme",
+    "themeSub": "Dark uses Apple-style system colours and a dark glass sidebar",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
     "learning": "Learning",
     "explanations": "Explanation language",
     "explanationsSub": "Language AI uses to explain answers in newly written questions",
@@ -196,5 +207,62 @@
   "live": {
     "usingSaved": "Using saved questions.",
     "writing": "Writing new questions {{n}}/{{total}} ({{type}})…"
+  },
+  "drill": {
+    "title": "Weak-spot drill",
+    "sub": "10 questions focused on the question types you get wrong most."
+  },
+  "progress": {
+    "title": "Progress",
+    "sub": "Accuracy by question type, JLPT-style {{level}}.",
+    "weakest": "Weakest question types",
+    "needMore": "Answer a few more questions to see your weak spots.",
+    "drill": "Drill weak spots",
+    "answered": "{{count}} answered",
+    "answered_other": "{{count}} answered",
+    "notYet": "Not tried yet",
+    "recent": "Recent sessions",
+    "noRuns": "No sessions yet.",
+    "levelTest": "Take the level test",
+    "kind": {
+      "quiz": "Quiz",
+      "listening": "Listening",
+      "drill": "Weak-spot drill",
+      "mock": "Mock exam",
+      "placement": "Level test"
+    },
+    "noWeak": "No weak spots right now: every type you've tried is at 80% or above."
+  },
+  "exam": {
+    "title": "Mock exam",
+    "sub": "A timed, JLPT-style test in the real order of parts, with a score estimate at the end.",
+    "mini": "Mini (≈⅓)",
+    "full": "Full length",
+    "partInfo": "{{q}} questions · {{m}} min",
+    "rules": "No explanations until the end. Listening plays once. When a part's time runs out, the next part starts.",
+    "start": "Start mock exam",
+    "short": "Your question bank has {{have}} of {{want}} questions for this mock; it will be shorter. Install packs or set up AI for a full mock.",
+    "partOf": "Part {{p}} of {{n}}",
+    "back": "Back",
+    "nextPart": "Finish part",
+    "finish": "Finish exam",
+    "playOnce": "Plays once, like the real test",
+    "playedOnce": "Played",
+    "passLikely": "Pass likely",
+    "notYet": "Not there yet",
+    "total": "Estimated {{total}} / 180 (pass mark {{pass}}) · JLPT {{level}}",
+    "sections": "Score sections",
+    "correctOf": "{{c}} of {{n}} correct",
+    "disclaimer": "Estimate from raw percentages. The real JLPT uses scaled scores, and a pass also needs every section's minimum (19 of 60, or 38 of 120).",
+    "reviewAnswers": "Review answers",
+    "again": "New mock exam"
+  },
+  "placement": {
+    "title": "Level test",
+    "sub": "About 12 questions from N5 and N4 to suggest where to start. A level needs at least 3 answers to be judged.",
+    "how": "No explanations during the test. Answer what you can; skipping is fine.",
+    "start": "Start level test",
+    "result": "Suggested level: {{level}}",
+    "use": "Study {{level}}"
   }
 }
