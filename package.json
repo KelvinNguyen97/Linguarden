@@ -8,6 +8,7 @@
     "dev": "pnpm --filter @linguarden/desktop tauri dev",
     "build": "pnpm --filter @linguarden/desktop tauri build",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test"
+    "test": "pnpm -r test",
+    "content": "pnpm --filter @linguarden/content-gen cli"
   }
 }

@@ -1,0 +1,24 @@
+{
+  "name": "@linguarden/content-gen",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Generates, verifies and packages ready-made exam-style question sets.",
+  "scripts": {
+    "cli": "tsx src/cli.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@google/genai": "3.6.1",
+    "@linguarden/core": "workspace:*",
+    "@linguarden/exams": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}
