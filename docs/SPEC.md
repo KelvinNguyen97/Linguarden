@@ -290,6 +290,18 @@ CI: GitHub Actions builds Windows and macOS (and Linux) installers and publishes
 
 **Q0.** Keep Parlavo despite Parlavoy, or choose a different name? (Recommended: choose a different name.)
 
+#### Replacement candidates (checked 2026-11-29)
+Checked: exact-name web search, App Store / Google Play, trademark listings, GitHub users/orgs and repos, npm / PyPI / crates.io, and look-alike spellings.
+
+| Name | Meaning | Result |
+|---|---|---|
+| **Linguarden** | lingua + garden: "a garden where languages grow" | ✅ Nothing found anywhere; no look-alike language apps. |
+| **Glossmere** | gloss (word, explanation) + mere (lake): "a lake of words" | ✅ Nothing found anywhere; only unrelated beauty apps starting with "Gloss". |
+| **Polyglade** | poly + glade | ⚠️ Name of an Italian polyurethane product and an Etsy shop (unrelated fields); close to "Polygloss", a small language app. |
+| Verbolia, Lexiloom, Wordhaven, Polyverba, Vocalith | — | ❌ Existing company, or GitHub accounts/projects already use the name. |
+
+Remaining checks that need a browser or registrar: domain availability, and official searches on USPTO, EUIPO and WIPO Global Brand Database.
+
 ### 12.2 Cost & funding
 **Q1.** Built-in AI tier:
 - (a) **Free tier** (Spark): €0, but the limit is shared by all users and Google may use requests to improve its products.
