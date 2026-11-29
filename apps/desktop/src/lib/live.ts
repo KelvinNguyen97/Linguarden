@@ -3,7 +3,7 @@
  * low, generates new sets live with the active AI provider (same rules and checks as the pipeline).
  */
 import { generateSet, makeLevelData } from "@linguarden/content";
-import { jlpt } from "@linguarden/exams";
+import type { Track } from "@linguarden/exams";
 import i18n from "../i18n";
 import { activeLlm, AiError, allowanceLeft, getAiSettings, usesAllowance } from "./ai";
 import { cards, sampleSets } from "./content";
@@ -26,11 +26,12 @@ export function aiErrorMessage(e: unknown): string {
   return i18n.t(`aiError.${code}`);
 }
 
-export async function topUpBank(opts: { level: string; sections: string[]; want?: number; maxNew?: number; onProgress?: (note: string) => void }): Promise<TopUp> {
+export async function topUpBank(opts: { track: Track; level: string; sections: string[]; want?: number; maxNew?: number; onProgress?: (note: string) => void }): Promise<TopUp> {
   await ensureSample();
   const want = opts.want ?? 10;
-  const types = jlpt.types.filter((t) => opts.sections.includes(t.section) && (t.levels[opts.level] ?? 0) > 0);
-  const bank = (await store.sets("jlpt", opts.level)).filter((s) => types.some((t) => t.id === s.type));
+  const profile = opts.track.profile;
+  const types = profile.types.filter((t) => opts.sections.includes(t.section) && (t.levels[opts.level] ?? 0) > 0);
+  const bank = (await store.sets(opts.track.exam, opts.level)).filter((s) => types.some((t) => t.id === s.type));
   const seen = await store.answeredCounts();
   const fresh = bank.filter((s) => !seen.get(s.id));
   const freshQuestions = fresh.reduce((n, s) => n + s.questions.length, 0);
@@ -56,7 +57,7 @@ export async function topUpBank(opts: { level: string; sections: string[]; want?
   for (const type of order.slice(0, maxNew)) {
     opts.onProgress?.(i18n.t("live.writing", { n: generated + 1, total: maxNew, type: type.label }));
     try {
-      const res = await generateSet({ profile: jlpt, data, cards, level: opts.level, type: type.id, generator: llm, solver: llm, explanationLanguage: (await store.getSetting<string>("explanationLanguage")) ?? "English", avoid: bank.filter((s) => s.type === type.id).slice(-10).map((s) => s.questions[0]!.prompt), maxTries: 2 });
+      const res = await generateSet({ profile, exam: opts.track.exam, language: opts.track.language, languageName: opts.track.languageName, data, cards, level: opts.level, type: type.id, generator: llm, solver: llm, explanationLanguage: (await store.getSetting<string>("explanationLanguage")) ?? "English", avoid: bank.filter((s) => s.type === type.id).slice(-10).map((s) => s.questions[0]!.prompt), maxTries: 2 });
       if (res.ok) generated += await store.addSets([res.set], "live");
     } catch (e) {
       lastError = e;

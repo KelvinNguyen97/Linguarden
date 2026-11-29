@@ -35,7 +35,7 @@
  "types": [
   {
    "id": "listening_dialogue",
-   "label": "듣기 · 대화",
+   "label": "대화",
    "section": "listening",
    "renderer": "audio-choice",
    "options": 4,
@@ -54,7 +54,7 @@
   },
   {
    "id": "listening_long",
-   "label": "듣기 · 긴 대화",
+   "label": "긴 대화",
    "section": "listening",
    "renderer": "audio-choice",
    "options": 4,
@@ -72,7 +72,7 @@
   },
   {
    "id": "vocab_fill",
-   "label": "읽기 · 어휘",
+   "label": "어휘",
    "section": "reading",
    "renderer": "choice",
    "options": 4,
@@ -91,7 +91,7 @@
   },
   {
    "id": "grammar_fill",
-   "label": "읽기 · 문법",
+   "label": "문법",
    "section": "reading",
    "renderer": "choice",
    "options": 4,
@@ -110,7 +110,7 @@
   },
   {
    "id": "reading_short",
-   "label": "읽기 · 짧은 글",
+   "label": "짧은 글",
    "section": "reading",
    "renderer": "passage-questions",
    "options": 4,
@@ -129,7 +129,7 @@
   },
   {
    "id": "reading_passage",
-   "label": "읽기 · 긴 글",
+   "label": "긴 글",
    "section": "reading",
    "renderer": "passage-questions",
    "options": 4,

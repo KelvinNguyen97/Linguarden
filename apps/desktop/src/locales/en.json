@@ -13,7 +13,10 @@
     "mock": "Mock exam",
     "progress": "Progress",
     "drill": "Weak-spot drill",
-    "placement": "Level test"
+    "placement": "Level test",
+    "switchLanguage": "Language and level",
+    "language": "Language",
+    "level": "Level"
   },
   "side": {
     "left": "{{left}} of {{total}} AI actions left",
@@ -39,19 +42,18 @@
     "accuracy": "Accuracy",
     "answered": "Questions answered",
     "practice": "Practice",
-    "quiz": "JLPT-style quiz",
+    "quiz": "Exam-style quiz",
     "quizSub": "10 questions, random question types like the real test",
     "listening": "Listening practice",
     "listeningSub": "5 questions, read aloud, script hidden until you answer"
   },
   "quiz": {
     "title": "Quiz",
-    "sub": "10 questions in the style of the JLPT. Question types are picked at random, like the real test.",
+    "sub": "10 questions in the style of the {{exam}} test. Question types are picked at random, like the real test.",
     "level": "Level",
     "bank": "{{count}} question set ready",
     "bank_other": "{{count}} question sets ready",
-    "ruleTypes": "Real JLPT question types",
-    "ruleTypesSub": "Kanji reading, orthography, context, paraphrase, grammar, ★ order, reading passages and more",
+    "ruleTypes": "Real {{exam}} question types",
     "ruleWhy": "Every option explained",
     "ruleWhySub": "After each answer you see why the right answer is right and why each wrong one is wrong",
     "start": "Start quiz",
@@ -73,7 +75,7 @@
     "great": "Great harvest",
     "good": "Good progress",
     "keep": "Keep growing",
-    "sub": "JLPT-style {{level}} quiz",
+    "sub": "{{exam}} · {{level}}",
     "addMissed": "Plant {{count}} missed item in reviews",
     "addMissed_other": "Plant {{count}} missed items in reviews",
     "added": "Planted {{count}} in reviews",
@@ -85,13 +87,13 @@
   },
   "listening": {
     "title": "Listening",
-    "sub": "5 JLPT-style {{level}} listening questions. You only hear the script; it's shown after you answer.",
+    "sub": "{{exam}} listening, level {{level}}. You only hear the script; it's shown after you answer.",
     "how1": "Read aloud with different voices",
     "how1Sub": "Replay as often as you like, or slow it down to 0.8×",
     "how2": "Script hidden until you answer",
     "how2Sub": "Then you see the full script and why each option is right or wrong",
     "noSpeech": "Text-to-speech isn't available here. Use the desktop app on macOS or Windows.",
-    "noVoice": "No Japanese voice found. On Windows: Settings → Time & language → Speech → Add voices → Japanese.",
+    "noVoice": "No {{language}} voice found on this computer. macOS: System Settings → Accessibility → Spoken Content → System voice → Manage voices. Windows: Settings → Time & language → Speech → Add voices.",
     "start": "Start listening",
     "play": "Play",
     "replay": "Replay",
@@ -99,7 +101,8 @@
     "played_other": "Played {{count}} times",
     "hidden": "Script hidden until you answer",
     "script": "Script",
-    "done": "{{right}} of {{n}} correct"
+    "done": "{{right}} of {{n}} correct",
+    "noSection": "This exam style has no listening section yet."
   },
   "review": {
     "title": "Review",
@@ -116,7 +119,7 @@
   },
   "library": {
     "title": "Library",
-    "sub": "Ready-made question packs. Everything here works offline.",
+    "sub": "Ready-made question packs for {{language}} ({{exam}}). Everything here works offline.",
     "bank": "Question bank",
     "counts": "{{pack}} from packs · {{live}} written by AI · {{sample}} samples",
     "installed": "Installed packs",
@@ -214,7 +217,7 @@
   },
   "progress": {
     "title": "Progress",
-    "sub": "Accuracy by question type, JLPT-style {{level}}.",
+    "sub": "{{language}} · {{exam}} · {{level}}: accuracy by question type.",
     "weakest": "Weakest question types",
     "needMore": "Answer a few more questions to see your weak spots.",
     "drill": "Drill weak spots",
@@ -235,7 +238,7 @@
   },
   "exam": {
     "title": "Mock exam",
-    "sub": "A timed, JLPT-style test in the real order of parts, with a score estimate at the end.",
+    "sub": "A timed {{exam}} test in the real order of parts, with a score estimate at the end.",
     "mini": "Mini (≈⅓)",
     "full": "Full length",
     "partInfo": "{{q}} questions · {{m}} min",
@@ -255,14 +258,29 @@
     "correctOf": "{{c}} of {{n}} correct",
     "disclaimer": "Estimate from raw percentages. The real JLPT uses scaled scores, and a pass also needs every section's minimum (19 of 60, or 38 of 120).",
     "reviewAnswers": "Review answers",
-    "again": "New mock exam"
+    "again": "New mock exam",
+    "scoreTitle": "Your score",
+    "totalNoPass": "Estimated {{total}} / {{max}} · {{exam}} {{level}}",
+    "disclaimerToeic": "Estimate from raw percentages on each section's 5–495 scale; real TOEIC scores are equated across test forms.",
+    "disclaimerGeneric": "Score per part from raw percentages. This exam style has no pass mark in Linguarden."
   },
   "placement": {
     "title": "Level test",
-    "sub": "About 12 questions from N5 and N4 to suggest where to start. A level needs at least 3 answers to be judged.",
+    "sub": "About 12 questions from {{levels}} to suggest where to start. A level needs at least 3 answers to be judged.",
     "how": "No explanations during the test. Answer what you can; skipping is fine.",
     "start": "Start level test",
     "result": "Suggested level: {{level}}",
     "use": "Study {{level}}"
+  },
+  "update": {
+    "available": "Linguarden {{version}} is available",
+    "download": "Download",
+    "later": "Later",
+    "about": "About",
+    "version": "Version {{version}}",
+    "versionUnknown": "Check to see your version and the newest release",
+    "check": "Check for updates",
+    "error": "Couldn't reach GitHub. Try again later.",
+    "upToDate": "You have the newest version."
   }
 }

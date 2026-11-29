@@ -9,6 +9,14 @@
     "core:default",
     "core:window:allow-set-theme",
     "sql:default",
-    "sql:allow-execute"
+    "sql:allow-execute",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "https://github.com/KelvinNguyen97/*"
+        }
+      ]
+    }
   ]
 }

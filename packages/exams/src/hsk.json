@@ -35,7 +35,7 @@
  "types": [
   {
    "id": "listening_short",
-   "label": "听力 · 短对话",
+   "label": "短对话",
    "section": "listening",
    "renderer": "audio-choice",
    "options": 4,
@@ -54,7 +54,7 @@
   },
   {
    "id": "listening_long",
-   "label": "听力 · 长对话",
+   "label": "长对话",
    "section": "listening",
    "renderer": "audio-choice",
    "options": 4,
@@ -71,7 +71,7 @@
   },
   {
    "id": "word_fill",
-   "label": "阅读 · 选词填空",
+   "label": "选词填空",
    "section": "reading",
    "renderer": "choice",
    "options": 4,
@@ -90,7 +90,7 @@
   },
   {
    "id": "reading_short",
-   "label": "阅读 · 短文理解",
+   "label": "短文理解",
    "section": "reading",
    "renderer": "passage-questions",
    "options": 4,
@@ -109,7 +109,7 @@
   },
   {
    "id": "reading_passage",
-   "label": "阅读 · 长文理解",
+   "label": "长文理解",
    "section": "reading",
    "renderer": "passage-questions",
    "options": 4,

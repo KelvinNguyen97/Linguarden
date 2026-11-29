@@ -9,6 +9,7 @@ import { detectProviders, type ProviderDetection } from "../lib/native";
 import { inTauri } from "../lib/platform";
 import { store } from "../lib/store";
 import { loadAppearance, saveAppearance, type Appearance } from "../lib/appearance";
+import { checkForUpdate, openDownload, type UpdateInfo } from "../lib/update";
 
 const PROVIDERS: { kind: ProviderKind; icon: typeof Bot; color: string }[] = [
   { kind: "builtin", icon: Sparkles, color: "var(--accent)" },
@@ -38,6 +39,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
   const [lang, setLang] = useState("English");
   const [dataNote, setDataNote] = useState("");
   const [appearance, setAppearance] = useState<Appearance>("system");
+  const [upd, setUpd] = useState<UpdateInfo | "checking" | "error" | null>(null);
 
   const load = useCallback(async () => {
     setDet(await detectProviders());
@@ -198,6 +200,17 @@ export function Settings({ onChange }: { onChange: () => void }) {
         </div>
       </div>
       {dataNote && <p className="note selectable">{dataNote}</p>}
+
+      <h3 className="section">{t("update.about")}</h3>
+      <div className="group">
+        <div className="row">
+          <div className="grow">Linguarden<small>{upd && typeof upd === "object" ? t("update.version", { version: upd.current }) : t("update.versionUnknown")}</small></div>
+          {upd && typeof upd === "object" && upd.newer && <button type="button" className="btn prominent" onClick={() => void openDownload(upd.url)}>{t("update.download")} {upd.latest}</button>}
+          <button type="button" className="btn bordered" disabled={!inTauri || upd === "checking"} onClick={() => { setUpd("checking"); checkForUpdate().then((u) => setUpd(u), () => setUpd("error")); }}>{t("update.check")}</button>
+        </div>
+      </div>
+      {upd === "error" && <p className="note err">{t("update.error")}</p>}
+      {upd && typeof upd === "object" && !upd.newer && <p className="note">{t("update.upToDate")}</p>}
     </div>
   );
 }

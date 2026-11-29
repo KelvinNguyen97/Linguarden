@@ -94,6 +94,21 @@ html.mac .sidebar { padding-top: 40px; } /* room for the traffic lights */
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; padding: 4px 8px 10px; }
 .lang-pill { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 10px; padding: 7px 12px; border-radius: var(--r-ctl); background: var(--fill); border: 0; cursor: pointer; text-align: left; }
 .lang-pill small { color: var(--label-2); }
+.menu { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; right: -60px; max-height: 70vh; overflow: auto; padding: 6px; border-radius: 14px; background: light-dark(rgba(255, 255, 255, 0.9), rgba(40, 40, 43, 0.94)); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3), var(--glass-hi); }
+.menu > button { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; width: 100%; padding: 7px 10px; border: 0; border-radius: 9px; background: none; cursor: pointer; text-align: left; color: var(--label); }
+.menu > button small { grid-column: 1; color: var(--label-2); font-size: 11px; }
+.menu > button svg { grid-row: 1 / span 2; grid-column: 2; color: var(--accent); }
+.menu > button:hover { background: var(--fill); }
+.menu-label { font-size: 11px; font-weight: 600; color: var(--label-3); padding: 8px 10px 4px; }
+.menu-levels { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 6px 6px; }
+.menu-levels button { border: 0; border-radius: 999px; padding: 4px 10px; background: var(--fill); color: var(--label); cursor: pointer; font-size: 12px; }
+.menu-levels button.on { background: var(--accent-fill); color: #fff; }
+html[data-lang="zh"] { --font-jp: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", var(--font); }
+html[data-lang="ko"] { --font-jp: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", var(--font); }
+html:not([data-lang="ja"]):not([data-lang="zh"]):not([data-lang="ko"]) { --font-jp: var(--font); }
+html:not([data-lang="ja"]):not([data-lang="zh"]):not([data-lang="ko"]) .prompt { font-size: 22px; line-height: 1.6; }
+html:not([data-lang="ja"]):not([data-lang="zh"]):not([data-lang="ko"]) .opt { font-size: 16px; }
+html:not([data-lang="ja"]):not([data-lang="zh"]):not([data-lang="ko"]) .passage { font-size: 16px; line-height: 1.7; }
 .nav { display: flex; flex-direction: column; gap: 1px; }
 .nav-label { font-size: 11px; font-weight: 600; color: var(--label-3); padding: 12px 10px 4px; }
 .nav button {
@@ -114,6 +129,7 @@ html.mac .sidebar { padding-top: 40px; } /* room for the traffic lights */
   padding: 12px 18px 12px 24px; pointer-events: none;
 }
 .toolbar > * { pointer-events: auto; }
+.update-pill { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; border-radius: 999px; font-size: 13px; }
 .toolbar .spacer { flex: 1; pointer-events: none; }
 .page { flex: 1; overflow: auto; padding: 64px 32px 40px; }
 .page-inner { max-width: 980px; margin: 0 auto; }

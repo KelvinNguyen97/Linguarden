@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BarChart3, ChevronDown, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
+import { BarChart3, Check, ChevronDown, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
 import { Home } from "./screens/Home";
 import { Quiz } from "./screens/Quiz";
 import { Listening } from "./screens/Listening";
@@ -13,9 +13,10 @@ import { allowanceLeft, DAILY_ALLOWANCE, getAiSettings, usesAllowance, type AiSe
 import { builtinAiConfigured } from "./lib/builtinAi";
 import { ensureSample } from "./lib/live";
 import { loadAppearance } from "./lib/appearance";
+import { trackFor, tracks } from "@linguarden/exams";
+import { levelLabel, TrackContext, type TrackState } from "./lib/track";
+import { dailyUpdateCheck, openDownload, type UpdateInfo } from "./lib/update";
 import { stats, store } from "./lib/store";
-
-const LEVELS = ["N5", "N4", "N3", "N2", "N1"];
 
 export type Screen = "home" | "review" | "quiz" | "drill" | "listening" | "mock" | "placement" | "progress" | "library" | "settings";
 
@@ -43,7 +44,12 @@ function Logo() {
 export function App() {
   const { t } = useTranslation();
   const [screen, setScreen] = useState<Screen>("home");
-  const [level, setLevel] = useState("N5");
+  const [exam, setExam] = useState("jlpt");
+  const [level, setLevelState] = useState("N5");
+  const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const track = trackFor(exam);
+  const [update, setUpdate] = useState<UpdateInfo | null>(null);
   const [version, setVersion] = useState(0);
   const [due, setDue] = useState(0);
   const [ai, setAi] = useState<AiSettings | null>(null);
@@ -54,7 +60,10 @@ export function App() {
     void (async () => {
       await loadAppearance();
       await ensureSample();
-      setLevel((await store.getSetting<string>("level")) ?? "N5");
+      const savedExam = (await store.getSetting<string>("track")) ?? "jlpt";
+      setExam(savedExam);
+      void dailyUpdateCheck().then(setUpdate);
+      setLevelState((await store.getSetting<string>(`level:${savedExam}`)) ?? (await store.getSetting<string>("level")) ?? trackFor(savedExam).profile.levels[0]!);
     })();
   }, []);
   useEffect(() => {
@@ -65,10 +74,32 @@ export function App() {
     })();
   }, [version, screen]);
 
-  const changeLevel = (l: string) => {
-    setLevel(l);
-    void store.setSetting("level", l);
-  };
+  useEffect(() => {
+    document.documentElement.dataset.lang = track.language;
+  }, [track]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setMenu(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(false); };
+    window.addEventListener("mousedown", close);
+    window.addEventListener("keydown", esc);
+    return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); };
+  }, [menu]);
+
+  const ctx: TrackState = useMemo(() => ({
+    track,
+    level,
+    setLevel: (l: string) => {
+      setLevelState(l);
+      void store.setSetting(`level:${track.exam}`, l);
+    },
+    setTrack: (e: string) => {
+      const next = trackFor(e);
+      setExam(next.exam);
+      void store.setSetting("track", next.exam);
+      void store.getSetting<string>(`level:${next.exam}`).then((l) => setLevelState(l ?? next.profile.levels[0]!));
+    },
+  }), [track, level]);
 
   const navButton = (n: (typeof NAV)[number]) => (
     <button key={n.id} type="button" className={screen === n.id || (n.id === "quiz" && screen === "drill") ? "on" : ""} aria-current={screen === n.id ? "page" : undefined} onClick={() => setScreen(n.id)}>
@@ -79,14 +110,35 @@ export function App() {
   );
 
   return (
+    <TrackContext.Provider value={ctx}>
     <div className="window">
       <aside className="sidebar glass">
         <div className="drag" style={{ position: "absolute", inset: "0 0 auto 0", height: 36 }} />
         <div className="brand"><Logo /><span>Linguarden</span></div>
-        <button type="button" className="lang-pill" onClick={() => changeLevel(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length]!)} title={t("nav.switchLevel")}>
-          <span><span className="jp">日本語</span> <small>· JLPT {level}</small></span>
-          <ChevronDown size={14} />
-        </button>
+        <div ref={menuRef} style={{ position: "relative" }}>
+          <button type="button" className="lang-pill" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} title={t("nav.switchLanguage")}>
+            <span><span className="jp">{track.nativeName}</span> <small>· {levelLabel(track.profile, level)}</small></span>
+            <ChevronDown size={14} />
+          </button>
+          {menu && (
+            <div className="menu glass" role="menu">
+              <div className="menu-label">{t("nav.language")}</div>
+              {tracks.map((tr) => (
+                <button key={tr.exam} type="button" role="menuitemradio" aria-checked={tr.exam === exam} onClick={() => { ctx.setTrack(tr.exam); setMenu(false); }}>
+                  <span className="jp">{tr.nativeName}</span>
+                  <small>{tr.profile.name}</small>
+                  {tr.exam === exam && <Check size={14} />}
+                </button>
+              ))}
+              <div className="menu-label">{t("nav.level")}</div>
+              <div className="menu-levels">
+                {track.profile.levels.map((l) => (
+                  <button key={l} type="button" className={l === level ? "on" : ""} title={levelLabel(track.profile, l)} onClick={() => ctx.setLevel(l)}>{l.replace(/^(HSK|TOPIK)/, "")}</button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
         <nav className="nav" aria-label={t("nav.main")}>
           <div className="nav-label">{t("nav.study")}</div>
           {NAV.filter((n) => n.group === "study").map(navButton)}
@@ -114,20 +166,29 @@ export function App() {
         </div>
       </aside>
       <section className="content">
-        <div className="toolbar drag" />
+        <div className="toolbar drag">
+          {update && (
+            <div className="update-pill glass" role="status">
+              <span>{t("update.available", { version: update.latest })}</span>
+              <button type="button" className="btn prominent" style={{ height: 26 }} onClick={() => void openDownload(update.url)}>{t("update.download")}</button>
+              <button type="button" className="btn" style={{ height: 26 }} onClick={() => { void store.setSetting("dismissedUpdate", update.latest); setUpdate(null); }}>{t("update.later")}</button>
+            </div>
+          )}
+        </div>
         <div className="page" key={screen}>
           {screen === "home" && <Home go={setScreen} version={version} />}
           {screen === "review" && <Review onChange={bump} />}
-          {screen === "quiz" && <Quiz level={level} onLevel={changeLevel} onPlacement={() => setScreen("placement")} />}
-          {screen === "drill" && <Quiz level={level} onLevel={changeLevel} drill />}
-          {screen === "mock" && <MockExam level={level} onLevel={changeLevel} />}
-          {screen === "placement" && <Placement onLevel={changeLevel} done={() => setScreen("home")} />}
-          {screen === "progress" && <Progress level={level} onDrill={() => setScreen("drill")} onPlacement={() => setScreen("placement")} />}
-          {screen === "listening" && <Listening level={level} />}
+          {screen === "quiz" && <Quiz key={exam} onPlacement={() => setScreen("placement")} />}
+          {screen === "drill" && <Quiz key={exam} drill />}
+          {screen === "mock" && <MockExam key={exam} />}
+          {screen === "placement" && <Placement key={exam} done={() => setScreen("home")} />}
+          {screen === "progress" && <Progress onDrill={() => setScreen("drill")} onPlacement={() => setScreen("placement")} />}
+          {screen === "listening" && <Listening key={exam} />}
           {screen === "library" && <Library onChange={bump} />}
           {screen === "settings" && <Settings onChange={bump} />}
         </div>
       </section>
     </div>
+    </TrackContext.Provider>
   );
 }

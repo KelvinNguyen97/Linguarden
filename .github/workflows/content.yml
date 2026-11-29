@@ -14,10 +14,11 @@ on:
         type: choice
         options: [generate, publish]
         default: generate
+      exam:
+        description: "Exam id: jlpt, toeic, hsk, topik, cefr-es, cefr-fr, cefr-de, …"
+        default: jlpt
       level:
-        description: "JLPT level"
-        type: choice
-        options: [N5, N4]
+        description: "Level, e.g. N5 (jlpt), B1 (toeic/cefr), HSK3, TOPIK2"
         default: N5
       count:
         description: "Sets per question type (generate)"
@@ -38,6 +39,10 @@ jobs:
   generate:
     if: inputs.mode == 'generate'
     runs-on: ubuntu-latest
+    env:
+      EXAM: ${{ inputs.exam }}
+      LEVEL: ${{ inputs.level }}
+      COUNT: ${{ inputs.count }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +53,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Download JMdict and KANJIDIC2 (jmdict-simplified, CC BY-SA)
+        if: inputs.exam == 'jlpt'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -56,6 +62,7 @@ jobs:
           unzip -o -q '*.json.zip'
           ls -la
       - name: Import data
+        if: inputs.exam == 'jlpt'
         run: |
           pnpm content import-data \
             --jmdict "$(ls /tmp/dict/jmdict-eng-[0-9]*.json | head -1)" \
@@ -63,14 +70,14 @@ jobs:
       - name: Generate and verify
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: pnpm content generate --level ${{ inputs.level }} --all --count ${{ inputs.count }} ${{ inputs.listening && '--listening' || '' }}
+        run: pnpm content generate --exam "$EXAM" --level "$LEVEL" --all --count "$COUNT" ${{ inputs.listening && '--listening' || '' }}
       - name: Re-check all stored sets
-        run: pnpm content validate --level ${{ inputs.level }}
+        run: pnpm content validate --exam "$EXAM" --level "$LEVEL"
       - uses: peter-evans/create-pull-request@v7
         with:
-          branch: content/${{ inputs.level }}-${{ github.run_id }}
-          commit-message: "Content: new JLPT ${{ inputs.level }} question sets (run ${{ github.run_id }})"
-          title: "New JLPT ${{ inputs.level }} question sets"
+          branch: content/${{ inputs.exam }}-${{ inputs.level }}-${{ github.run_id }}
+          commit-message: "Content: new ${{ inputs.exam }} ${{ inputs.level }} question sets (run ${{ github.run_id }})"
+          title: "New ${{ inputs.exam }} ${{ inputs.level }} question sets"
           body: |
             Generated and machine-verified (schema, level kanji, JMdict readings, blind solve).
             Please spot-check before merging: naturalness, one clear answer, explanations.
@@ -79,6 +86,10 @@ jobs:
   publish:
     if: inputs.mode == 'publish'
     runs-on: ubuntu-latest
+    env:
+      EXAM: ${{ inputs.exam }}
+      LEVEL: ${{ inputs.level }}
+      VERSION: ${{ inputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -88,12 +99,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Build pack
-        run: pnpm content pack --level ${{ inputs.level }} --version "${{ inputs.version }}"
+        run: pnpm content pack --exam "$EXAM" --level "$LEVEL" --version "$VERSION"
       - name: Attach to a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          V="${{ inputs.version }}"; V="${V:-$(date +%Y.%m.%d)}"
-          TAG="content-jlpt-${{ inputs.level }}-$V"
-          gh release create "$TAG" dist/packs/* --title "JLPT ${{ inputs.level }} content pack $V" \
+          V="$VERSION"; V="${V:-$(date +%Y.%m.%d)}"
+          TAG="content-${EXAM}-${LEVEL}-${V}"
+          gh release create "$TAG" dist/packs/* --title "${EXAM} ${LEVEL} content pack ${V}" \
             --notes "Ready-made question pack. Downloaded by the app on demand." --prerelease

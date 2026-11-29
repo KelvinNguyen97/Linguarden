@@ -20,7 +20,7 @@ export const cards: CardSource = (key) => {
 export function sampleSets(): StoredSet[] {
   const out: StoredSet[] = [];
   for (const [key, text] of byKey) {
-    if (key === "common") continue;
+    if (key === "common" || key.endsWith("/_common")) continue;
     const parsed = QuestionSet.safeParse(cardExample(text));
     if (!parsed.success) continue;
     const set = parsed.data;

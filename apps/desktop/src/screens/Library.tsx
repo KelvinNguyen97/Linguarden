@@ -5,9 +5,11 @@ import { installedPacks, installPack, listRemotePacks, type InstalledPack, type 
 import { inTauri } from "../lib/platform";
 import { store } from "../lib/store";
 import { ensureSample } from "../lib/live";
+import { levelLabel, useTrack } from "../lib/track";
 
 export function Library({ onChange }: { onChange: () => void }) {
   const { t } = useTranslation();
+  const { track, profile } = useTrack();
   const [counts, setCounts] = useState<Record<string, { sample: number; pack: number; live: number }>>({});
   const [installed, setInstalled] = useState<InstalledPack[]>([]);
   const [remote, setRemote] = useState<RemotePack[] | null>(null);
@@ -17,8 +19,8 @@ export function Library({ onChange }: { onChange: () => void }) {
   const refresh = async () => {
     await ensureSample();
     const c: typeof counts = {};
-    for (const level of ["N5", "N4"]) {
-      const sets = await store.sets("jlpt", level);
+    for (const level of profile.levels) {
+      const sets = await store.sets(track.exam, level);
       c[level] = { sample: sets.filter((s) => s.source === "sample").length, pack: sets.filter((s) => s.source === "pack").length, live: sets.filter((s) => s.source === "live").length };
     }
     setCounts(c);
@@ -26,7 +28,7 @@ export function Library({ onChange }: { onChange: () => void }) {
   };
   useEffect(() => {
     void refresh();
-  }, []);
+  }, [track]);
 
   const check = async () => {
     setError("");
@@ -54,15 +56,15 @@ export function Library({ onChange }: { onChange: () => void }) {
   return (
     <div className="page-inner">
       <h1 className="title">{t("library.title")}</h1>
-      <p className="subtitle">{t("library.sub")}</p>
+      <p className="subtitle">{t("library.sub", { language: track.languageName, exam: profile.name })}</p>
       <h3 className="section">{t("library.bank")}</h3>
       <div className="group">
-        {["N5", "N4"].map((level) => {
+        {profile.levels.map((level) => {
           const c = counts[level];
           return (
             <div className="row" key={level}>
               <span className="ico" style={{ background: "var(--accent)" }}><BookOpen /></span>
-              <div className="grow">JLPT {level}<small>{c ? t("library.counts", c) : "…"}</small></div>
+              <div className="grow">{levelLabel(profile, level)}<small>{c ? t("library.counts", c) : "…"}</small></div>
             </div>
           );
         })}
@@ -73,7 +75,7 @@ export function Library({ onChange }: { onChange: () => void }) {
         {installed.map((p) => (
           <div className="row" key={p.tag}>
             <span className="ico" style={{ background: "var(--blue)" }}><Package /></span>
-            <div className="grow">JLPT {p.level} · {p.version}<small>{t("library.sets", { count: p.sets })}</small></div>
+            <div className="grow">{p.tag.replace(/^content-/, "").toUpperCase()}<small>{t("library.sets", { count: p.sets })}</small></div>
           </div>
         ))}
       </div>
@@ -85,7 +87,7 @@ export function Library({ onChange }: { onChange: () => void }) {
         {!inTauri && <div className="row note">{t("library.desktopOnly")}</div>}
         {inTauri && remote === null && <div className="row note">{t("library.pressCheck")}</div>}
         {remote?.length === 0 && <div className="row note">{t("library.noneYet")}</div>}
-        {remote?.map((p) => {
+        {remote?.filter((p) => p.exam === track.exam).map((p) => {
           const have = installed.some((i) => i.tag === p.tag);
           return (
             <div className="row" key={p.tag}>

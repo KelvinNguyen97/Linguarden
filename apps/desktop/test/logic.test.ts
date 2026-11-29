@@ -61,3 +61,13 @@ describe("weak-spot drill", () => {
     expect(weak / 200).toBeGreaterThan(0.7);
   });
 });
+
+import { compareVersions } from "../src/lib/update";
+describe("update check", () => {
+  it("compares versions numerically", () => {
+    expect(compareVersions("v0.10.0", "0.9.3")).toBe(1);
+    expect(compareVersions("0.2.0", "v0.2.0")).toBe(0);
+    expect(compareVersions("0.2.0-beta.1", "0.1.9")).toBe(1);
+    expect(compareVersions("1.0", "1.0.1")).toBe(-1);
+  });
+});

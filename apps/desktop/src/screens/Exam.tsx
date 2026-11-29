@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight, CircleCheck, CircleX, Clock, Headphones, Play, Trophy } from "lucide-react";
-import { jlpt } from "@linguarden/exams";
-import type { Stimulus } from "@linguarden/core";
+import type { ExamProfile, Stimulus } from "@linguarden/core";
 import { Markup } from "../components/Markup";
 import { QuestionView, Why } from "../components/QuestionView";
 import { buildFromBank } from "../lib/quizBuilder";
-import { MOCK, miniLayout, scoreMock, suggestLevel, type MockLayout, type MockScore } from "../lib/mock";
+import { layoutFor, miniLayout, scoreMock, suggestLevel, type MockLayout, type MockScore } from "../lib/mock";
+import { levelLabel, readingSections, sectionOf, typeLabel, useTrack } from "../lib/track";
 import { speak, stopSpeaking } from "../lib/speech";
 import { store, type BankSet, type RunKind } from "../lib/store";
 import { topUpBank } from "../lib/live";
@@ -26,8 +26,7 @@ export interface ExamAnswer extends ExamItem {
   correct: boolean;
 }
 
-const sectionOf = (type: string) => jlpt.types.find((t) => t.id === type)?.section ?? "";
-const flatten = (sets: BankSet[]): ExamItem[] => sets.flatMap((s) => s.questions.map((_, q) => ({ set: s, q, section: sectionOf(s.type) })));
+const flatten = (profile: ExamProfile, sets: BankSet[]): ExamItem[] => sets.flatMap((s) => s.questions.map((_, q) => ({ set: s, q, section: sectionOf(profile, s.type) })));
 
 function fmt(sec: number) {
   const m = Math.floor(sec / 60);
@@ -37,6 +36,7 @@ function fmt(sec: number) {
 /** Listening in exam mode: played once, script hidden. */
 function ExamListening({ item, chosen, onPick }: { item: ExamItem; chosen: number | null; onPick: (c: number) => void }) {
   const { t } = useTranslation();
+  const { track } = useTrack();
   const d = item.set.stimulus as Extract<Stimulus, { kind: "dialogue" }>;
   const q = item.set.questions[item.q]!;
   const [played, setPlayed] = useState(false);
@@ -48,7 +48,7 @@ function ExamListening({ item, chosen, onPick }: { item: ExamItem; chosen: numbe
     const lines = [{ speaker: "N", text: d.situation }, { speaker: "N", text: d.question }, ...d.lines.map(([speaker, text]) => ({ speaker, text }))];
     if (d.spokenOptions) q.options.forEach((o, i) => lines.push({ speaker: "N", text: `${i + 1}、${o}` }));
     else lines.push({ speaker: "N", text: d.question });
-    try { await speak(lines); } catch { /* no speech engine */ }
+    try { await speak(lines, { lang: track.language }); } catch { /* no speech engine */ }
     setPlaying(false);
   };
   return (
@@ -144,6 +144,7 @@ export function ExamRunner({ parts, onFinish }: { parts: ExamPart[]; onFinish: (
 
 function Review({ answers }: { answers: ExamAnswer[] }) {
   const { t } = useTranslation();
+  const { profile } = useTrack();
   return (
     <>
       <h3 className="section">{t("exam.reviewAnswers")}</h3>
@@ -154,7 +155,7 @@ function Review({ answers }: { answers: ExamAnswer[] }) {
             <details key={k} className="row" style={{ display: "block" }}>
               <summary className="hstack" style={{ cursor: "pointer", listStyle: "none" }}>
                 {a.correct ? <CircleCheck size={16} color="var(--accent)" /> : <CircleX size={16} color="var(--red)" />}
-                <span className="jp" style={{ flex: 1 }}>{k + 1}. {jlpt.types.find((x) => x.id === a.set.type)?.label} · <Markup text={a.set.type === "text_grammar" ? `[${q.blank}]` : q.prompt.slice(0, 60)} /></span>
+                <span className="jp" style={{ flex: 1 }}>{k + 1}. {typeLabel(profile, a.set.type)} · <Markup text={q.blank ? `[${q.blank}]` : q.prompt.slice(0, 60)} /></span>
               </summary>
               <Why q={q} chosen={a.choice} />
             </details>
@@ -165,16 +166,17 @@ function Review({ answers }: { answers: ExamAnswer[] }) {
   );
 }
 
-async function record(kind: RunKind, level: string, answers: ExamAnswer[]) {
-  const runId = await store.startRun(kind, "jlpt", level, answers.length);
+async function record(kind: RunKind, exam: string, level: string, answers: ExamAnswer[]) {
+  const runId = await store.startRun(kind, exam, level, answers.length);
   for (const a of answers) await store.saveAnswer(runId, { setUid: a.set.id, qIndex: a.q, choice: a.choice, correct: a.correct, ms: 0 });
   await store.finishRun(runId);
 }
 
 // ------------------------------------------------------------------ Mock exam
 
-export function MockExam({ level, onLevel }: { level: string; onLevel: (l: string) => void }) {
+export function MockExam() {
   const { t } = useTranslation();
+  const { track, profile, level, setLevel } = useTrack();
   const [size, setSize] = useState<"mini" | "full">("mini");
   const [phase, setPhase] = useState<"setup" | "run" | "done">("setup");
   const [parts, setParts] = useState<ExamPart[]>([]);
@@ -182,7 +184,7 @@ export function MockExam({ level, onLevel }: { level: string; onLevel: (l: strin
   const [score, setScore] = useState<MockScore | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
-  const base = MOCK[level] ?? MOCK.N5!;
+  const base = useMemo(() => layoutFor(profile, level), [profile, level]);
   const layout: MockLayout = useMemo(() => (size === "mini" ? miniLayout(base) : base), [size, base]);
 
   const start = async () => {
@@ -190,16 +192,16 @@ export function MockExam({ level, onLevel }: { level: string; onLevel: (l: strin
     setBusy(t("quiz.preparing"));
     const msgs: string[] = [];
     for (const part of layout.parts) {
-      const top = await topUpBank({ level, sections: part.sections, want: part.questions, maxNew: 2, onProgress: setBusy });
+      const top = await topUpBank({ track, level, sections: part.sections, want: part.questions, maxNew: 2, onProgress: setBusy });
       if (top.message) msgs.push(top.message);
     }
-    const bank = await store.sets("jlpt", level);
+    const bank = await store.sets(track.exam, level);
     const seen = await store.answeredCounts();
     const used = new Set<string>();
     const built: ExamPart[] = layout.parts.map((part) => {
-      const r = buildFromBank({ profile: jlpt, level, bank: bank.filter((s) => !used.has(s.id)), seen, n: part.questions, sections: part.sections });
+      const r = buildFromBank({ profile, level, bank: bank.filter((s) => !used.has(s.id)), seen, n: part.questions, sections: part.sections });
       r.sets.forEach((s) => used.add(s.id));
-      return { label: part.label, minutes: part.minutes, items: flatten(r.sets) };
+      return { label: part.label, minutes: part.minutes, items: flatten(profile, r.sets) };
     }).filter((p) => p.items.length > 0);
     setBusy(null);
     const have = built.reduce((n, p) => n + p.items.length, 0);
@@ -211,16 +213,16 @@ export function MockExam({ level, onLevel }: { level: string; onLevel: (l: strin
   };
 
   if (phase === "run") {
-    return <ExamRunner parts={parts} onFinish={(a) => { setAnswers(a); setScore(scoreMock(layout, a)); setPhase("done"); void record("mock", level, a); }} />;
+    return <ExamRunner parts={parts} onFinish={(a) => { setAnswers(a); setScore(scoreMock(layout, a)); setPhase("done"); void record("mock", track.exam, level, a); }} />;
   }
   if (phase === "done" && score) {
     return (
       <div className="page-inner">
         <div className="card hstack" style={{ gap: 20 }}>
-          <Trophy size={44} color={score.passed ? "var(--accent)" : "var(--orange)"} />
+          <Trophy size={44} color={score.passed === false ? "var(--orange)" : "var(--accent)"} />
           <div className="vstack" style={{ gap: 4, flex: 1 }}>
-            <h1 className="title">{score.passed ? t("exam.passLikely") : t("exam.notYet")}</h1>
-            <p className="subtitle" style={{ margin: 0 }}>{t("exam.total", { total: score.total, pass: score.passTotal, level })}</p>
+            <h1 className="title">{score.passed === null ? t("exam.scoreTitle") : score.passed ? t("exam.passLikely") : t("exam.notYet")}</h1>
+            <p className="subtitle" style={{ margin: 0 }}>{score.passTotal === null ? t("exam.totalNoPass", { total: score.total, max: score.max, exam: profile.name, level: levelLabel(profile, level) }) : t("exam.total", { total: score.total, pass: score.passTotal, level })}</p>
           </div>
         </div>
         <h3 className="section">{t("exam.sections")}</h3>
@@ -228,12 +230,12 @@ export function MockExam({ level, onLevel }: { level: string; onLevel: (l: strin
           {score.groups.map((g) => (
             <div className="row" key={g.group.id}>
               <div className="grow jp" style={{ flex: "0 0 42%" }}>{g.group.label}<small>{t("exam.correctOf", { c: g.correct, n: g.answered })}</small></div>
-              <div className="meter" style={{ flex: 1 }}><i style={{ width: `${(g.score / g.group.max) * 100}%`, background: g.passed ? "var(--accent)" : "var(--red)" }} /></div>
+              <div className="meter" style={{ flex: 1 }}><i style={{ width: `${(g.score / g.group.max) * 100}%`, background: score.passTotal === null || g.passed ? "var(--accent)" : "var(--red)" }} /></div>
               <b style={{ width: 70, textAlign: "right", fontVariantNumeric: "tabular-nums" }}>{g.score}/{g.group.max}</b>
             </div>
           ))}
         </div>
-        <p className="note">{t("exam.disclaimer")}</p>
+        <p className="note">{profile.id === "jlpt" ? t("exam.disclaimer") : profile.id === "toeic" ? t("exam.disclaimerToeic") : t("exam.disclaimerGeneric")}</p>
         <Review answers={answers} />
         <div className="hstack" style={{ marginTop: 16 }}><button type="button" className="btn prominent" onClick={() => setPhase("setup")}>{t("exam.again")}</button></div>
       </div>
@@ -242,11 +244,11 @@ export function MockExam({ level, onLevel }: { level: string; onLevel: (l: strin
   return (
     <div className="page-inner">
       <h1 className="title">{t("exam.title")}</h1>
-      <p className="subtitle">{t("exam.sub")}</p>
+      <p className="subtitle">{t("exam.sub", { exam: profile.name })}</p>
       <div className="card vstack">
         <div className="spread">
           <div className="segmented" aria-label={t("quiz.level")}>
-            {jlpt.levels.map((l) => <button key={l} type="button" className={l === level ? "on" : ""} onClick={() => onLevel(l)}>{l}</button>)}
+            {profile.levels.map((l) => <button key={l} type="button" className={l === level ? "on" : ""} title={levelLabel(profile, l)} onClick={() => setLevel(l)}>{l}</button>)}
           </div>
           <div className="segmented">
             {(["mini", "full"] as const).map((s) => <button key={s} type="button" className={s === size ? "on" : ""} onClick={() => setSize(s)}>{t(`exam.${s}`)}</button>)}
@@ -270,18 +272,19 @@ export function MockExam({ level, onLevel }: { level: string; onLevel: (l: strin
 
 // ------------------------------------------------------------------ Placement test
 
-export function Placement({ onLevel, done }: { onLevel: (l: string) => void; done: () => void }) {
+export function Placement({ done }: { done: () => void }) {
   const { t } = useTranslation();
+  const { track, profile, setLevel: onLevel } = useTrack();
   const [parts, setParts] = useState<ExamPart[] | null>(null);
   const [result, setResult] = useState<{ level: string; acc: Record<string, { answered: number; correct: number }> } | null>(null);
   const [note, setNote] = useState("");
-  const levels = ["N5", "N4"];
+  const levels = profile.levels.slice(0, 2);
 
   const start = async () => {
     const items: ExamItem[] = [];
     for (const level of levels) {
-      const r = buildFromBank({ profile: jlpt, level, bank: await store.sets("jlpt", level), seen: new Map(), n: 6, sections: ["vocab", "grammar", "reading"] });
-      items.push(...flatten(r.sets));
+      const r = buildFromBank({ profile, level, bank: await store.sets(track.exam, level), seen: new Map(), n: 6, sections: readingSections(profile) });
+      items.push(...flatten(profile, r.sets));
     }
     if (!items.length) return setNote(t("quiz.noQuestions"));
     setParts([{ label: t("placement.title"), minutes: 15, items }]);
@@ -293,7 +296,7 @@ export function Placement({ onLevel, done }: { onLevel: (l: string) => void; don
         <h1 className="title">{t("placement.result", { level: result.level })}</h1>
         <div className="group">
           {Object.entries(result.acc).map(([l, a]) => (
-            <div className="row" key={l}><div className="grow">JLPT {l}</div><b>{a.correct}/{a.answered}</b></div>
+            <div className="row" key={l}><div className="grow">{levelLabel(profile, l)}</div><b>{a.correct}/{a.answered}</b></div>
           ))}
         </div>
         <div className="hstack" style={{ marginTop: 16 }}>
@@ -310,14 +313,14 @@ export function Placement({ onLevel, done }: { onLevel: (l: string) => void; don
         x.answered++;
         if (a.correct) x.correct++;
       }
-      void record("placement", "mixed", answers);
+      void record("placement", track.exam, "mixed", answers);
       setResult({ level: suggestLevel(acc, levels), acc });
     }} />;
   }
   return (
     <div className="page-inner">
       <h1 className="title">{t("placement.title")}</h1>
-      <p className="subtitle">{t("placement.sub")}</p>
+      <p className="subtitle">{t("placement.sub", { levels: levels.map((l) => levelLabel(profile, l)).join(" / ") })}</p>
       <div className="card vstack">
         <p className="note">{t("placement.how")}</p>
         <div className="hstack"><button type="button" className="btn prominent lg" onClick={() => void start()}>{t("placement.start")} <ArrowRight /></button></div>

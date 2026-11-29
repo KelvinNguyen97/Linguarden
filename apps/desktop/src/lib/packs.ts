@@ -8,6 +8,7 @@ export const PACK_REPO = "KelvinNguyen97/Linguarden";
 
 export interface RemotePack {
   tag: string;
+  exam: string;
   name: string;
   level: string;
   version: string;
@@ -40,12 +41,13 @@ export async function listRemotePacks(): Promise<RemotePack[]> {
   const releases = JSON.parse(await fetchText(`https://api.github.com/repos/${PACK_REPO}/releases?per_page=50`)) as GhRelease[];
   const out: RemotePack[] = [];
   for (const r of releases) {
-    const m = /^content-(\w+)-(N\d)-(.+)$/.exec(r.tag_name);
+    // content-<exam>-<level>-<version>, e.g. content-jlpt-N5-2026.12.0 or content-cefr-es-B1-2026.12.0
+    const m = /^content-(cefr-[a-z]{2}|[a-z]+)-([A-Za-z0-9]+)-(.+)$/.exec(r.tag_name);
     if (!m) continue;
     const manifest = r.assets.find((a) => a.name.endsWith(".manifest.json"));
     const data = r.assets.find((a) => a.name.endsWith(".json") && !a.name.endsWith(".manifest.json"));
     if (!manifest || !data) continue;
-    out.push({ tag: r.tag_name, name: r.name, level: m[2]!, version: m[3]!, dataUrl: data.browser_download_url, manifestUrl: manifest.browser_download_url, publishedAt: r.published_at });
+    out.push({ tag: r.tag_name, exam: m[1]!, name: r.name, level: m[2]!, version: m[3]!, dataUrl: data.browser_download_url, manifestUrl: manifest.browser_download_url, publishedAt: r.published_at });
   }
   return out;
 }

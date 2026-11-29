@@ -1,62 +1,61 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, CircleCheck, Leaf, ListChecks, RotateCcw, Sparkles } from "lucide-react";
-import { jlpt } from "@linguarden/exams";
 import { QuestionView } from "../components/QuestionView";
 import { Markup } from "../components/Markup";
 import { buildFromBank, weakBoost } from "../lib/quizBuilder";
 import { store, type BankSet } from "../lib/store";
 import { topUpBank, type TopUp } from "../lib/live";
+import { levelLabel, readingSections, sectionLabel, sectionOf, typeLabel, useTrack } from "../lib/track";
 
 type Phase = { kind: "setup" } | { kind: "preparing"; note: string } | { kind: "run"; sets: BankSet[]; runId: number } | { kind: "done"; sets: BankSet[]; answers: Answer[] };
 interface Answer { setUid: string; q: number; choice: number | null; correct: boolean }
 
-const READING_SECTIONS = ["vocab", "grammar", "reading"];
-const label = (id: string) => jlpt.types.find((t) => t.id === id)?.label ?? id;
-
-export function Quiz({ level, onLevel, drill = false, onPlacement }: { level: string; onLevel: (l: string) => void; drill?: boolean; onPlacement?: () => void }) {
+export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacement?: () => void }) {
   const { t } = useTranslation();
+  const { track, profile, level, setLevel } = useTrack();
+  const READING_SECTIONS = useMemo(() => readingSections(profile), [profile]);
   const [phase, setPhase] = useState<Phase>({ kind: "setup" });
   const [bankSize, setBankSize] = useState(0);
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    void store.sets("jlpt", level).then((b) => setBankSize(b.filter((s) => READING_SECTIONS.includes(jlpt.types.find((x) => x.id === s.type)?.section ?? "")).length));
-  }, [level, phase.kind]);
+    void store.sets(track.exam, level).then((b) => setBankSize(b.filter((s) => READING_SECTIONS.includes(sectionOf(profile, s.type))).length));
+  }, [track, profile, level, phase.kind, READING_SECTIONS]);
 
   const start = useCallback(async () => {
     setMessage("");
     setPhase({ kind: "preparing", note: t("quiz.preparing") });
-    const top: TopUp = await topUpBank({ level, sections: READING_SECTIONS, onProgress: (note) => setPhase({ kind: "preparing", note }) });
-    const bank = await store.sets("jlpt", level);
+    const top: TopUp = await topUpBank({ track, level, sections: READING_SECTIONS, onProgress: (note) => setPhase({ kind: "preparing", note }) });
+    const bank = await store.sets(track.exam, level);
     const boost = drill ? weakBoost((await store.typeStats()).filter((x) => x.level === level)) : undefined;
-    const built = buildFromBank({ profile: jlpt, level, bank, seen: await store.answeredCounts(), n: 10, sections: READING_SECTIONS, boost });
+    const built = buildFromBank({ profile, level, bank, seen: await store.answeredCounts(), n: 10, sections: READING_SECTIONS, boost });
     if (!built.sets.length) {
       setPhase({ kind: "setup" });
       setMessage(top.message ?? t("quiz.noQuestions"));
       return;
     }
     if (top.message) setMessage(top.message);
-    const runId = await store.startRun(drill ? "drill" : "quiz", "jlpt", level, built.questions);
+    const runId = await store.startRun(drill ? "drill" : "quiz", track.exam, level, built.questions);
     setPhase({ kind: "run", sets: built.sets, runId });
-  }, [level, t]);
+  }, [track, profile, level, t, drill, READING_SECTIONS]);
 
   if (phase.kind === "setup" || phase.kind === "preparing") {
     return (
       <div className="page-inner">
         <h1 className="title">{drill ? t("drill.title") : t("quiz.title")}</h1>
-        <p className="subtitle">{drill ? t("drill.sub") : t("quiz.sub")}</p>
+        <p className="subtitle">{drill ? t("drill.sub") : t("quiz.sub", { exam: profile.name })}</p>
         <div className="card vstack">
           <div className="spread">
             <div className="segmented" role="tablist" aria-label={t("quiz.level")}>
-              {jlpt.levels.map((l) => (
-                <button key={l} type="button" className={l === level ? "on" : ""} onClick={() => onLevel(l)}>{l}</button>
+              {profile.levels.map((l) => (
+                <button key={l} type="button" className={l === level ? "on" : ""} title={levelLabel(profile, l)} onClick={() => setLevel(l)}>{l}</button>
               ))}
             </div>
             <span className="note">{t("quiz.bank", { count: bankSize })}</span>
           </div>
           <div className="group">
-            <div className="row"><span className="ico" style={{ background: "var(--accent)" }}><ListChecks /></span><div className="grow">{t("quiz.ruleTypes")}<small>{t("quiz.ruleTypesSub")}</small></div></div>
+            <div className="row"><span className="ico" style={{ background: "var(--accent)" }}><ListChecks /></span><div className="grow">{t("quiz.ruleTypes", { exam: profile.name })}<small className="jp">{profile.types.filter((x) => READING_SECTIONS.includes(x.section) && level in x.levels).map((x) => x.label).join(" · ")}</small></div></div>
             <div className="row"><span className="ico" style={{ background: "var(--blue)" }}><Sparkles /></span><div className="grow">{t("quiz.ruleWhy")}<small>{t("quiz.ruleWhySub")}</small></div></div>
           </div>
           <div className="hstack">
@@ -109,12 +108,12 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
     return () => window.removeEventListener("keydown", onKey);
   }, [revealed, next]);
 
-  const type = jlpt.types.find((x) => x.id === cur.set.type);
-  const section = jlpt.sections.find((s) => s.id === type?.section);
+  const { profile } = useTrack();
+  const section = { label: sectionLabel(profile, sectionOf(profile, cur.set.type)) };
   return (
     <div className="page-inner">
       <div className="q-head">
-        <span>{t("quiz.progress", { i: i + 1, n: flat.length })}</span>·<span className="jp">{section?.label} · {label(cur.set.type)}</span>
+        <span>{t("quiz.progress", { i: i + 1, n: flat.length })}</span>·<span className="jp">{section.label} · {typeLabel(profile, cur.set.type)}</span>
         {cur.set.source === "live" && <span className="badge live">{t("quiz.live")}</span>}
         {cur.set.source === "sample" && <span className="badge">{t("quiz.sample")}</span>}
       </div>
@@ -132,6 +131,8 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
 
 function Results({ sets, answers, level, onAgain }: { sets: BankSet[]; answers: Answer[]; level: string; onAgain: () => void }) {
   const { t } = useTranslation();
+  const { profile } = useTrack();
+  const label = (id: string) => typeLabel(profile, id);
   const [added, setAdded] = useState<number | null>(null);
   const right = answers.filter((a) => a.correct).length;
   const pct = answers.length ? right / answers.length : 0;
@@ -159,7 +160,7 @@ function Results({ sets, answers, level, onAgain }: { sets: BankSet[]; answers: 
         </svg>
         <div className="vstack" style={{ flex: 1, gap: 8 }}>
           <h1 className="title">{pct >= 0.8 ? t("results.great") : pct >= 0.5 ? t("results.good") : t("results.keep")}</h1>
-          <p className="subtitle" style={{ margin: 0 }}>{t("results.sub", { level })}</p>
+          <p className="subtitle" style={{ margin: 0 }}>{t("results.sub", { level, exam: profile.name })}</p>
           <div className="hstack">
             {missed.length > 0 && (
               <button type="button" className="btn bordered" onClick={() => void addMissed()} disabled={added !== null}>

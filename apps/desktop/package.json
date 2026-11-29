@@ -15,6 +15,7 @@
     "@linguarden/core": "workspace:*",
     "@linguarden/exams": "workspace:*",
     "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-opener": "2.7.3",
     "@tauri-apps/plugin-sql": "2.6.0",
     "firebase": "13.4.0",
     "i18next": "27.2.10",

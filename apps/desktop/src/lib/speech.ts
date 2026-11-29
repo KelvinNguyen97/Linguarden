@@ -9,10 +9,14 @@ export function speechAvailable(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
-export function japaneseVoices(): SpeechSynthesisVoice[] {
+const LOCALE: Record<string, string> = { ja: "ja-JP", en: "en-US", zh: "zh-CN", ko: "ko-KR", es: "es-ES", fr: "fr-FR", de: "de-DE", it: "it-IT", pt: "pt-BR", ru: "ru-RU", vi: "vi-VN", id: "id-ID", th: "th-TH", ar: "ar-SA", hi: "hi-IN" };
+
+export function voicesFor(lang: string): SpeechSynthesisVoice[] {
   if (!speechAvailable()) return [];
-  return window.speechSynthesis.getVoices().filter((v) => /^ja/i.test(v.lang));
+  const prefix = lang.split("-")[0]!.toLowerCase();
+  return window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(prefix));
 }
+export const japaneseVoices = () => voicesFor("ja");
 
 export interface Line {
   speaker: string;
@@ -20,16 +24,17 @@ export interface Line {
 }
 
 /** Plays lines in order with a different voice (or pitch) per speaker. Resolves when finished or stopped. */
-export function speak(lines: Line[], opts: { rate?: number; onLine?: (i: number) => void } = {}): Promise<void> {
+export function speak(lines: Line[], opts: { rate?: number; lang?: string; onLine?: (i: number) => void } = {}): Promise<void> {
   return new Promise((resolve, reject) => {
     if (!speechAvailable()) return reject(new Error("no-speech"));
     const synth = window.speechSynthesis;
     synth.cancel();
-    const voices = japaneseVoices();
+    const lang = opts.lang ?? "ja";
+    const voices = voicesFor(lang);
     const speakers = [...new Set(lines.map((l) => l.speaker))];
     lines.forEach((l, i) => {
-      const u = new SpeechSynthesisUtterance(spokenText(l.text));
-      u.lang = "ja-JP";
+      const u = new SpeechSynthesisUtterance(spokenText(l.text, lang === "ja"));
+      u.lang = LOCALE[lang] ?? lang;
       const k = speakers.indexOf(l.speaker);
       if (voices.length) u.voice = voices[k % voices.length]!;
       // with a single voice, vary pitch so speakers stay distinct

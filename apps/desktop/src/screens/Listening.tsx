@@ -1,20 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, EyeOff, Headphones, Play, RotateCcw, Snail } from "lucide-react";
-import { jlpt } from "@linguarden/exams";
 import type { Stimulus } from "@linguarden/core";
 import { Markup } from "../components/Markup";
 import { Why } from "../components/QuestionView";
 import { buildFromBank } from "../lib/quizBuilder";
-import { japaneseVoices, speak, speechAvailable, stopSpeaking, type Line } from "../lib/speech";
+import { speak, speechAvailable, stopSpeaking, voicesFor, type Line } from "../lib/speech";
 import { store, type BankSet } from "../lib/store";
 import { topUpBank } from "../lib/live";
+import { listeningSections, typeLabel, useTrack } from "../lib/track";
+
+/** Speaker label in the script: 男/女 for Japanese, M/F otherwise. */
+export function speakerLabel(lang: string, who: string): string {
+  if (lang === "ja") return who === "M" ? "男" : who === "F" ? "女" : who === "N" ? "—" : who;
+  if (lang === "zh") return who === "M" ? "男" : who === "F" ? "女" : who === "N" ? "—" : who;
+  if (lang === "ko") return who === "M" ? "남" : who === "F" ? "여" : who === "N" ? "—" : who;
+  return who === "N" ? "—" : who;
+}
 
 type Dialogue = Extract<Stimulus, { kind: "dialogue" }>;
-const SECTIONS = ["listening"];
 
-export function Listening({ level }: { level: string }) {
+export function Listening() {
   const { t } = useTranslation();
+  const { track, profile, level } = useTrack();
+  const SECTIONS = listeningSections(profile);
   const [sets, setSets] = useState<BankSet[] | null>(null);
   const [runId, setRunId] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
@@ -23,12 +32,12 @@ export function Listening({ level }: { level: string }) {
   const start = async () => {
     setMessage("");
     setBusy(t("quiz.preparing"));
-    const top = await topUpBank({ level, sections: SECTIONS, want: 5, maxNew: 2, onProgress: setBusy });
-    const built = buildFromBank({ profile: jlpt, level, bank: await store.sets("jlpt", level), seen: await store.answeredCounts(), n: 5, sections: SECTIONS });
+    const top = await topUpBank({ track, level, sections: SECTIONS, want: 5, maxNew: 2, onProgress: setBusy });
+    const built = buildFromBank({ profile, level, bank: await store.sets(track.exam, level), seen: await store.answeredCounts(), n: 5, sections: SECTIONS });
     setBusy(null);
     if (top.message) setMessage(top.message);
     if (!built.sets.length) return;
-    setRunId(await store.startRun("listening", "jlpt", level, built.questions));
+    setRunId(await store.startRun("listening", track.exam, level, built.questions));
     setSets(built.sets);
   };
 
@@ -36,14 +45,15 @@ export function Listening({ level }: { level: string }) {
   return (
     <div className="page-inner">
       <h1 className="title">{t("listening.title")}</h1>
-      <p className="subtitle">{t("listening.sub", { level })}</p>
+      <p className="subtitle">{t("listening.sub", { level, exam: profile.name })}</p>
       <div className="card vstack">
         <div className="group">
           <div className="row"><span className="ico" style={{ background: "var(--accent)" }}><Headphones /></span><div className="grow">{t("listening.how1")}<small>{t("listening.how1Sub")}</small></div></div>
           <div className="row"><span className="ico" style={{ background: "var(--orange)" }}><EyeOff /></span><div className="grow">{t("listening.how2")}<small>{t("listening.how2Sub")}</small></div></div>
         </div>
         {!speechAvailable() && <p className="note err">{t("listening.noSpeech")}</p>}
-        {speechAvailable() && japaneseVoices().length === 0 && <p className="note">{t("listening.noVoice")}</p>}
+        {SECTIONS.length === 0 && <p className="note err">{t("listening.noSection")}</p>}
+        {speechAvailable() && voicesFor(track.language).length === 0 && <p className="note">{t("listening.noVoice", { language: track.languageName })}</p>}
         <div className="hstack">
           <button type="button" className="btn prominent lg" disabled={!!busy} onClick={() => void start()}>{busy ?? <>{t("listening.start")} <ArrowRight /></>}</button>
         </div>
@@ -63,6 +73,8 @@ function linesFor(d: Dialogue, options: string[]): Line[] {
 
 function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDone: () => void }) {
   const { t } = useTranslation();
+  const { track, profile } = useTrack();
+  const who = (s: string | undefined) => (s ? speakerLabel(track.language, s) : "…");
   const flat = useMemo(() => sets.flatMap((s) => s.questions.map((_, q) => ({ set: s, q }))), [sets]);
   const [i, setI] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -81,7 +93,7 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
     const lines = linesFor(d, q.options);
     setPlays((p) => p + 1);
     try {
-      await speak(lines, { rate, onLine: (k) => setTalking(lines[k]!.speaker) });
+      await speak(lines, { rate, lang: track.language, onLine: (k) => setTalking(lines[k]!.speaker) });
     } catch {
       /* no speech engine: the note on the start screen explains */
     }
@@ -116,18 +128,18 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
     );
   }
 
-  const label = jlpt.types.find((x) => x.id === cur.set.type)?.label;
+  const label = typeLabel(profile, cur.set.type);
   return (
     <div className="page-inner">
-      <div className="q-head"><span>{t("quiz.progress", { i: i + 1, n: flat.length })}</span>·<span className="jp">聴解 · {label}</span>{cur.set.source === "sample" && <span className="badge">{t("quiz.sample")}</span>}</div>
+      <div className="q-head"><span>{t("quiz.progress", { i: i + 1, n: flat.length })}</span>·<span className="jp">{label}</span>{cur.set.source === "sample" && <span className="badge">{t("quiz.sample")}</span>}</div>
       <div className="q-progress"><i style={{ width: `${((i + (chosen !== null ? 1 : 0)) / flat.length) * 100}%` }} /></div>
       <div className="stage glass">
-        <div className="avatar" aria-hidden>{speakers[0] === "M" ? "男" : "女"}</div>
+        <div className="avatar" aria-hidden>{who(speakers[0])}</div>
         <div className="vstack" style={{ alignItems: "center", gap: 6 }}>
           <div className={`wave${talking ? " on" : ""}`}>{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ animationDelay: `${k * 0.07}s` }} />)}</div>
           <span className="note">{t("listening.played", { count: plays })}</span>
         </div>
-        <div className="avatar" aria-hidden>{speakers[1] === "M" ? "男" : speakers[1] === "F" ? "女" : "…"}</div>
+        <div className="avatar" aria-hidden>{who(speakers[1])}</div>
       </div>
       <div className="hstack" style={{ margin: "14px 0" }}>
         <button type="button" className="btn prominent" onClick={() => void play()}><Play /> {plays ? t("listening.replay") : t("listening.play")}</button>
@@ -148,7 +160,7 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
         <>
           <div className="explain script selectable">
             <h4>{t("listening.script")}</h4>
-            {d.lines.map(([who, text], k) => <p key={k}><span>{who === "M" ? "男" : who === "F" ? "女" : who}</span><span><Markup text={text} /></span></p>)}
+            {d.lines.map(([sp, text], k) => <p key={k}><span>{who(sp)}</span><span><Markup text={text} /></span></p>)}
           </div>
           <Why q={q} chosen={chosen} />
           <div className="hstack" style={{ marginTop: 18 }}><button type="button" className="btn prominent lg" onClick={next}>{i + 1 >= flat.length ? t("quiz.finish") : t("quiz.next")} <ArrowRight /></button></div>

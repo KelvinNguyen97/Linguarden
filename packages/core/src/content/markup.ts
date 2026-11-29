@@ -96,9 +96,12 @@ export function plainText(src: string): string {
   return walk(parseMarkup(src));
 }
 
-/** Text with ruby replaced by its reading, e.g. for text-to-speech. */
-export function spokenText(src: string): string {
-  return src.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, "$2").replace(/[〔〕]/g, "");
+/**
+ * Text for text-to-speech. Japanese furigana replaces the kanji (it gives the right reading);
+ * other reading aids such as pinyin are dropped and the base text is read.
+ */
+export function spokenText(src: string, useReading = true): string {
+  return src.replace(/\{([^{}|]+)\|([^{}|]+)\}/g, useReading ? "$2" : "$1").replace(/[〔〕]/g, "");
 }
 
 /** Text outside ruby markup: kanji here must be within the level or have furigana. */

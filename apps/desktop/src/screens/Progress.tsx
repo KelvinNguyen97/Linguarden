@@ -1,32 +1,33 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BarChart3, Crosshair, Headphones, ListChecks } from "lucide-react";
-import { jlpt } from "@linguarden/exams";
 import { store, type RunSummary, type TypeStat } from "../lib/store";
+import { levelLabel, typeLabel, useTrack } from "../lib/track";
 
-export function Progress({ level, onDrill, onPlacement }: { level: string; onDrill: () => void; onPlacement: () => void }) {
+export function Progress({ onDrill, onPlacement }: { onDrill: () => void; onPlacement: () => void }) {
   const { t } = useTranslation();
+  const { track, profile, level } = useTrack();
   const [stats, setStats] = useState<TypeStat[]>([]);
   const [runs, setRuns] = useState<RunSummary[]>([]);
   useEffect(() => {
     void (async () => {
-      setStats((await store.typeStats()).filter((s) => s.level === level));
+      setStats((await store.typeStats()).filter((s) => s.level === level && profile.types.some((x) => x.id === s.type)));
       setRuns(await store.recentRuns(12));
     })();
-  }, [level]);
+  }, [level, profile]);
 
-  const sections = jlpt.sections.map((sec) => ({
+  const sections = profile.sections.map((sec) => ({
     sec,
-    types: jlpt.types.filter((ty) => ty.section === sec.id && level in ty.levels).map((ty) => ({ ty, s: stats.find((x) => x.type === ty.id) })),
+    types: profile.types.filter((ty) => ty.section === sec.id && level in ty.levels).map((ty) => ({ ty, s: stats.find((x) => x.type === ty.id) })),
   }));
   const tried = stats.filter((s) => s.answered >= 2);
   const weakest = tried.filter((s) => s.correct / s.answered < 0.8).sort((a, b) => a.correct / a.answered - b.correct / b.answered).slice(0, 3);
-  const label = (id: string) => jlpt.types.find((x) => x.id === id)?.label ?? id;
+  const label = (id: string) => typeLabel(profile, id);
 
   return (
     <div className="page-inner">
       <h1 className="title">{t("progress.title")}</h1>
-      <p className="subtitle">{t("progress.sub", { level })}</p>
+      <p className="subtitle">{t("progress.sub", { level: levelLabel(profile, level), exam: profile.name, language: track.languageName })}</p>
       <div className="card spread">
         <div className="vstack" style={{ gap: 4 }}>
           <b>{t("progress.weakest")}</b>
