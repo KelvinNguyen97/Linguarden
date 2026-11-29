@@ -1,0 +1,99 @@
+name: Content
+
+# Run from the Actions tab ("Run workflow").
+#  - generate: download JMdict/KANJIDIC2, generate + verify new question sets with Gemini,
+#              and open a pull request with them for human review.
+#  - publish:  build packs from the reviewed content on this branch and attach them to a GitHub Release.
+# Needs the repository secret GEMINI_API_KEY (Settings → Secrets and variables → Actions).
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "generate or publish"
+        type: choice
+        options: [generate, publish]
+        default: generate
+      level:
+        description: "JLPT level"
+        type: choice
+        options: [N5, N4]
+        default: N5
+      count:
+        description: "Sets per question type (generate)"
+        default: "3"
+      listening:
+        description: "Include listening types (generate)"
+        type: boolean
+        default: true
+      version:
+        description: "Pack version, e.g. 2026.12.0 (publish)"
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  generate:
+    if: inputs.mode == 'generate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Download JMdict and KANJIDIC2 (jmdict-simplified, CC BY-SA)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/dict && cd /tmp/dict
+          gh release download --repo scriptin/jmdict-simplified --pattern 'jmdict-eng-[0-9]*.json.zip' --pattern 'kanjidic2-en-[0-9]*.json.zip'
+          unzip -o -q '*.json.zip'
+          ls -la
+      - name: Import data
+        run: |
+          pnpm content import-data \
+            --jmdict "$(ls /tmp/dict/jmdict-eng-[0-9]*.json | head -1)" \
+            --kanjidic "$(ls /tmp/dict/kanjidic2-en-[0-9]*.json | head -1)"
+      - name: Generate and verify
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: pnpm content generate --level ${{ inputs.level }} --all --count ${{ inputs.count }} ${{ inputs.listening && '--listening' || '' }}
+      - name: Re-check all stored sets
+        run: pnpm content validate --level ${{ inputs.level }}
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: content/${{ inputs.level }}-${{ github.run_id }}
+          commit-message: "Content: new JLPT ${{ inputs.level }} question sets (run ${{ github.run_id }})"
+          title: "New JLPT ${{ inputs.level }} question sets"
+          body: |
+            Generated and machine-verified (schema, level kanji, JMdict readings, blind solve).
+            Please spot-check before merging: naturalness, one clear answer, explanations.
+          add-paths: content/**
+
+  publish:
+    if: inputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build pack
+        run: pnpm content pack --level ${{ inputs.level }} --version "${{ inputs.version }}"
+      - name: Attach to a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ inputs.version }}"; V="${V:-$(date +%Y.%m.%d)}"
+          TAG="content-jlpt-${{ inputs.level }}-$V"
+          gh release create "$TAG" dist/packs/* --title "JLPT ${{ inputs.level }} content pack $V" \
+            --notes "Ready-made question pack. Downloaded by the app on demand." --prerelease

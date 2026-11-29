@@ -17,7 +17,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-ch
 import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
 
 const env = import.meta.env;
-const DEFAULT_MODEL = "gemini-2.5-flash-lite"; // cheapest suitable model; check the current list before shipping
+const DEFAULT_MODEL = "gemini-3.8-flash"; // same default as tools/content-gen; override with VITE_GEMINI_MODEL
 
 export const builtinAiConfigured = Boolean(env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID && env.VITE_FIREBASE_APP_ID);
 
