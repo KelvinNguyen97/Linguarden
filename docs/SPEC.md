@@ -282,8 +282,13 @@ CI: GitHub Actions builds Windows and macOS (and Linux) installers and publishes
 
 ## 12. Open questions & notes
 
-### 12.1 Name: Parlavo ✅
-Checked 2026-11-28: no apps, GitHub repositories or trademarks found under "Parlavo". **Before the first public release**, do an official search on USPTO, EUIPO and WIPO Global Brand Database, and register a domain if wanted (e.g. `parlavo.app`). Rename the GitHub repo from `Jptest` to `parlavo` (GitHub → Settings → Repository name; old links redirect).
+### 12.1 Name: Parlavo ⚠️ (re-checked 2026-11-29)
+- **Conflict found: "Parlavoy"** (parlavoy.com, launched on Product Hunt in 2026). It's an AI language-learning platform with an AI tutor, spaced repetition and JLPT/HSK/DELF exam prep, so almost the same product, and its name differs by only one letter. This is the kind of "confusingly similar" name that trademark disputes are about, even without a registered mark.
+- GitHub: an organization named **`parlavo`** already exists, so `github.com/parlavo` is taken (a repo named `parlavo` under your account is still possible).
+- No registered "Parlavo" trademark, app-store app, npm/PyPI/crates package found. Similar registered marks exist (PARLO for language classes, PARLAPP, PARLANO), but they're further away.
+- Domains (`parlavo.com/.app/.io`) could not be checked from this environment; check at a registrar.
+
+**Q0.** Keep Parlavo despite Parlavoy, or choose a different name? (Recommended: choose a different name.)
 
 ### 12.2 Cost & funding
 **Q1.** Built-in AI tier:
@@ -312,6 +317,6 @@ Code: **MIT**. Ready-made packs and bundled data: CC BY-SA / CC BY, as separate 
 | D16 | Built-in AI via the project's Firebase AI Logic, with hard caps and per-install allowance. | 2026-11-28 |
 | D17 | Ready-made content packs generated ahead of time, served from GitHub Releases. | 2026-11-28 |
 | D19 | **Desktop first** (Windows, macOS) via GitHub Releases; mobile moved to Phase 6. | 2026-11-29 |
-| D20 | App name: **Parlavo**. | 2026-11-29 |
+| D20 | App name: **Parlavo**, *on hold* after the Parlavoy conflict (§12.1). | 2026-11-29 |
 
 *(Earlier decisions D1, D3–D5, D8, D10, D11, D14, D18 were replaced by the ones above.)*
