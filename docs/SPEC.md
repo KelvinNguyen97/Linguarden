@@ -326,7 +326,7 @@ Code: **MIT**. Ready-made packs and bundled data: CC BY-SA / CC BY, as separate 
 | D20 | ~~App name: Parlavo~~ → dropped after the Parlavoy conflict. | 2026-11-29 |
 | D21 | App name: **Linguarden**. | 2026-11-29 |
 | D23 | Listening is a separate tab: 5 questions per session, hidden script played with text-to-speech. Every quiz option gets its own explanation. | 2026-11-29 |
-| D24 | Listening voices: Qwen3-TTS pre-rendered for ready-made packs; Kokoro / MeloTTS on-device via sherpa-onnx for live questions; OS voices as fallback (see TTS.md). | 2026-11-29 |
+| D24 | **Accepted.** Listening voices: Qwen3-TTS pre-rendered for ready-made packs; Kokoro / MeloTTS on-device via sherpa-onnx for live questions; OS voices as fallback (see TTS.md). | 2026-11-29 |
 | D22 | Quizzes follow the question types of each language's best-known exam (JLPT first); 10 questions, random types, multi-question sets; original questions only. | 2026-11-29 |
 
 *(Earlier decisions D1, D3–D5, D8, D10, D11, D14, D18 were replaced by the ones above.)*

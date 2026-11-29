@@ -1,6 +1,6 @@
 # Text-to-speech for listening practice
 
-> Part of the [Linguarden spec](SPEC.md). Status: Draft v0.1 · 2026-11-29 · Research snapshot; re-check licenses on each model card before shipping.
+> Part of the [Linguarden spec](SPEC.md). Status: **Decided** (D24) · 2026-11-29. Final voice choices per language are confirmed by the Phase 0 bake-off; re-check licenses on each model card before shipping.
 
 ## Requirements
 - Natural, clear voices, especially **Japanese** (correct readings and pitch accent matter for JLPT listening).
