@@ -112,6 +112,17 @@ Tutor chat with scenarios and corrections toggle; writing review. Voice mode P2.
 - **F-A5 (P0)** With no AI available, the app stays fully usable with ready-made and saved content.
 - **F-A6 (P0)** One-time privacy notice: what is sent to Google and why.
 - **F-A7 (P1)** Settings → AI → **"Use my own Gemini key"** (free from Google AI Studio; stored in the OS keychain; removes the allowance limit; uses the learner's own Google limits).
+- **F-A8 (P0)** **Choose your AI provider** (Settings → AI). One active at a time; Built-in Gemini is the default:
+  - **ChatGPT plan** via the official **Codex CLI** (`codex`), signed in with the learner's ChatGPT account.
+  - **Claude plan** via the official **Claude Code CLI** (`claude`), signed in with the learner's Claude account.
+  - **Local model** via **Ollama** or **LM Studio** on this computer (offline, free).
+  - **Own Gemini key** (F-A7).
+- **F-A9 (P0)** **Minimal setup**: the app **auto-detects** installed CLIs, their sign-in state, and a running Ollama/LM Studio (with its installed models) when the settings page opens. Typical cases need one click:
+  - *installed and signed in* → "Use";
+  - *installed, not signed in* → "Sign in" (runs the CLI's own login, which opens the browser);
+  - *not installed* → "Install" shows the one official install command with a copy button, then re-detects automatically.
+  - The model list comes from the provider; a sensible default is preselected.
+- **F-A10 (P0)** When a personal provider is active, the Linguarden daily allowance doesn't apply; the provider's own limits do, with the same clear messages (limit reached, signed out, not running).
 
 ---
 
@@ -139,7 +150,7 @@ Scripts & fonts, level framework, answer normalizer, input helper, reading-aid r
 request ─► ready-made pack has it? ──yes──► use it (free, offline)
              │ no
              ▼
-         own key set? ──yes──► Gemini API with learner's key
+         personal provider active? ──yes──► Codex CLI / Claude Code CLI / Ollama·LM Studio / own Gemini key
              │ no
              ▼
          allowance left & online? ──yes──► built-in Gemini via Firebase AI Logic
@@ -326,6 +337,7 @@ Code: **MIT**. Ready-made packs and bundled data: CC BY-SA / CC BY, as separate 
 | D20 | ~~App name: Parlavo~~ → dropped after the Parlavoy conflict. | 2026-11-29 |
 | D21 | App name: **Linguarden**. | 2026-11-29 |
 | D23 | Listening is a separate tab: 5 questions per session, hidden script played with text-to-speech. Every quiz option gets its own explanation. | 2026-11-29 |
+| D25 | Desktop users can switch the AI provider to their ChatGPT plan (Codex CLI), Claude plan (Claude Code CLI) or a local model (Ollama / LM Studio), with auto-detection and one-click setup. Built-in Gemini stays the default. CLI terms of use to be verified in Phase 0. | 2026-11-29 |
 | D24 | **Accepted.** Listening voices: Qwen3-TTS pre-rendered for ready-made packs; Kokoro / MeloTTS on-device via sherpa-onnx for live questions; OS voices as fallback (see TTS.md). | 2026-11-29 |
 | D22 | Quizzes follow the question types of each language's best-known exam (JLPT first); 10 questions, random types, multi-question sets; original questions only. | 2026-11-29 |
 

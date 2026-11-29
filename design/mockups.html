@@ -133,6 +133,24 @@ h3{font-size:18px;margin:0 0 10px}
 .script p{margin:0;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;font-size:17px}
 .script p span:first-child{color:var(--soft)}
 .script mark{background:color-mix(in srgb,var(--sun) 45%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}
+.plist{display:flex;flex-direction:column;gap:10px}
+.pcard{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;font:inherit;color:var(--ink);background:var(--win);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.pcard:hover{background:var(--sky)}
+.pcard.sel{border:2px solid var(--leaf);padding:11px 13px}
+.pcard .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--moss);color:var(--leaf2)}
+.pcard b{display:block;font-size:16px}.pcard small{display:block;font-size:13px;color:var(--soft)}
+.st{font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.st.ok{background:var(--moss);color:var(--leaf2)}.st.no{background:var(--petalbg);color:var(--petal)}.st.act{background:var(--leaf);color:#fff}
+.steps2{list-style:none;margin:14px 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.steps2 li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.steps2 .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;border:1px solid var(--line)}
+.steps2 .n.ok{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.cmd{display:flex;gap:8px;align-items:center;margin-top:8px;background:var(--sky);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:14px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.cmd code{flex:1}
+.langchk{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.result{margin-top:12px;font-size:14px;font-weight:600}
+@media(max-width:980px){.pgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:980px){.qgrid{grid-template-columns:minmax(0,1fr)}}
 /* results */
 .ring{width:150px;height:150px}
@@ -178,7 +196,7 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(
  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M13 24V12" stroke="var(--leaf)" stroke-width="2.4" stroke-linecap="round"/><path d="M13 14C13 8 8 5 3 6c0 6 4 9 10 8z" fill="var(--leaf)"/><path d="M13 12c0-5 4-8 10-7 0 5-4 8-10 7z" fill="var(--leaf2)"/></svg>Linguarden</div>
  <div class="lang"><span><span class="jp">日本語</span> · N5</span><span style="color:var(--soft)">▾</span></div>
  <nav class="nav" id="nav"></nav>
- <div class="allow"><strong>18 of 30 AI actions left</strong><div class="meter"><i style="width:60%"></i></div>Refreshes tomorrow. Ready-made content is free.</div>
+ <div class="allow" id="allow"><strong>18 of 30 AI actions left</strong><div class="meter"><i style="width:60%"></i></div>Built-in AI · refreshes tomorrow.</div>
 </aside>
 <main>
 
@@ -304,24 +322,20 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(
 </section>
 
 <section class="screen" id="s-settings">
- <h2>AI settings</h2>
- <p class="sub">Linguarden includes AI from Google Gemini. No key or account needed.</p>
- <div class="grid2">
-  <div class="list">
-   <div class="panel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Built-in AI</h3><span class="status">Working</span></div>
-    <div class="meter" style="margin-top:14px"><i style="width:40%"></i></div>
-    <p class="sub" style="margin:0;font-size:14px">12 of 30 AI actions used today · refreshes at midnight</p></div>
-   <div class="panel"><h3>Use your own Gemini key</h3><p class="sub" style="font-size:14px;margin:0 0 12px">Optional. Removes the daily limit. Get a free key at Google AI Studio.</p>
-    <div class="row"><input type="password" placeholder="Paste key" aria-label="Gemini key" style="flex:1"><button class="btn ghost" type="button">Save</button></div></div>
-   <div class="panel"><h3>Privacy</h3><p class="sub" style="font-size:14px;margin:0">Only the text of each AI request goes to Google. Your learning history stays on this computer.</p></div>
-  </div>
-  <div class="list"><h3 style="margin:0">Messages you might see</h3>
-   <div class="msg warn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--petal)"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>Today's AI actions are used up</b><br><span class="sub" style="font-size:14px">They refresh tomorrow. Reviews and ready-made quizzes still work.</span></div></div>
-   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--sun)"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>AI is busy for everyone right now</b><br><span class="sub" style="font-size:14px">Try again later, or add your own Gemini key.</span></div></div>
-   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--soft)"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>You're offline</b><br><span class="sub" style="font-size:14px">Everything you've saved is still here.</span></div></div>
-   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--soft)"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>Gemini can't work in this language yet</b><br><span class="sub" style="font-size:14px">You can still study ready-made content.</span></div></div>
-  </div>
+ <div class="hero" style="margin-bottom:10px"><div><h2>AI provider</h2><p class="sub" style="margin:0">Built-in AI works out of the box. If you already pay for ChatGPT or Claude, or run a model on this computer, use that instead.</p></div><button class="btn ghost" type="button" id="recheck">↻ Check this computer again</button></div>
+ <p class="sub" id="detected" style="font-size:14px;margin:0 0 16px">Checked just now: found Codex CLI (signed in) and Ollama with 3 models. Claude Code isn't installed.</p>
+ <div class="pgrid">
+  <div class="plist" id="plist" role="radiogroup" aria-label="AI provider"></div>
+  <div class="panel pdetail" id="pdetail"></div>
  </div>
+ <details class="panel" style="margin-top:18px"><summary style="cursor:pointer;font-weight:600">Messages you might see</summary>
+  <div class="list" style="margin-top:12px">
+   <div class="msg warn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--petal)"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>Your ChatGPT plan's limit is reached</b><br><span class="sub" style="font-size:14px">It resets in about 3 hours. Switch to Built-in AI for now, or keep studying ready-made content.</span></div></div>
+   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--sun)"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>You're signed out of Claude Code</b><br><span class="sub" style="font-size:14px">Click Sign in; your browser opens to sign back in.</span></div></div>
+   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--soft)"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>Ollama isn't running</b><br><span class="sub" style="font-size:14px">Open Ollama, then click Check again.</span></div></div>
+   <div class="msg"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="var(--soft)"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div><b>llama3.2:3b can't work in Japanese</b><br><span class="sub" style="font-size:14px">Pick a larger model, or use another provider for Japanese.</span></div></div>
+  </div>
+ </details>
 </section>
 
 </main>
@@ -421,6 +435,35 @@ document.getElementById("restable").innerHTML=res.map((r,i)=>`<tr><td>${i+1}</td
 
 const deck=[["おにぎり","おにぎり","rice ball",1],["弁当","べんとう","boxed meal",1],["飲み物","のみもの","drink",1],["お茶","おちゃ","tea",1],["温める","あたためる","to heat up",1],["袋","ふくろ","bag",1],["割り箸","わりばし","disposable chopsticks",0],["レシート","れしーと","receipt",0]];
 document.getElementById("deck").innerHTML=deck.map((d,i)=>`<tr><td><input class="chk" type="checkbox" id="d${i}" ${d[3]?"checked":""} aria-label="Keep ${d[2]}"></td><td class="jp">${d[0]}</td><td class="jp">${d[1]}</td><td>${d[2]}</td></tr>`).join("")+`<tr><td></td><td colspan="3" style="color:var(--soft);font-size:14px">+ 12 more words</td></tr>`;
+
+const IC={builtin:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',codex:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13 6l-2 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',claude:'<path d="M4 17l4-10h2l4 10M6 13h6M17 7v10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',local:'<rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',key:'<circle cx="8" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12h9M18 12v3M21 12v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
+const P={
+ builtin:{name:"Built-in AI",sub:"Google Gemini · included, no setup",st:["ok","Ready"],models:["Automatic (recommended)"],steps:[[1,"Nothing to set up","Works right after install. 30 AI actions a day; ready-made content doesn't count."]],note:"Only the text of each request goes to Google. Your learning history stays on this computer.",allow:'<strong>18 of 30 AI actions left</strong><div class="meter"><i style="width:60%"></i></div>Built-in AI · refreshes tomorrow.'},
+ codex:{name:"ChatGPT plan",sub:"via Codex CLI · uses your ChatGPT subscription",st:["ok","Signed in"],models:["Default (recommended)","Faster, lighter model"],steps:[[1,"Codex CLI installed","Found on this computer."],[1,"Signed in","Signed in with your ChatGPT account."],[0,"Choose a model",""]],note:"Requests count against your ChatGPT plan's usage limits. Linguarden's daily allowance doesn't apply.",allow:'<strong>Using your ChatGPT plan</strong><div class="meter"><i style="width:100%"></i></div>No Linguarden limit · your plan’s limits apply.'},
+ claude:{name:"Claude plan",sub:"via Claude Code · uses your Claude subscription",st:["no","Not installed"],models:["Default (recommended)","Faster, lighter model"],steps:[[0,"Install Claude Code","Paste this in Terminal, then come back. We'll find it automatically.",'curl -fsSL https://claude.ai/install.sh | bash'],[0,"Sign in","Click Sign in. Your browser opens to sign in with your Claude account."],[0,"Choose a model",""]],note:"Requests count against your Claude plan's usage limits. Linguarden's daily allowance doesn't apply.",allow:'<strong>Using your Claude plan</strong><div class="meter"><i style="width:100%"></i></div>No Linguarden limit · your plan’s limits apply.'},
+ local:{name:"Local model",sub:"Ollama or LM Studio on this computer · offline, free",st:["ok","Ollama · 3 models"],models:["qwen3:8b (recommended)","gemma3:12b","llama3.2:3b"],steps:[[1,"Ollama running","Found at localhost:11434."],[1,"Models found","3 models installed. Larger models answer better but slower."],[0,"Choose a model",""]],note:"Everything stays on this computer and works offline. Speed depends on your computer.",allow:'<strong>Using a local model</strong><div class="meter"><i style="width:100%"></i></div>Offline · no limits.'},
+ key:{name:"Own Gemini key",sub:"free key from Google AI Studio",st:["no","Not set"],models:["gemini-flash (recommended)","gemini-flash-lite"],steps:[[0,"Get a free key","Open Google AI Studio, create a key, copy it."],[0,"Paste it here",""],[0,"Choose a model",""]],note:"Removes Linguarden's daily limit; Google's free-tier limits for your key apply.",allow:'<strong>Using your Gemini key</strong><div class="meter"><i style="width:100%"></i></div>Google’s limits for your key apply.'}};
+let active="builtin",sel="codex";
+function renderP(){document.getElementById("plist").innerHTML=Object.entries(P).map(([k,p])=>`<button class="pcard${k===sel?" sel":""}" type="button" role="radio" aria-checked="${k===sel}" data-p="${k}"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24">${IC[k]}</svg></span><span><b>${p.name}</b><small>${p.sub}</small></span><span class="st ${k===active?"act":p.st[0]}">${k===active?"In use":p.st[1]}</span></button>`).join("");
+ const p=P[sel],ready=p.st[0]==="ok";
+ const steps=p.steps.map((x,i)=>{let extra="";if(x[3])extra=`<div class="cmd"><code>${x[3]}</code><button class="btn ghost" type="button" id="copycmd" style="padding:6px 10px;font-size:13px">Copy</button></div>`;
+  if(x[1]==="Sign in")extra=`<div style="margin-top:8px"><button class="btn ghost" type="button">Sign in</button></div>`;
+  if(x[1]==="Paste it here")extra=`<div class="row" style="margin-top:8px"><input type="password" placeholder="Paste key" aria-label="Gemini key" style="flex:1"><button class="btn ghost" type="button">Save</button></div>`;
+  if(x[1]==="Get a free key")extra=`<div style="margin-top:8px"><a class="btn ghost" href="#settings">Open Google AI Studio ↗</a></div>`;
+  if(x[1]==="Choose a model")extra=`<select style="margin-top:8px;width:100%" aria-label="Model">${p.models.map(m=>`<option>${m}</option>`).join("")}</select>`;
+  return `<li><span class="n${x[0]?" ok":""}">${x[0]?"✓":i+1}</span><div><b>${x[1]}</b>${x[2]?`<div class="sub" style="margin:2px 0 0;font-size:14px">${x[2]}</div>`:""}${extra}</div></li>`}).join("");
+ const lang=sel==="local"?'<span class="tag">日本語 ✓ Supported</span><span class="tag">English ✓ Supported</span>':'<span class="tag">日本語 ✓ Supported</span>';
+ document.getElementById("pdetail").innerHTML=`<div class="row" style="justify-content:space-between"><h3 style="margin:0">${p.name}</h3>${sel===active?'<span class="status">In use</span>':""}</div><ol class="steps2">${steps}</ol>
+ <div class="sub" style="font-size:14px;margin:0">Language check for this model</div><div class="langchk jp">${ready?lang:'<span class="tag" style="background:var(--line);color:var(--soft)">Runs after setup</span>'}</div>
+ <p class="sub" style="font-size:14px;margin:14px 0">${p.note}</p>
+ <div class="row"><button class="btn ghost" type="button" id="ptest" ${ready?"":"disabled"}>Test connection</button><button class="btn" type="button" id="puse" ${ready&&sel!==active?"":"disabled"} style="${ready&&sel!==active?"":"opacity:.45"}">${sel===active?"In use":"Use "+p.name}</button></div><div class="result" id="presult"></div>`}
+document.getElementById("plist").addEventListener("click",e=>{const b=e.target.closest(".pcard");if(!b)return;sel=b.dataset.p;renderP()});
+document.getElementById("pdetail").addEventListener("click",e=>{const t=e.target;
+ if(t.id==="puse"){active=sel;document.getElementById("allow").innerHTML=P[active].allow;renderP();document.getElementById("presult").textContent="✓ Now using "+P[active].name+"."}
+ if(t.id==="ptest"){const r=document.getElementById("presult");r.textContent="Testing…";setTimeout(()=>{r.textContent="✓ Connected · replied in "+(sel==="local"?"3.4":"1.6")+" s"},700)}
+ if(t.id==="copycmd"){try{navigator.clipboard.writeText(P.claude.steps[0][3]).then(()=>t.textContent="Copied",()=>t.textContent="Select & copy")}catch(x){t.textContent="Select & copy"}}});
+document.getElementById("recheck").addEventListener("click",()=>{const d=document.getElementById("detected");d.textContent="Checking…";setTimeout(()=>d.textContent="Checked just now: found Codex CLI (signed in) and Ollama with 3 models. Claude Code isn't installed.",600)});
+renderP();
 
 show();
 }
