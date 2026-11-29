@@ -188,6 +188,9 @@ Listening has its own **Listening** tab and is not mixed into quizzes.
 4. **Replays:** *Practice mode* (default) allows replaying and slowing down (0.8×). *Exam mode* plays once, at normal speed, with no transcript until the end.
 5. **Reveal** after each question (practice) or after all 5 (exam mode): correct answer, the **full transcript** with speakers, the **key sentence highlighted**, and why each option is right or wrong. Any line can be played again by clicking it.
 
-**Voices:** operating-system text-to-speech. macOS includes Japanese voices. On Windows the Japanese voice may need installing (Settings → Time & language → Speech); the app checks this and links to the steps. Later option: higher-quality Gemini speech for ready-made packs, generated once and shipped as audio files, so it costs no live AI.
+**Voices:** high-quality open-source text-to-speech, in three layers. Details and comparison in [TTS.md](TTS.md).
+1. **Ready-made listening packs** are voiced ahead of time in the content pipeline with **Qwen3-TTS** (Apache-2.0, 10 languages including Japanese; distinct voices per speaker). They ship as compressed audio files, so they play offline and cost nothing.
+2. **Live-generated questions** are voiced on the learner's computer with a small local model (**Kokoro-82M** or **MeloTTS**) running through **sherpa-onnx**, offline on the CPU. The voice model for each language is downloaded on first use.
+3. **Fallback:** the operating system's voices, when no local model covers the language.
 
 **Cost:** a live-generated listening session counts as **1 AI action**. Ready-made listening sets cost nothing.
