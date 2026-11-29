@@ -1,0 +1,13 @@
+{
+  "name": "linguarden",
+  "private": true,
+  "version": "0.0.1",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @linguarden/desktop tauri dev",
+    "build": "pnpm --filter @linguarden/desktop tauri build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test"
+  }
+}
