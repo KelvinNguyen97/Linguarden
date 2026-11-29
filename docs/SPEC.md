@@ -88,9 +88,12 @@ Priority: **P0** = MVP, **P1** = next, **P2** = later.
 - **F-R6 (P0)** Full keyboard control of reviews (1–4 to grade, Enter to reveal, etc.).
 
 ### 4.3 Testing
-- **F-T1 (P0)** Quick quiz from the ready-made question bank; live AI tops up for custom topics.
-- **F-T2 (P0)** Multiple choice, cloze, reading, meaning, translation (graded by live AI; self-grade against model answers when AI is unavailable).
-- **F-T3 (P1)** More question types. **F-T4 (P1)** Mock exams. **F-T5 (P1)** Placement test. **F-T6 (P1)** Weak-area drill.
+Full design: **[EXAM_FORMATS.md](EXAM_FORMATS.md)**.
+- **F-T1 (P0)** **Exam-style quiz**: questions follow the best-known test of the target language (JLPT for Japanese; HSK, TOEIC/IELTS, TOPIK, DELE, DELF… for others; generic CEFR otherwise).
+- **F-T2 (P0)** Default **10 questions**; question types are **picked at random** from those the real test uses at that level, weighted by how common each is.
+- **F-T3 (P0)** **Question sets**: a passage, notice or dialogue can carry several questions (e.g. a JLPT 中文 passage with 3 questions), counted within the 10.
+- **F-T9 (P0)** Questions come from the ready-made bank first; new sets are generated live by Gemini and **verified** (schema, level, dictionary, blind solve) before being shown.
+- **F-T4 (P1)** Mock exams with all sections, real counts and timing. **F-T5 (P1)** Placement test. **F-T6 (P1)** Weak-area drill. **F-T10 (P1)** Listening questions with text-to-speech.
 - **F-T7 (P0)** Every answer explained. **F-T8 (P0)** Everything generated is saved and reusable offline.
 
 ### 4.4 Conversation & writing (P1)
@@ -161,7 +164,7 @@ Everything generated live is saved locally.
 
 ### 6.4 AI tasks
 Versioned prompts (`prompts/<task>/<version>.md`) + JSON Schemas, shared by the app and the content pipeline:
-`generate_exercises`, `grade_free_text`, `explain`, `build_deck`, `tutor_chat`, `generate_passage`, `mnemonic`, `language_check`.
+`generate_question_set` (one prompt card per exam question type), `verify_question_set` (blind solve), `grade_free_text`, `explain`, `build_deck`, `tutor_chat`, `generate_passage`, `mnemonic`, `language_check`.
 Gemini structured output (JSON schema) for data tasks; streaming for explanations and chat.
 
 ### 6.5 Language capability check
@@ -188,8 +191,9 @@ target_languages(profile_id, lang_tag, level, daily_new, daily_reviews)
 items(id, lang_tag, type, payload_json, level, tags, source[pack|ai|user])
 decks · deck_items · cards(id, item_id, template, fsrs_state_json, due_at, suspended)
 reviews(id, card_id, grade, answer, elapsed_ms, reviewed_at)
-exercises(id, lang_tag, type, payload_json, item_refs, source[pack|builtin|ownkey], model, prompt_version, flagged)
-tests · test_exercises · attempts · answers · chat_sessions · chat_messages
+question_sets(id, exam, level, type, stimulus_json, source[pack|live], model, prompt_version, verified_at, flagged)
+questions(id, set_id, ord, prompt_json, options_json, answer, explanation_json, item_refs)
+quiz_runs · quiz_answers · chat_sessions · chat_messages      -- see EXAM_FORMATS.md §7
 packs(lang_tag, level, version, checksum, installed_at)
 ai_usage(date, builtin_requests)
 language_checks(model, lang_tag, role, result, checked_at)
@@ -319,5 +323,6 @@ Code: **MIT**. Ready-made packs and bundled data: CC BY-SA / CC BY, as separate 
 | D19 | **Desktop first** (Windows, macOS) via GitHub Releases; mobile moved to Phase 6. | 2026-11-29 |
 | D20 | ~~App name: Parlavo~~ → dropped after the Parlavoy conflict. | 2026-11-29 |
 | D21 | App name: **Linguarden**. | 2026-11-29 |
+| D22 | Quizzes follow the question types of each language's best-known exam (JLPT first); 10 questions, random types, multi-question sets; original questions only. | 2026-11-29 |
 
 *(Earlier decisions D1, D3–D5, D8, D10, D11, D14, D18 were replaced by the ones above.)*

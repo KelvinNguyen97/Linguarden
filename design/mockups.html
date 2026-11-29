@@ -89,6 +89,31 @@ h3{font-size:18px;margin:0 0 10px}
 .opt kbd{font:13px Lexend,sans-serif;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--soft)}
 .opt.right{border-color:var(--leaf);background:var(--moss)}.opt.wrong{border-color:var(--petal);background:var(--petalbg)}
 .explain{margin-top:18px;max-width:620px}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:24px;align-items:start}
+.plan{border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px}
+.plan h3{font-size:15px;margin:0 0 8px}
+.plan ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.plan li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:6px;padding:5px 8px;border-radius:7px;color:var(--soft)}
+.plan li.done{color:var(--ink)}.plan li.now{background:var(--leaf);color:#fff}
+.plan li em{font-style:normal;font-size:12px;opacity:.85}
+.mondai{font-size:15px;font-weight:600;color:var(--leaf2);margin:0 0 4px}
+.u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.slots{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:clamp(22px,3vw,30px);margin:10px 0 18px}
+.slot{min-width:3.4em;height:1.7em;border-bottom:3px solid var(--line);display:inline-flex;align-items:end;justify-content:center;font-size:.9em}
+.slot.star{border-color:var(--petal);position:relative}.slot.star::after{content:"★";position:absolute;top:-1.1em;color:var(--petal);font-size:.6em}
+.slot.fill{border-color:var(--leaf)}
+.pieces{display:flex;flex-wrap:wrap;gap:10px}
+.piece{font:inherit;font-size:22px;border:1px solid var(--line);background:var(--win);color:var(--ink);border-radius:10px;padding:8px 16px;cursor:pointer}
+.piece:disabled{opacity:.35;cursor:default}
+.passage{border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-size:19px;line-height:2.1;background:var(--sky)}
+.passage rt{font-size:.5em;color:var(--soft)}
+.rq{border-top:1px solid var(--line);padding:14px 0}
+.rq p{margin:0 0 8px;font-size:17px}
+.rq .opts{grid-template-columns:minmax(0,1fr);gap:6px}
+#s-reading .grid2{align-items:start}
+#s-reading .passage{position:sticky;top:12px}
+.rq .opt{font-size:17px;padding:9px 12px}
+@media(max-width:980px){.qgrid{grid-template-columns:minmax(0,1fr)}}
 /* results */
 .ring{width:150px;height:150px}
 .score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
@@ -186,20 +211,46 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(
 </section>
 
 <section class="screen" id="s-quiz">
- <div class="row" style="justify-content:space-between"><span class="tag">Grammar · N5 · Question 4 of 10</span><span class="tag">Ready-made · no AI used</span></div>
- <p class="q jp">私は毎日学校<span class="blank" id="blank">＿＿</span>行きます。</p>
- <p class="sub">Choose the particle that fits. Press 1–4.</p>
- <div class="opts" id="opts"></div>
- <div class="explain panel tint" id="explain" hidden></div>
- <div class="row" style="margin-top:18px"><a class="btn" href="#results">Next question →</a></div>
+ <div class="qgrid"><div>
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="tag">JLPT-style · N5 · Question 5 of 10</span><span class="tag">Ready-made · no AI used</span></div>
+  <p class="mondai jp">文字・語彙 · 問題4 言い換え類義</p>
+  <p class="sub">Choose the sentence closest in meaning to the underlined one. Press 1–4.</p>
+  <p class="q jp">きのうは <span class="u">ひまでした</span>。</p>
+  <div class="opts" id="opts" style="grid-template-columns:minmax(0,1fr)"></div>
+  <div class="explain panel tint" id="explain" hidden></div>
+  <div class="row" style="margin-top:18px"><a class="btn" href="#order">Next question →</a></div>
+ </div><aside class="plan" id="plan"></aside></div>
+</section>
+
+<section class="screen" id="s-order">
+ <div class="qgrid"><div>
+  <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="tag">JLPT-style · N5 · Question 7 of 10</span><span class="tag ai">Generated live · verified</span></div>
+  <p class="mondai jp">文法 · 問題2 文の組み立て</p>
+  <p class="sub">Put the four pieces in order. Answer with the piece that goes in ★.</p>
+  <div class="slots jp" id="slots"></div>
+  <div class="pieces jp" id="pieces"></div>
+  <div class="row" style="margin-top:16px"><button class="btn ghost" type="button" id="oreset">Reset</button><button class="btn" type="button" id="ocheck">Check</button></div>
+  <div class="explain panel tint" id="oexplain" hidden></div>
+  <div class="row" style="margin-top:18px"><a class="btn" href="#reading">Next question →</a></div>
+ </div><aside class="plan" data-now="7"></aside></div>
+</section>
+
+<section class="screen" id="s-reading">
+ <div class="row" style="justify-content:space-between;margin-bottom:14px"><span class="tag">JLPT-style · N5 · Questions 8–10 of 10</span><span class="tag">Ready-made · no AI used</span></div>
+ <p class="mondai jp">読解 · 問題5 内容理解(中文) · 1 passage, 3 questions</p>
+ <div class="grid2">
+  <div class="passage jp">わたしは 毎週 土曜日に 母と スーパーへ 行きます。スーパーは 駅の 近くに あります。いつも <ruby>野菜<rt>やさい</rt></ruby>と 魚を 買います。<br>先週の 土曜日は 雨でしたから、スーパーへ 行きませんでした。日曜日に 父の 車で 行きました。父は 新しい ビールを 買いました。</div>
+  <div id="rqs"></div>
+ </div>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" type="button" id="rcheck">Check answers</button><a class="btn ghost" href="#results">See results →</a></div>
 </section>
 
 <section class="screen" id="s-results">
  <div class="score">
   <svg class="ring" viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--moss)" stroke-width="14"/><circle cx="75" cy="75" r="62" fill="none" stroke="var(--leaf)" stroke-width="14" stroke-linecap="round" stroke-dasharray="311.6 389.6" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" font-size="34" font-weight="700" fill="var(--ink)" font-family="Lexend">8/10</text></svg>
-  <div><h2>Good harvest: 8 of 10 correct</h2><p class="sub">Food and drink quiz · N5 · 6 min. You confused で and に twice, so we added a short drill.</p><div class="row"><a class="btn" href="#review">Add 2 missed words to reviews</a><a class="btn ghost" href="#quiz">Practise で vs に</a></div></div>
+  <div><h2>Good harvest: 8 of 10 correct</h2><p class="sub">JLPT-style N5 quiz · 7 min. Strongest: 読解 3/3. To work on: 表記 (katakana) and で vs に.</p><div class="row"><a class="btn" href="#review">Add 2 missed items to reviews</a><a class="btn ghost" href="#quiz">New 10-question quiz</a></div></div>
  </div>
- <div class="scroll" style="margin-top:22px"><table class="res"><thead><tr><th>#</th><th>Question</th><th>Your answer</th><th>Correct</th></tr></thead><tbody id="restable"></tbody></table></div>
+ <div class="scroll" style="margin-top:22px"><table class="res"><thead><tr><th>#</th><th>Type</th><th>Question</th><th>Your answer</th><th>Correct</th></tr></thead><tbody id="restable"></tbody></table></div>
 </section>
 
 <section class="screen" id="s-build">
@@ -244,12 +295,12 @@ input,select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(
 
 <script>
 {
-const screens=[["welcome","Welcome"],["garden","Garden"],["review","Review"],["quiz","Quiz"],["results","Results"],["build","Build with AI"],["settings","AI settings"]];
+const screens=[["welcome","Welcome"],["garden","Garden"],["review","Review"],["quiz","Quiz: paraphrase"],["order","Quiz: ★ order"],["reading","Quiz: reading set"],["results","Results"],["build","Build with AI"],["settings","AI settings"]];
 const icons={garden:'<path d="M12 21v-8M12 13c0-5-4-8-9-7 0 5 4 8 9 7zM12 11c0-4 3-7 8-6 0 4-3 7-8 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',review:'<rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8" stroke="currentColor" stroke-width="2"/>',quiz:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',results:'<path d="M5 19V11M12 19V5M19 19v-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',build:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',settings:'<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'};
 const navNames={garden:"Garden",review:"Review",quiz:"Quiz",results:"Progress",build:"Build with AI",settings:"Settings"};
 document.getElementById("picker").innerHTML=screens.map(([k,n])=>`<a href="#${k}" data-k="${k}">${n}</a>`).join("");
 document.getElementById("nav").innerHTML=Object.keys(navNames).map(k=>`<a href="#${k}" data-k="${k}"><svg viewBox="0 0 24 24">${icons[k]}</svg>${navNames[k]}${k==="review"?"<b>42</b>":""}</a>`).join("");
-function show(){const k=(location.hash.slice(1)||"garden");const id=screens.some(s=>s[0]===k)?k:"garden";document.querySelectorAll(".screen").forEach(s=>s.hidden=s.id!=="s-"+id);document.querySelectorAll("[data-k]").forEach(a=>a.classList.toggle("on",a.dataset.k===id));if(id==="garden")drawGarden()}
+function show(){const k=(location.hash.slice(1)||"garden");const id=screens.some(s=>s[0]===k)?k:"garden";document.querySelectorAll(".screen").forEach(s=>s.hidden=s.id!=="s-"+id);document.querySelectorAll("[data-k]").forEach(a=>a.classList.toggle("on",a.dataset.k===id||(a.closest("#nav")&&a.dataset.k==="quiz"&&(id==="order"||id==="reading"))));if(id==="garden")drawGarden()}
 addEventListener("hashchange",show);
 
 const langs=[["日本語","Japanese","Full built-in content",1],["Español","Spanish","Ready-made packs"],["Français","French","Ready-made packs"],["中文","Chinese","Ready-made packs"],["한국어","Korean","AI-generated"],["+ Other","Any language","AI checks support first"]];
@@ -284,15 +335,36 @@ const form=document.getElementById("ansform");
 form.addEventListener("submit",e=>{e.preventDefault();document.getElementById("reveal").hidden=false;document.getElementById("grade").hidden=false});
 document.getElementById("grade").addEventListener("click",e=>{if(e.target.closest("button")){document.getElementById("reveal").hidden=true;document.getElementById("grade").hidden=true}});
 
-const opts=[["に",1,"に marks the destination of movement. With 行きます (go), the place you go to takes に (or へ)."],["を",0,"を marks the object of an action, like パンを食べます. 学校 is where you go, not what you act on."],["で",0,"で marks where an action happens (学校で勉強します: I study at school). Going to a place uses に."],["が",0,"が marks the subject. The subject here is 私, already marked by は."]];
+const plan=[["1","漢字読み"],["2","漢字読み"],["3","表記"],["4","文脈規定"],["5","言い換え類義"],["6","文法形式の判断"],["7","文の組み立て ★"],["8–10","内容理解(中文) · 1 passage"]];
+function planHtml(now){return `<h3>This quiz · 10 questions</h3><ol>${plan.map((p,i)=>`<li class="${i<now?"done":i===now?"now":""}"><span>${p[0]}</span><span class="jp">${p[1]}</span></li>`).join("")}</ol><p class="sub" style="font-size:13px;margin:10px 0 0">Types are picked at random from the real N5 test. Next quiz will differ.</p>`}
+document.getElementById("plan").innerHTML=planHtml(4);
+document.querySelector('[data-now="7"]').innerHTML=planHtml(6);
+
+const opts=[["きのうは いそがしかったです。",0,"ひま means free, not busy. This is the opposite."],["きのうは いそがしくなかったです。",1,"ひま (free time) means the same as いそがしくない (not busy)."],["きのうは げんきでした。",0,"げんき means healthy or energetic, not free."],["きのうは たのしかったです。",0,"たのしい means fun. Being free doesn't mean it was fun."]];
 document.getElementById("opts").innerHTML=opts.map((o,i)=>`<button class="opt jp" type="button" data-i="${i}"><kbd>${i+1}</kbd>${o[0]}</button>`).join("");
-function pick(i){const ex=document.getElementById("explain");document.querySelectorAll(".opt").forEach((b,j)=>{b.classList.toggle("right",opts[j][1]===1&&j===i||opts[j][1]===1&&opts[i][1]===0);b.classList.toggle("wrong",j===i&&opts[i][1]===0)});document.getElementById("blank").textContent=opts[i][0];ex.hidden=false;ex.innerHTML=`<b>${opts[i][1]?"✓ Correct":"✗ Not quite. The answer is に"}</b><p class="jp" style="margin:6px 0 0">${opts[i][2]}</p>`}
+function pick(i){const ex=document.getElementById("explain");document.querySelectorAll("#opts .opt").forEach((b,j)=>{b.classList.toggle("right",opts[j][1]===1);b.classList.toggle("wrong",j===i&&opts[i][1]===0)});ex.hidden=false;ex.innerHTML=`<b>${opts[i][1]?"✓ Correct":"✗ Not quite. The answer is 2"}</b><p style="margin:6px 0 0">${opts[i][2]} <span class="jp">ひまでした = いそがしくなかったです</span>.</p>`}
 document.getElementById("opts").addEventListener("click",e=>{const b=e.target.closest(".opt");if(b)pick(+b.dataset.i)});
 addEventListener("keydown",e=>{if(location.hash!=="#quiz")return;const n=+e.key;if(n>=1&&n<=4)pick(n-1)});
-pick(0);
+pick(1);
 
-const res=[["お茶を＿＿飲みます","を","を",1],["パン＿＿ください","を","を",1],["コンビニ＿＿買います","に","で",0],["学校＿＿行きます","に","に",1],["おにぎりは＿＿ですか","いくら","いくら",1],["水を一本＿＿","ください","ください",1],["レストラン＿＿食べます","に","で",0],["コーヒーが＿＿です","すき","すき",1],["朝ごはん","あさごはん","あさごはん",1],["牛乳","ぎゅうにゅう","ぎゅうにゅう",1]];
-document.getElementById("restable").innerHTML=res.map((r,i)=>`<tr><td>${i+1}</td><td class="jp">${r[0]}</td><td class="jp ${r[3]?"y":"n"}">${r[3]?"✓":"✗"} ${r[1]}</td><td class="jp">${r[2]}</td></tr>`).join("");
+const pieces=["うえ","に","ほん","が"],correct=["うえ","に","ほん","が"];let placed=[];
+function drawOrder(){document.getElementById("slots").innerHTML=`<span>つくえの</span>`+[0,1,2,3].map(i=>`<span class="slot${i===2?" star":""}${placed[i]?" fill":""}">${placed[i]?pieces[placed[i]-1]:""}</span>`).join("")+`<span>あります。</span>`;
+ document.getElementById("pieces").innerHTML=[3,1,4,2].map(n=>`<button class="piece" type="button" data-n="${n}" ${placed.includes(n)?"disabled":""}>${n} ${pieces[n-1]}</button>`).join("")}
+document.getElementById("pieces").addEventListener("click",e=>{const b=e.target.closest(".piece");if(!b||placed.length>=4)return;placed.push(+b.dataset.n);drawOrder()});
+document.getElementById("oreset").addEventListener("click",()=>{placed=[];document.getElementById("oexplain").hidden=true;drawOrder()});
+document.getElementById("ocheck").addEventListener("click",()=>{const ex=document.getElementById("oexplain");const ok=placed.length===4&&placed.every((n,i)=>pieces[n-1]===correct[i]);ex.hidden=false;ex.innerHTML=`<b>${ok?"✓ Correct: ★ = 3 ほん":"✗ The order is うえ に ほん が, so ★ = 3 ほん"}</b><p class="jp" style="margin:6px 0 0">つくえの うえに ほんが あります。</p><p style="margin:4px 0 0">There is a book on the desk. Place + の + うえ + に, then the thing + が あります.</p>`});
+drawOrder();
+
+const rqs=[["「わたし」は いつも だれと スーパーへ 行きますか。",["父","母","ともだち","ひとりで"],1],["先週の 土曜日、どうして スーパーへ 行きませんでしたか。",["雨だったから","スーパーが 休みだったから","車が なかったから","いそがしかったから"],0],["日曜日に ビールを 買ったのは だれですか。",["わたし","母","父","わたしと 母"],2]];
+document.getElementById("rqs").innerHTML=rqs.map((q,i)=>`<div class="rq"><p class="jp"><b>${8+i}.</b> ${q[0]}</p><div class="opts">${q[1].map((o,j)=>`<button class="opt jp" type="button" data-q="${i}" data-j="${j}"><kbd>${j+1}</kbd>${o}</button>`).join("")}</div></div>`).join("");
+const chosen=[1,0,null];
+function markR(check){document.querySelectorAll("#rqs .opt").forEach(b=>{const q=+b.dataset.q,j=+b.dataset.j;b.classList.toggle("right",check?j===rqs[q][2]:chosen[q]===j);b.classList.toggle("wrong",check&&chosen[q]===j&&j!==rqs[q][2])})}
+document.getElementById("rqs").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b)return;chosen[+b.dataset.q]=+b.dataset.j;markR(false)});
+document.getElementById("rcheck").addEventListener("click",()=>markR(true));
+markR(false);
+
+const res=[["漢字読み","<u>水</u>を ください","みず","みず",1],["漢字読み","<u>先週</u> 行きました","せんしゅう","せんしゅう",1],["表記","<u>てれび</u>を みます","テルビ","テレビ",0],["文脈規定","さむいので まどを（　）","しめます","しめます",1],["言い換え類義","きのうは <u>ひまでした</u>","2","2",1],["文法形式","レストラン（　）食べます","に","で",0],["文の組み立て","つくえの＿＿★＿＿あります","3 ほん","3 ほん",1],["中文 Q1","だれと 行きますか","母","母",1],["中文 Q2","どうして 行きませんでしたか","雨だったから","雨だったから",1],["中文 Q3","ビールを 買ったのは","父","父",1]];
+document.getElementById("restable").innerHTML=res.map((r,i)=>`<tr><td>${i+1}</td><td class="jp" style="white-space:nowrap">${r[0]}</td><td class="jp">${r[1]}</td><td class="jp ${r[4]?"y":"n"}">${r[4]?"✓":"✗"} ${r[2]}</td><td class="jp">${r[3]}</td></tr>`).join("");
 
 const deck=[["おにぎり","おにぎり","rice ball",1],["弁当","べんとう","boxed meal",1],["飲み物","のみもの","drink",1],["お茶","おちゃ","tea",1],["温める","あたためる","to heat up",1],["袋","ふくろ","bag",1],["割り箸","わりばし","disposable chopsticks",0],["レシート","れしーと","receipt",0]];
 document.getElementById("deck").innerHTML=deck.map((d,i)=>`<tr><td><input class="chk" type="checkbox" id="d${i}" ${d[3]?"checked":""} aria-label="Keep ${d[2]}"></td><td class="jp">${d[0]}</td><td class="jp">${d[1]}</td><td>${d[2]}</td></tr>`).join("")+`<tr><td></td><td colspan="3" style="color:var(--soft);font-size:14px">+ 12 more words</td></tr>`;
