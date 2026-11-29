@@ -1,0 +1,7 @@
+clip,model,readings_correct(0-2),pitch_accent(0-2),naturalness(1-5),speakers_distinct(1-5),notes
+n5-01,kokoro,,,,,
+n5-01,qwen3-tts-0.6b,,,,,
+n5-01,qwen3-tts-1.7b,,,,,
+n5-01,melotts,,,,,
+n5-01,cosyvoice3,,,,,
+n5-01,ming-3.0-tts,,,,,

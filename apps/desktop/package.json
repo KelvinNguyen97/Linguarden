@@ -1,0 +1,32 @@
+{
+  "name": "@linguarden/desktop",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:web": "vite",
+    "build:web": "tsc -p . && vite build",
+    "tauri": "tauri",
+    "typecheck": "tsc -p .",
+    "test": "echo \"(no desktop tests yet)\""
+  },
+  "dependencies": {
+    "@linguarden/core": "workspace:*",
+    "@linguarden/exams": "workspace:*",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-sql": "2.6.0",
+    "firebase": "13.4.0",
+    "i18next": "27.2.10",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.3"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.0"
+  }
+}

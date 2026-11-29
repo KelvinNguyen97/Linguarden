@@ -1,0 +1,54 @@
+{
+  "nav": {
+    "garden": "Garden",
+    "review": "Review",
+    "quiz": "Quiz",
+    "listening": "Listening",
+    "progress": "Progress",
+    "build": "Build with AI",
+    "settings": "Settings"
+  },
+  "garden": {
+    "title": "Your garden",
+    "empty": "Nothing planted yet. Language packs arrive in Phase 1, and reviews in Phase 2.",
+    "stages": { "seed": "Seeds", "sprout": "Sprouts", "leaf": "Leaves", "bloom": "Blooms" }
+  },
+  "quiz": {
+    "title": "Next quiz plan",
+    "sub": "A preview of how question types are picked: {{n}} questions, JLPT-style {{level}}. Questions themselves arrive in Phase 1.",
+    "shuffle": "Pick again",
+    "questions": "{{count}} question",
+    "questions_other": "{{count}} questions",
+    "level": "Level"
+  },
+  "placeholder": "This screen is designed (see design/mockups.html) and will be built in a later phase.",
+  "settings": {
+    "title": "AI provider",
+    "sub": "Built-in AI works out of the box. If you already pay for ChatGPT or Claude, or run a model on this computer, you can use that instead.",
+    "recheck": "Check this computer again",
+    "checking": "Checking this computer…",
+    "preview": "Browser preview: showing sample results. In the desktop app this checks your computer.",
+    "builtin": "Built-in AI",
+    "builtinSub": "Google Gemini · included, no setup",
+    "codex": "ChatGPT plan",
+    "codexSub": "via Codex CLI",
+    "claude": "Claude plan",
+    "claudeSub": "via Claude Code",
+    "ollama": "Ollama",
+    "lmstudio": "LM Studio",
+    "localSub": "local model on this computer · offline",
+    "status": {
+      "ready": "Ready",
+      "notInstalled": "Not installed",
+      "signedIn": "Signed in",
+      "signedOut": "Signed out",
+      "installed": "Installed",
+      "notRunning": "Not running",
+      "models": "{{count}} model",
+      "models_other": "{{count}} models"
+    },
+    "version": "Version {{v}}",
+    "testBuiltin": "Test built-in AI (Phase 0 spike)",
+    "note": "Connecting and switching providers comes in Phase 2. This screen already detects what is installed."
+  }
+}

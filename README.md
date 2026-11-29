@@ -2,7 +2,29 @@
 
 *A garden where languages grow.*
 
-Open-source desktop app (Windows, macOS) for studying and testing any language with AI. Download it and start, with no account, key or setup. It's powered by Google Gemini, using ready-made AI content packs plus built-in cloud AI with a fair daily allowance. Japanese is the first language with full built-in content.
+Open-source desktop app (Windows, macOS) for studying and testing any language with AI. Download it and start, with no account, key or setup. Built-in AI (Google Gemini) is included, and you can switch to your own ChatGPT plan (Codex CLI), Claude plan (Claude Code) or a local model (Ollama / LM Studio). Quizzes follow the style of each language's best-known exam, starting with JLPT for Japanese.
 
-- Specification: [docs/SPEC.md](docs/SPEC.md)
-- License: [MIT](LICENSE). Bundled language data and content packs keep their own licenses.
+- Specification: [docs/SPEC.md](docs/SPEC.md) · Exam-style quizzes: [docs/EXAM_FORMATS.md](docs/EXAM_FORMATS.md) · Voices: [docs/TTS.md](docs/TTS.md)
+- Current phase: [docs/PHASE0.md](docs/PHASE0.md) · UI mockups: [design/mockups.html](design/mockups.html)
+
+## Develop
+
+Requirements: Node 22, pnpm 10, Rust (stable), plus the [Tauri prerequisites](https://tauri.app/start/prerequisites/) for your OS.
+
+```bash
+pnpm install
+```
+```bash
+pnpm dev
+```
+
+| Path | What |
+|---|---|
+| `apps/desktop` | Tauri 2 app (React + TypeScript UI, Rust in `src-tauri`) |
+| `packages/core` | FSRS scheduling, exam-style quiz assembly |
+| `packages/exams` | Exam profiles (JLPT first) |
+| `spikes/` | Phase 0 experiments (voice bake-off) |
+
+## License
+
+[MIT](LICENSE). Bundled language data and content packs keep their own licenses.
