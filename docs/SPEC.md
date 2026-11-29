@@ -338,6 +338,7 @@ Code: **MIT**. Ready-made packs and bundled data: CC BY-SA / CC BY, as separate 
 | D20 | ~~App name: Parlavo~~ → dropped after the Parlavoy conflict. | 2026-11-29 |
 | D21 | App name: **Linguarden**. | 2026-11-29 |
 | D23 | Listening is a separate tab: 5 questions per session, hidden script played with text-to-speech. Every quiz option gets its own explanation. | 2026-11-29 |
+| D26 | UI follows Apple's Liquid Glass design language (floating glass sidebar, glass control capsules, concentric corners, system vibrancy on macOS / Mica on Windows) instead of design/mockups.html. Lucide icons; no Apple assets. | 2026-11-29 |
 | D25 | Desktop users can switch the AI provider to their ChatGPT plan (Codex CLI), Claude plan (Claude Code CLI) or a local model (Ollama / LM Studio), with auto-detection and one-click setup. Built-in Gemini stays the default. CLI terms of use to be verified in Phase 0. | 2026-11-29 |
 | D24 | **Accepted.** Listening voices: Qwen3-TTS pre-rendered for ready-made packs; Kokoro / MeloTTS on-device via sherpa-onnx for live questions; OS voices as fallback (see TTS.md). | 2026-11-29 |
 | D22 | Quizzes follow the question types of each language's best-known exam (JLPT first); 10 questions, random types, multi-question sets; original questions only. | 2026-11-29 |

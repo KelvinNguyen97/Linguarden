@@ -59,3 +59,15 @@ export async function testBuiltinAi(): Promise<SpikeResult> {
     return { ok: false, ms: Math.round(performance.now() - start), error: e instanceof Error ? e.message : String(e) };
   }
 }
+
+/** One completion through built-in Gemini (used by the AI router). */
+export async function builtinComplete(system: string, prompt: string, json: boolean): Promise<string> {
+  const ai = getAI(firebase(), { backend: new GoogleAIBackend() });
+  const model = getGenerativeModel(ai, {
+    model: env.VITE_GEMINI_MODEL || DEFAULT_MODEL,
+    systemInstruction: system,
+    generationConfig: json ? { responseMimeType: "application/json" } : {},
+  });
+  const res = await model.generateContent(prompt);
+  return res.response.text();
+}

@@ -23,6 +23,7 @@
   --red-soft: light-dark(rgba(215, 0, 21, 0.10), rgba(255, 105, 97, 0.18));
   --orange: light-dark(#c93400, #ffb340);
   --blue: light-dark(#0064d1, #64b5ff);
+  --soil: light-dark(#9b6f49, #6a4c33);
 
   /* window background when the OS can't provide vibrancy */
   --backdrop: light-dark(#eef1ee, #16181a);
@@ -240,6 +241,9 @@ input.field { user-select: text; }
 .script p { margin: 0; display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 8px; font-family: var(--font-jp); font-size: 16px; line-height: 1.8; }
 .script p span:first-child { color: var(--label-2); }
 .script mark { background: color-mix(in srgb, #ffd60a 45%, transparent); color: inherit; border-radius: 3px; }
+
+/* home garden */
+.garden-box { border-radius: 12px; overflow: hidden; background: linear-gradient(180deg, light-dark(#f2faf4, #182219), transparent); }
 
 /* review card */
 .flash { max-width: 560px; margin: 10px auto 0; text-align: center; padding: 34px 24px; }

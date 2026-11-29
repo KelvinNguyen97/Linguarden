@@ -1,100 +1,187 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { builtinAiConfigured, testBuiltinAi, type SpikeResult } from "../lib/builtinAi";
-import { detectProviders, inTauri, type CliStatus, type LocalServerStatus, type ProviderDetection } from "../lib/native";
+import { invoke } from "@tauri-apps/api/core";
+import { Bot, Check, Cpu, Download, KeyRound, Laptop, RefreshCw, Sparkles, Terminal, Upload } from "lucide-react";
+import { activeLlm, allowanceLeft, DAILY_ALLOWANCE, getAiSettings, setAiSettings, type AiSettings, type ProviderKind } from "../lib/ai";
+import { builtinAiConfigured } from "../lib/builtinAi";
+import { aiErrorMessage } from "../lib/live";
+import { detectProviders, type ProviderDetection } from "../lib/native";
+import { inTauri } from "../lib/platform";
+import { store } from "../lib/store";
 
-type Tone = "ok" | "no" | "neutral";
+const PROVIDERS: { kind: ProviderKind; icon: typeof Bot; color: string }[] = [
+  { kind: "builtin", icon: Sparkles, color: "var(--accent)" },
+  { kind: "codex", icon: Terminal, color: "#10a37f" },
+  { kind: "claude", icon: Bot, color: "#d97757" },
+  { kind: "ollama", icon: Cpu, color: "#555" },
+  { kind: "lmstudio", icon: Laptop, color: "#6e56cf" },
+  { kind: "gemini_key", icon: KeyRound, color: "var(--blue)" },
+];
 
-function Row({ name, sub, status, tone, detail }: { name: string; sub: string; status: string; tone: Tone; detail?: string }) {
-  return (
-    <div className="pcard">
-      <div>
-        <b>{name}</b>
-        <small>{sub}</small>
-        {detail && <small className="detail">{detail}</small>}
-      </div>
-      <span className={`st ${tone}`}>{status}</span>
-    </div>
-  );
-}
+const INSTALL: Partial<Record<ProviderKind, string>> = {
+  codex: "npm install -g @openai/codex",
+  claude: "curl -fsSL https://claude.ai/install.sh | bash",
+};
+const LANGS = ["English", "Tiếng Việt", "Español", "Français", "Deutsch", "Português", "中文", "한국어", "Bahasa Indonesia"];
 
-export function Settings() {
+type Status = { label: string; tone: "ok" | "bad" | "" };
+
+export function Settings({ onChange }: { onChange: () => void }) {
   const { t } = useTranslation();
-  const [data, setData] = useState<ProviderDetection | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [spike, setSpike] = useState<SpikeResult | "running" | null>(null);
+  const [det, setDet] = useState<ProviderDetection | null>(null);
+  const [ai, setAi] = useState<AiSettings | null>(null);
+  const [sel, setSel] = useState<ProviderKind>("builtin");
+  const [draft, setDraft] = useState<AiSettings>({ provider: "builtin" });
+  const [test, setTest] = useState<string>("");
+  const [left, setLeft] = useState(DAILY_ALLOWANCE);
+  const [lang, setLang] = useState("English");
+  const [dataNote, setDataNote] = useState("");
 
-  const check = useCallback(async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      setData(await detectProviders());
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setBusy(false);
-    }
+  const load = useCallback(async () => {
+    setDet(await detectProviders());
+    const s = await getAiSettings();
+    setAi(s);
+    setLeft(await allowanceLeft());
+    setLang((await store.getSetting<string>("explanationLanguage")) ?? "English");
   }, []);
-
   useEffect(() => {
-    void check();
-  }, [check]);
+    void load();
+  }, [load]);
+  useEffect(() => {
+    setDraft(ai?.provider === sel ? ai : { provider: sel });
+    setTest("");
+  }, [sel, ai]);
 
-  const cli = (s: CliStatus): [string, Tone] =>
-    !s.installed
-      ? [t("settings.status.notInstalled"), "no"]
-      : s.signedIn === true
-        ? [t("settings.status.signedIn"), "ok"]
-        : s.signedIn === false
-          ? [t("settings.status.signedOut"), "no"]
-          : [t("settings.status.installed"), "ok"];
-  const local = (s: LocalServerStatus): [string, Tone] =>
-    s.running ? [t("settings.status.models", { count: s.models.length }), "ok"] : [t("settings.status.notRunning"), "neutral"];
+  const status = (k: ProviderKind): Status => {
+    if (k === "builtin") return builtinAiConfigured ? { label: t("settings.ready"), tone: "ok" } : { label: t("settings.notInBuild"), tone: "" };
+    if (k === "gemini_key") return ai?.geminiKey ? { label: t("settings.keySaved"), tone: "ok" } : { label: t("settings.notSet"), tone: "" };
+    if (!det) return { label: "…", tone: "" };
+    if (k === "codex" || k === "claude") {
+      const c = det[k];
+      if (!c.installed) return { label: t("settings.notInstalled"), tone: "bad" };
+      return c.signedIn === false ? { label: t("settings.signedOut"), tone: "bad" } : { label: c.signedIn ? t("settings.signedIn") : t("settings.installed"), tone: "ok" };
+    }
+    const l = det[k];
+    return l.running ? { label: t("settings.models", { count: l.models.length }), tone: "ok" } : { label: t("settings.notRunning"), tone: "" };
+  };
+
+  const runTest = async () => {
+    setTest(t("settings.testing"));
+    const before = ai;
+    await setAiSettings(draft);
+    try {
+      const llm = await activeLlm();
+      const start = performance.now();
+      const reply = await llm.complete({ system: "Reply with JSON only.", prompt: 'Return {"ok": true, "word": "<one Japanese word for hello>"}', json: true });
+      setTest(`✓ ${t("settings.connected", { ms: Math.round(performance.now() - start) })} ${reply.slice(0, 60)}`);
+    } catch (e) {
+      setTest(`✗ ${aiErrorMessage(e)} ${e instanceof Error ? e.message.slice(0, 160) : ""}`);
+    } finally {
+      if (before) await setAiSettings(before);
+    }
+  };
+  const use = async () => {
+    await setAiSettings(draft);
+    setAi(draft);
+    onChange();
+  };
+
+  const localModels = sel === "ollama" || sel === "lmstudio" ? (det?.[sel].models ?? []) : [];
+  const st = status(sel);
+
+  const exportData = async () => {
+    const json = JSON.stringify(await store.exportAll(), null, 1);
+    const name = `linguarden-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    if (inTauri) setDataNote(t("settings.savedTo", { path: await invoke<string>("save_to_downloads", { name, contents: json }) }));
+    else setDataNote(t("settings.desktopOnly"));
+  };
+  const importData = async (file: File) => {
+    try {
+      await store.importAll(JSON.parse(await file.text()));
+      setDataNote(t("settings.restored"));
+      onChange();
+    } catch (e) {
+      setDataNote(String(e instanceof Error ? e.message : e));
+    }
+  };
 
   return (
-    <section>
-      <div className="hero">
-        <div>
-          <h2>{t("settings.title")}</h2>
-          <p className="sub">{t("settings.sub")}</p>
-        </div>
-        <button className="btn ghost" type="button" onClick={() => void check()} disabled={busy}>
-          ↻ {t("settings.recheck")}
-        </button>
+    <div className="page-inner">
+      <h1 className="title">{t("settings.title")}</h1>
+      <p className="subtitle">{t("settings.sub")}</p>
+
+      <div className="spread" style={{ margin: "8px 4px" }}>
+        <h3 className="section" style={{ margin: 0 }}>{t("settings.aiProvider")}</h3>
+        <button type="button" className="btn bordered" onClick={() => void load()}><RefreshCw /> {t("settings.recheck")}</button>
       </div>
-      {!inTauri && <p className="note">{t("settings.preview")}</p>}
-      {busy && <p className="note">{t("settings.checking")}</p>}
-      {error && <p className="note err">{error}</p>}
-      <div className="plist">
-        <Row name={t("settings.builtin")} sub={t("settings.builtinSub")} status={t("settings.status.ready")} tone="ok" />
-        {data && (
-          <>
-            <Row name={t("settings.codex")} sub={t("settings.codexSub")} status={cli(data.codex)[0]} tone={cli(data.codex)[1]}
-              detail={data.codex.version ? t("settings.version", { v: data.codex.version }) : undefined} />
-            <Row name={t("settings.claude")} sub={t("settings.claudeSub")} status={cli(data.claude)[0]} tone={cli(data.claude)[1]}
-              detail={data.claude.version ? t("settings.version", { v: data.claude.version }) : undefined} />
-            <Row name={t("settings.ollama")} sub={t("settings.localSub")} status={local(data.ollama)[0]} tone={local(data.ollama)[1]}
-              detail={data.ollama.models.join(", ") || data.ollama.address} />
-            <Row name={t("settings.lmstudio")} sub={t("settings.localSub")} status={local(data.lmstudio)[0]} tone={local(data.lmstudio)[1]}
-              detail={data.lmstudio.models.join(", ") || data.lmstudio.address} />
-          </>
+      <div className="group">
+        {PROVIDERS.map(({ kind, icon: Icon, color }) => {
+          const s = status(kind);
+          const inUse = ai?.provider === kind;
+          return (
+            <button key={kind} type="button" className="row clickable" aria-pressed={sel === kind}
+              style={{ width: "100%", border: 0, background: sel === kind ? "var(--fill)" : "none", textAlign: "left" }} onClick={() => setSel(kind)}>
+              <span className="ico" style={{ background: color }}><Icon /></span>
+              <div className="grow">{t(`provider.${kind}`)}<small>{t(`provider.${kind}Sub`)}</small></div>
+              {inUse ? <span className="badge ok"><Check size={11} /> {t("settings.inUse")}</span> : <span className={`badge ${s.tone}`}>{s.label}</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="card vstack" style={{ marginTop: 12 }}>
+        <div className="spread"><b>{t(`provider.${sel}`)}</b><span className={`badge ${st.tone}`}>{st.label}</span></div>
+        {sel === "builtin" && <p className="note">{builtinAiConfigured ? t("settings.builtinInfo", { left, total: DAILY_ALLOWANCE }) : t("settings.builtinMissing")}</p>}
+        {(sel === "codex" || sel === "claude") && det && !det[sel].installed && (
+          <div className="vstack" style={{ gap: 6 }}>
+            <span className="note">{t("settings.installHint")}</span>
+            <code className="selectable" style={{ background: "var(--fill)", padding: "8px 10px", borderRadius: 8 }}>{INSTALL[sel]}</code>
+          </div>
         )}
-      </div>
-      {builtinAiConfigured && (
-        <div className="row spike">
-          <button className="btn ghost" type="button" disabled={spike === "running"}
-            onClick={async () => { setSpike("running"); setSpike(await testBuiltinAi()); }}>
-            {t("settings.testBuiltin")}
-          </button>
-          {spike && spike !== "running" && (
-            <span className={spike.ok ? "ok-text" : "note err"}>
-              {spike.ok ? `✓ ${spike.ms} ms · ${spike.text ?? ""}` : `✗ ${spike.error ?? ""}`}
-            </span>
-          )}
+        {(sel === "codex" || sel === "claude") && <p className="note">{t("settings.cliInfo")}</p>}
+        {(sel === "ollama" || sel === "lmstudio") && (
+          localModels.length ? (
+            <label className="hstack">{t("settings.model")}
+              <select className="pop" value={draft.model ?? ""} onChange={(e) => setDraft({ ...draft, model: e.target.value })}>
+                <option value="" disabled>{t("settings.chooseModel")}</option>
+                {localModels.map((m) => <option key={m}>{m}</option>)}
+              </select>
+            </label>
+          ) : <p className="note">{t(sel === "ollama" ? "settings.ollamaHint" : "settings.lmstudioHint")}</p>
+        )}
+        {sel === "gemini_key" && (
+          <label className="hstack">{t("settings.key")}
+            <input className="field" type="password" style={{ flex: 1 }} value={draft.geminiKey ?? ""} placeholder="AIza…" onChange={(e) => setDraft({ ...draft, geminiKey: e.target.value.trim() })} />
+          </label>
+        )}
+        <div className="hstack">
+          <button type="button" className="btn bordered" onClick={() => void runTest()}>{t("settings.test")}</button>
+          <button type="button" className="btn prominent" disabled={ai?.provider === sel && JSON.stringify(ai) === JSON.stringify(draft)} onClick={() => void use()}>{t("settings.use")}</button>
+          {test && <span className="note selectable">{test}</span>}
         </div>
-      )}
-      <p className="note">{t("settings.note")}</p>
-    </section>
+      </div>
+
+      <h3 className="section">{t("settings.learning")}</h3>
+      <div className="group">
+        <div className="row">
+          <div className="grow">{t("settings.explanations")}<small>{t("settings.explanationsSub")}</small></div>
+          <select className="pop" value={lang} onChange={(e) => { setLang(e.target.value); void store.setSetting("explanationLanguage", e.target.value); }}>
+            {LANGS.map((l) => <option key={l}>{l}</option>)}
+          </select>
+        </div>
+      </div>
+
+      <h3 className="section">{t("settings.data")}</h3>
+      <div className="group">
+        <div className="row">
+          <div className="grow">{t("settings.backup")}<small>{t("settings.backupSub")}</small></div>
+          <button type="button" className="btn bordered" onClick={() => void exportData()}><Download /> {t("settings.export")}</button>
+          <label className="btn bordered" style={{ cursor: "pointer" }}><Upload /> {t("settings.import")}
+            <input type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importData(f); }} />
+          </label>
+        </div>
+      </div>
+      {dataNote && <p className="note selectable">{dataNote}</p>}
+    </div>
   );
 }

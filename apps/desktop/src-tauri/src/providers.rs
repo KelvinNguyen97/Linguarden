@@ -58,7 +58,7 @@ fn search_dirs() -> Vec<PathBuf> {
     dirs
 }
 
-fn find_executable(name: &str) -> Option<PathBuf> {
+pub fn find_executable(name: &str) -> Option<PathBuf> {
     let names: Vec<String> = if cfg!(windows) {
         vec![format!("{name}.exe"), format!("{name}.cmd"), format!("{name}.bat")]
     } else {

@@ -1,15 +1,25 @@
+mod ai;
+mod net;
 mod providers;
 
 use tauri_plugin_sql::{Migration, MigrationKind};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let migrations = vec![Migration {
-        version: 1,
-        description: "initial schema",
-        sql: include_str!("../migrations/0001_init.sql"),
-        kind: MigrationKind::Up,
-    }];
+    let migrations = vec![
+        Migration {
+            version: 1,
+            description: "initial schema",
+            sql: include_str!("../migrations/0001_init.sql"),
+            kind: MigrationKind::Up,
+        },
+        Migration {
+            version: 2,
+            description: "question bank",
+            sql: include_str!("../migrations/0002_bank.sql"),
+            kind: MigrationKind::Up,
+        },
+    ];
 
     tauri::Builder::default()
         .plugin(
@@ -17,7 +27,7 @@ pub fn run() {
                 .add_migrations("sqlite:linguarden.db", migrations)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![providers::detect_providers])
+        .invoke_handler(tauri::generate_handler![providers::detect_providers, ai::ai_complete, net::fetch_url, net::save_to_downloads])
         .run(tauri::generate_context!())
         .expect("error while running Linguarden");
 }

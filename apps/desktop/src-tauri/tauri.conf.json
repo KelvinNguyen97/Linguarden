@@ -11,11 +11,29 @@
   },
   "app": {
     "windows": [
-      { "label": "main", "title": "Linguarden", "width": 1200, "height": 800, "minWidth": 900, "minHeight": 600 }
+      {
+        "label": "main",
+        "title": "Linguarden",
+        "width": 1180,
+        "height": 780,
+        "minWidth": 760,
+        "minHeight": 560,
+        "transparent": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "windowEffects": {
+          "effects": [
+            "sidebar",
+            "mica"
+          ],
+          "state": "followsWindowActiveState"
+        }
+      }
     ],
     "security": {
-      "csp": "default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com; frame-src https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://firebasevertexai.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com"
-    }
+      "csp": "default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com; frame-src https://www.google.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://generativelanguage.googleapis.com https://firebasevertexai.googleapis.com https://firebaseappcheck.googleapis.com https://content-firebaseappcheck.googleapis.com https://www.google.com"
+    },
+    "macOSPrivateApi": true
   },
   "bundle": {
     "active": true,
@@ -23,9 +41,19 @@
     "category": "Education",
     "shortDescription": "Study and test any language with AI",
     "copyright": "MIT License",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
   },
   "plugins": {
-    "sql": { "preload": ["sqlite:linguarden.db"] }
+    "sql": {
+      "preload": [
+        "sqlite:linguarden.db"
+      ]
+    }
   }
 }
