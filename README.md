@@ -1,7 +1,8 @@
-# Jptest (working title)
+# Parlavo
 
-Open-source app (Android, Windows, macOS) that anyone can install and use right away to study and test languages with AI. No account, no key, no setup. Powered by Google Gemini: ready-made AI content, on-device Gemini Nano where available, and cloud Gemini with a fair daily allowance.
+*Italian: "I was speaking".*
 
-See [docs/SPEC.md](docs/SPEC.md) for the specification.
+Open-source desktop app (Windows, macOS) for studying and testing any language with AI. Download it and start, with no account, key or setup. It's powered by Google Gemini, using ready-made AI content packs plus built-in cloud AI with a fair daily allowance. Japanese is the first language with full built-in content.
 
-License: [MIT](LICENSE). Bundled language data and content packs keep their own licenses.
+- Specification: [docs/SPEC.md](docs/SPEC.md)
+- License: [MIT](LICENSE). Bundled language data and content packs keep their own licenses.
