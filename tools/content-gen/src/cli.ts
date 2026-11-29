@@ -11,11 +11,11 @@ import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { jlpt } from "@linguarden/exams";
+import { generateSet, validateSet } from "@linguarden/content";
+import { fileCards } from "./cards";
 import { importKanjiLevels, importReadings, loadLevelData, writeJson } from "./data";
-import { generateSet } from "./generate";
 import { providerFromEnv } from "./providers";
 import { appendSet, buildPack, readSets, setsFile } from "./store";
-import { validateSet } from "./validate";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const PROMPTS = join(ROOT, "prompts");
@@ -70,7 +70,7 @@ async function main() {
         const targets = vocab ? [vocab[Math.floor(Math.random() * vocab.length)]!] : [];
         console.log(`${type} ${i + 1}/${count}${targets.length ? ` (target ${targets[0]})` : ""}`);
         const res = await generateSet({
-          profile: jlpt, data, promptsDir: PROMPTS, level, type, generator, solver,
+          profile: jlpt, data, cards: fileCards(PROMPTS), level, type, generator, solver,
           explanationLanguage: values.lang, targets,
           avoid: existing.slice(-15).map((s) => s.questions[0]!.prompt),
           log: console.log,

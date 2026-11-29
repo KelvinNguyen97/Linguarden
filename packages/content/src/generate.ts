@@ -1,9 +1,8 @@
 /** Generate → validate → blind-solve, with up to `maxTries` attempts per set. */
-import { createHash } from "node:crypto";
 import type { ExamProfile, QuestionSet } from "@linguarden/core";
-import { PROMPT_VERSION, renderPrompt } from "./cards";
-import type { LevelData } from "./data";
-import { extractJson, type LLM } from "./providers";
+import { PROMPT_VERSION, renderPrompt, type CardSource } from "./cards";
+import type { LevelData } from "./levelData";
+import { extractJson, type LLM } from "./llm";
 import { blindSolve } from "./solve";
 import { validateSet } from "./validate";
 
@@ -15,7 +14,7 @@ export interface StoredSet extends QuestionSet {
 export interface GenerateOptions {
   profile: ExamProfile;
   data: LevelData;
-  promptsDir: string;
+  cards: CardSource;
   level: string;
   type: string;
   generator: LLM;
@@ -30,8 +29,18 @@ export interface GenerateOptions {
 
 export type GenerateResult = { ok: true; set: StoredSet; tries: number } | { ok: false; tries: number; problems: string[] };
 
+/** Stable 16-hex-digit id from the set's content (two 32-bit FNV-1a hashes; not cryptographic). */
 export function setId(set: QuestionSet): string {
-  return createHash("sha256").update(JSON.stringify([set.type, set.level, set.stimulus, set.questions.map((q) => [q.prompt, q.options])])).digest("hex").slice(0, 16);
+  const text = JSON.stringify([set.type, set.level, set.stimulus, set.questions.map((q) => [q.prompt, q.options])]);
+  const fnv = (seed: number) => {
+    let h = seed >>> 0;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h.toString(16).padStart(8, "0");
+  };
+  return fnv(0x811c9dc5) + fnv(0x01000193 ^ text.length);
 }
 
 export async function generateSet(o: GenerateOptions): Promise<GenerateResult> {
@@ -39,7 +48,7 @@ export async function generateSet(o: GenerateOptions): Promise<GenerateResult> {
   if (!type) throw new Error(`unknown type ${o.type}`);
   const maxTries = o.maxTries ?? 3;
   const log = o.log ?? (() => {});
-  const { system, prompt } = renderPrompt(o.promptsDir, o.profile.id, {
+  const { system, prompt } = renderPrompt(o.cards, o.profile.id, {
     level: o.level,
     type: o.type,
     options: type.options,

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@google/genai": "3.6.1",
+    "@linguarden/content": "workspace:*",
     "@linguarden/core": "workspace:*",
     "@linguarden/exams": "workspace:*",
     "zod": "4.6.7"

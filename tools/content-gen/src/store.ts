@@ -5,7 +5,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import type { StoredSet } from "./generate";
+import type { StoredSet } from "@linguarden/content";
 
 export function setsFile(contentDir: string, exam: string, level: string, type: string): string {
   return join(contentDir, exam, level, `${type}.jsonl`);

@@ -3,16 +3,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { jlpt } from "@linguarden/exams";
-import { cardExample, loadCard } from "../src/cards";
+import { cardExample, extractJson, generateSet, scriptedProvider, solvePrompt, validateSet } from "@linguarden/content";
 import { importKanjiLevels, importReadings } from "../src/data";
-import { generateSet } from "../src/generate";
-import { extractJson, scriptedProvider } from "../src/providers";
-import { solvePrompt } from "../src/solve";
 import { appendSet, buildPack, readSets, setsFile } from "../src/store";
-import { validateSet } from "../src/validate";
-import { PROMPTS, data } from "./helpers";
+import { cards, data } from "./helpers";
 
-const example = (type: string) => structuredClone(cardExample(loadCard(PROMPTS, "jlpt", type))) as any;
+const example = (type: string) => structuredClone(cardExample(cards(`jlpt/${type}`))) as any;
 const solveReply = (answers: number[], ambiguous = false) => JSON.stringify({ answers: answers.map((a) => ({ answer: a, ambiguous })) });
 
 describe("validator catches bad sets", () => {
@@ -48,7 +44,7 @@ describe("validator catches bad sets", () => {
 });
 
 describe("generateSet", () => {
-  const base = { profile: jlpt, data, promptsDir: PROMPTS, level: "N5", now: () => new Date("2026-12-01T00:00:00Z") };
+  const base = { profile: jlpt, data, cards, level: "N5", now: () => new Date("2026-12-01T00:00:00Z") };
 
   it("accepts a valid set the solver agrees with", async () => {
     const gen = scriptedProvider([JSON.stringify(example("paraphrase"))], "gen");
@@ -107,7 +103,7 @@ describe("store and packs", () => {
   it("appends without duplicates and builds a pack with manifest", async () => {
     const dir = mkdtempSync(join(tmpdir(), "lg-"));
     const content = join(dir, "content");
-    const r = await generateSet({ profile: jlpt, data, promptsDir: PROMPTS, level: "N5", type: "context", generator: scriptedProvider([JSON.stringify(example("context"))]), solver: scriptedProvider([solveReply([0])]) });
+    const r = await generateSet({ profile: jlpt, data, cards, level: "N5", type: "context", generator: scriptedProvider([JSON.stringify(example("context"))]), solver: scriptedProvider([solveReply([0])]) });
     if (!r.ok) throw new Error("expected ok");
     const f = setsFile(content, "jlpt", "N5", "context");
     expect(appendSet(f, r.set)).toBe(true);

@@ -1,0 +1,21 @@
+{
+  "name": "@linguarden/content",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Browser-safe question generation and checks, shared by the app and tools/content-gen.",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@linguarden/core": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

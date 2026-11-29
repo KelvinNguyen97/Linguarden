@@ -1,7 +1,7 @@
 /** Blind solve: a second model call answers the set WITHOUT the key; disagreement rejects the set. */
 import { plainText, type QuestionSet } from "@linguarden/core";
 import { z } from "zod";
-import { extractJson, type LLM } from "./providers";
+import { extractJson, type LLM } from "./llm";
 
 const SolveReply = z.object({
   answers: z.array(z.object({ answer: z.number().int().min(0), ambiguous: z.boolean() })),

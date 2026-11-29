@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { makeLevelData } from "../src/data";
+import { makeLevelData } from "@linguarden/content";
+import { fileCards } from "../src/cards";
 
 export const ROOT = resolve(import.meta.dirname, "../../..");
 export const PROMPTS = join(ROOT, "prompts");
@@ -12,3 +13,5 @@ export const data = makeLevelData({
 });
 
 export const cardTypes = readdirSync(join(PROMPTS, "exams", "jlpt")).map((f) => f.replace(/\.md$/, ""));
+
+export const cards = fileCards(PROMPTS);

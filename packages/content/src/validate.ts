@@ -11,7 +11,7 @@ import {
   type QuestionType,
   type Stimulus,
 } from "@linguarden/core";
-import type { LevelData } from "./data";
+import type { LevelData } from "./levelData";
 
 export interface Report {
   ok: boolean;
