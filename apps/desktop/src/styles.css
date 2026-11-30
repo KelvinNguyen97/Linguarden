@@ -89,7 +89,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   overflow: hidden;
   position: relative; z-index: 2;
 }
-html.mac .sidebar { padding-top: 40px; } /* room for the traffic lights */
+html.mac .sidebar { padding-top: 50px; } /* room for the traffic lights */
+.side-drag { position: absolute; inset: 0 0 auto 0; height: 44px; }
 .drag { -webkit-app-region: drag; }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; padding: 4px 8px 10px; }
 .lang-pill { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 2px 10px; padding: 7px 12px; border-radius: var(--r-ctl); background: var(--fill); border: 0; cursor: pointer; text-align: left; }
@@ -126,9 +127,8 @@ html:not([data-lang="ja"]):not([data-lang="zh"]):not([data-lang="ko"]) .passage 
 .toolbar {
   position: absolute; inset: 0 0 auto 0; z-index: 3;
   display: flex; align-items: center; gap: 10px;
-  padding: 12px 18px 12px 24px; pointer-events: none;
+  height: 52px; padding: 0 18px 0 24px; /* the window's title bar: drag here to move it */
 }
-.toolbar > * { pointer-events: auto; }
 .update-pill { margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 14px; border-radius: 999px; font-size: 13px; }
 .toolbar .spacer { flex: 1; pointer-events: none; }
 .page { flex: 1; overflow: auto; padding: 64px 32px 40px; }

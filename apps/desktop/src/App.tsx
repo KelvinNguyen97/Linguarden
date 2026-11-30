@@ -119,7 +119,7 @@ export function App() {
     <TrackContext.Provider value={ctx}>
     <div className="window">
       <aside className="sidebar glass">
-        <div className="drag" style={{ position: "absolute", inset: "0 0 auto 0", height: 36 }} />
+        <div className="drag side-drag" data-tauri-drag-region />
         <div className="brand"><Logo /><span>Linguarden</span></div>
         <div ref={menuRef} style={{ position: "relative" }}>
           <button type="button" className="lang-pill" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} title={t("nav.switchLanguage")}>
@@ -174,7 +174,7 @@ export function App() {
         </div>
       </aside>
       <section className="content">
-        <div className="toolbar drag">
+        <div className="toolbar drag" data-tauri-drag-region>
           {update && (
             <div className="update-pill glass" role="status">
               <span>{t("update.available", { version: update.latest })}</span>
