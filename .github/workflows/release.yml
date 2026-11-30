@@ -46,7 +46,9 @@ jobs:
           releaseBody: |
             Unsigned preview build. First launch:
             - Windows: SmartScreen → "More info" → "Run anyway".
-            - macOS: right-click the app → Open (or System Settings → Privacy & Security → Open Anyway).
+            - macOS: drag Linguarden to Applications, then run this once in Terminal:
+              xattr -dr com.apple.quarantine /Applications/Linguarden.app
+              (or open it once, then System Settings → Privacy & Security → "Open Anyway").
           releaseDraft: true
           prerelease: true
           args: ${{ matrix.args }}

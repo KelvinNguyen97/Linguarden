@@ -46,7 +46,7 @@ AI comes in three layers, cheapest first:
 
 - Builds are **unsigned at first**. The README documents first launch:
   - **Windows:** SmartScreen → "More info" → "Run anyway".
-  - **macOS:** right-click → Open, or System Settings → Privacy & Security → "Open Anyway".
+  - **macOS:** after copying to Applications, run `xattr -dr com.apple.quarantine /Applications/Linguarden.app` once, or open it, then System Settings → Privacy & Security → "Open Anyway". Builds are ad-hoc signed so Apple Silicon does not report them as "damaged".
   - Optional later: Windows code-signing certificate, Apple Developer ID notarization.
 - **Auto-update** via the Tauri updater, reading signed update manifests from GitHub Releases (P1).
 
