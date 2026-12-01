@@ -53,7 +53,7 @@ export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacem
       setMessage(top.message ?? t("quiz.noQuestions"));
       return;
     }
-    const notice = [built.questions < 10 ? t("quiz.short", { have: built.questions, want: 10 }) : "", top.message ?? ""].filter(Boolean).join(" ");
+    const notice = built.questions < 10 ? [t("quiz.short", { have: built.questions, want: 10 }), top.message ?? ""].filter(Boolean).join(" ") : "";
     const runId = await store.startRun(drill ? "drill" : "quiz", track.exam, level, built.questions);
     await store.setSetting(SAVED, { exam: track.exam, level, drill, setIds: built.sets.map((s) => s.id), n: built.questions, runId, i: 0, answers: [] } satisfies Saved);
     setPhase({ kind: "run", sets: built.sets, runId, notice });
@@ -163,6 +163,12 @@ function Session({ sets, runId, notice, resume, onDone }: { sets: BankSet[]; run
   );
 }
 
+/** 文の組み立て: the sentence with every slot filled in the correct order. */
+function orderedSentence(prompt: string, options: string[], order: number[]): string {
+  let k = 0;
+  return prompt.replace(/＿＿|★/g, () => options[order[k++]!] ?? "");
+}
+
 function Results({ sets, answers, level, onAgain }: { sets: BankSet[]; answers: Answer[]; level: string; onAgain: () => void }) {
   const { t } = useTranslation();
   const { profile } = useTrack();
@@ -198,7 +204,7 @@ function Results({ sets, answers, level, onAgain }: { sets: BankSet[]; answers: 
           <div className="hstack">
             {missed.length > 0 && (
               <button type="button" className="btn bordered" onClick={() => void addMissed()} disabled={added !== null}>
-                <Leaf /> {added === null ? t("results.addMissed", { count: missed.length }) : t("results.added", { count: added })}
+                <Leaf /> {added === null ? t("results.addMissed", { count: missed.length }) : t("results.added", { count: added }) + (added < missed.length ? ` ${t("results.alreadyThere", { count: missed.length - added })}` : "")}
               </button>
             )}
             <button type="button" className="btn prominent" onClick={onAgain}><RotateCcw /> {t("results.again")}</button>
@@ -217,7 +223,7 @@ function Results({ sets, answers, level, onAgain }: { sets: BankSet[]; answers: 
                 <tr key={i}>
                   <td>{i + 1}</td>
                   <td className="jp" style={{ whiteSpace: "nowrap" }}>{label(set.type)}</td>
-                  <td className="jp">{q.blank != null ? <>{t("quiz.blankPrompt")} <span className="nblank">{q.blank}</span></> : <Markup text={q.prompt} />}</td>
+                  <td className="jp">{q.blank != null ? <>{t("quiz.blankPrompt")} <span className="nblank">{q.blank}</span></> : <Markup text={q.correctOrder ? orderedSentence(q.prompt, q.options, q.correctOrder) : q.prompt} />}</td>
                   <td className="jp">{a.correct ? <CircleCheck size={15} color="var(--accent)" /> : "✗"} <Markup text={a.choice !== null ? q.options[a.choice]! : "—"} />{!a.correct && <span className="note"> → <Markup text={q.options[q.answer]!} /></span>}</td>
                 </tr>
               );

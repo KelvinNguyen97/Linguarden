@@ -176,7 +176,9 @@ function Review({ answers }: { answers: ExamAnswer[] }) {
   );
 }
 
-async function record(kind: RunKind, exam: string, level: string, answers: ExamAnswer[]) {
+async function record(kind: RunKind, exam: string, level: string, all: ExamAnswer[]) {
+  // skipped questions say nothing about the learner: keep them out of Progress and "questions answered"
+  const answers = all.filter((a) => a.choice !== null);
   const runId = await store.startRun(kind, exam, level, answers.length);
   for (const a of answers) await store.saveAnswer(runId, { setUid: a.set.id, qIndex: a.q, choice: a.choice, correct: a.correct, ms: 0 });
   await store.finishRun(runId);
@@ -220,7 +222,7 @@ export function MockExam() {
     const want = layout.parts.reduce((n, p) => n + p.questions, 0);
     if (!have) return setNote(msgs[0] ?? t("quiz.noQuestions"));
     setShort(have < want ? { have, want } : null);
-    setNotice([have < want ? t("exam.short", { have, want }) : "", msgs[0] ?? ""].filter(Boolean).join(" "));
+    setNotice(have < want ? [t("exam.short", { have, want }), msgs[0] ?? ""].filter(Boolean).join(" ") : "");
     setParts(built);
     setPhase("run");
   };
@@ -300,10 +302,8 @@ export function Placement({ done }: { done: () => void }) {
     const items: ExamItem[] = [];
     const seen = await store.answeredCounts();
     for (const level of levels) {
-      // questions not answered before come first, so known answers don't inflate the estimate
-      const bank = await store.sets(track.exam, level);
-      const fresh = bank.filter((s) => !seen.get(s.id));
-      const r = buildFromBank({ profile, level, bank: fresh.length ? fresh : bank, seen, n: PER_LEVEL, sections: readingSections(profile) });
+      // least-seen questions come first, so known answers inflate the estimate as little as possible
+      const r = buildFromBank({ profile, level, bank: await store.sets(track.exam, level), seen, n: PER_LEVEL, sections: readingSections(profile) });
       items.push(...flatten(profile, r.sets));
     }
     if (!items.length) return setNote(t("quiz.noQuestions"));
@@ -313,16 +313,18 @@ export function Placement({ done }: { done: () => void }) {
   };
 
   if (result) {
+    const judged = Object.values(result.acc).some((a) => a.answered >= 3);
     return (
       <div className="page-inner">
-        <h1 className="title">{t("placement.result", { level: result.level })}</h1>
+        <h1 className="title">{judged ? t("placement.result", { level: result.level }) : t("placement.noResult")}</h1>
+        {!judged && <p className="subtitle">{t("placement.noResultSub", { level: levelLabel(profile, result.level) })}</p>}
         <div className="group">
           {Object.entries(result.acc).map(([l, a]) => (
             <div className="row" key={l}><div className="grow">{levelLabel(profile, l)}<small>{a.answered < 3 ? t("placement.tooFew") : ""}</small></div><b>{a.correct}/{a.answered}</b></div>
           ))}
         </div>
         <div className="hstack" style={{ marginTop: 16 }}>
-          <button type="button" className="btn prominent" onClick={() => { onLevel(result.level); done(); }}>{t("placement.use", { level: result.level })}</button>
+          <button type="button" className="btn prominent" onClick={() => { onLevel(result.level); done(); }}>{judged ? t("placement.use", { level: result.level }) : t("placement.startAt", { level: result.level })}</button>
         </div>
       </div>
     );

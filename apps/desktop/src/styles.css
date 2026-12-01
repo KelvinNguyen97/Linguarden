@@ -331,3 +331,4 @@ input.field { user-select: text; }
 .avatar.ghost { visibility: hidden; }
 .side-alert { display: none; place-items: center; margin-top: auto; height: 36px; border: 0; border-radius: 10px; background: light-dark(rgba(255, 149, 0, 0.14), rgba(255, 159, 10, 0.18)); color: var(--orange); cursor: pointer; }
 .side-alert svg { width: 18px; height: 18px; }
+.btn.link { padding: 0; height: auto; background: none; color: var(--accent); font-weight: 600; }

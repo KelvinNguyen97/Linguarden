@@ -86,7 +86,7 @@ export function Tutor({ onSettings }: { onSettings?: () => void }) {
         <h1 className="title">{t("tutor.title")}</h1>
         <p className="subtitle">{t("tutor.sub", { language: track.languageName, level })}</p>
         {ready === false && (
-          <p className="notice">{t("tutor.needsAi")} {onSettings && <button type="button" className="btn" style={{ padding: 0, height: "auto", color: "var(--accent)" }} onClick={onSettings}>{t("side.choose")}</button>}</p>
+          <p className="notice">{t("tutor.needsAi")} {onSettings && <button type="button" className="btn link" onClick={onSettings}>{t("side.choose")}</button>}</p>
         )}
         <div className="scenarios">
           {SCENARIOS.map((s) => (

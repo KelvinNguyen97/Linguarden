@@ -91,7 +91,8 @@
     "questions": "Questions",
     "type": "Type",
     "question": "Question",
-    "yours": "Your answer"
+    "yours": "Your answer",
+    "alreadyThere": "({{count}} already in reviews)"
   },
   "listening": {
     "title": "Listening",
@@ -289,7 +290,10 @@
     "start": "Start level test",
     "result": "Suggested level: {{level}}",
     "use": "Study {{level}}",
-    "tooFew": "Fewer than 3 answers: not judged"
+    "tooFew": "Fewer than 3 answers: not judged",
+    "noResult": "Not enough answers to suggest a level",
+    "noResultSub": "Each level needs at least 3 answers. Start at {{level}} and take the test again after some practice.",
+    "startAt": "Start at {{level}}"
   },
   "update": {
     "available": "Linguarden {{version}} is available",
@@ -364,7 +368,8 @@
       "word_order": "Word order",
       "style": "Style",
       "other": "Other"
-    }
+    },
+    "needsAi": "Writing review needs an AI provider."
   },
   "reading": {
     "title": "Graded reading",
@@ -381,6 +386,7 @@
       "work": "Work",
       "nature": "Nature",
       "culture": "Culture"
-    }
+    },
+    "needsAi": "Graded reading needs an AI provider."
   }
 }

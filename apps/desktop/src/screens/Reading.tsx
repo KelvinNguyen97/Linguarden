@@ -9,11 +9,13 @@ import { aiErrorMessage } from "../lib/live";
 import { skillContext, withAi } from "../lib/skill";
 import { store } from "../lib/store";
 import { useTrack } from "../lib/track";
+import { useAiReady } from "../lib/useAi";
 
 const TOPICS = ["daily_life", "travel", "food", "work", "nature", "culture"] as const;
 
-export function Reading() {
+export function Reading({ onSettings }: { onSettings?: () => void }) {
   const { t } = useTranslation();
+  const ready = useAiReady();
   const { track, level } = useTrack();
   const [topic, setTopic] = useState<string>(TOPICS[0]);
   const [busy, setBusy] = useState(false);
@@ -47,11 +49,12 @@ export function Reading() {
     <div className="page-inner">
       <h1 className="title">{t("reading.title")}</h1>
       <p className="subtitle">{t("reading.sub", { language: track.languageName, level })}</p>
+      {ready === false && <p className="notice">{t("reading.needsAi")} {onSettings && <button type="button" className="btn link" onClick={onSettings}>{t("side.choose")}</button>}</p>}
       <div className="card spread">
         <div className="chips">
           {TOPICS.map((k) => <button key={k} type="button" className={`chip${topic === k ? " on" : ""}`} onClick={() => setTopic(k)}>{t(`reading.topic.${k}`)}</button>)}
         </div>
-        <button type="button" className="btn prominent" disabled={busy} onClick={() => void generate()}>
+        <button type="button" className="btn prominent" disabled={busy || ready === false} onClick={() => void generate()}>
           {r ? <RefreshCw /> : <BookOpenText />} {busy ? t("reading.writing") : r ? t("reading.another") : t("reading.generate")}
         </button>
       </div>

@@ -197,8 +197,8 @@ export function App() {
           {screen === "progress" && <Progress onDrill={() => setScreen("drill")} onPlacement={() => setScreen("placement")} />}
           {screen === "listening" && <Listening key={exam} />}
           {screen === "tutor" && <Tutor key={exam} onSettings={() => setScreen("settings")} />}
-          {screen === "writing" && <Writing key={exam} />}
-          {screen === "reading" && <Reading key={exam} />}
+          {screen === "writing" && <Writing key={exam} onSettings={() => setScreen("settings")} />}
+          {screen === "reading" && <Reading key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "library" && <Library onChange={bump} />}
           {screen === "settings" && <Settings onChange={bump} />}
         </div>

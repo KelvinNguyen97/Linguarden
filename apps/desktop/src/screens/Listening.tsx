@@ -46,7 +46,7 @@ export function Listening() {
     const built = buildFromBank({ profile, level, bank: await store.sets(track.exam, level), seen: await store.answeredCounts(), n: 5, sections: SECTIONS });
     setBusy(null);
     if (!built.sets.length) return setMessage(top.message ?? t("quiz.noQuestions"));
-    setNotice([built.questions < 5 ? t("quiz.short", { have: built.questions, want: 5 }) : "", top.message ?? ""].filter(Boolean).join(" "));
+    setNotice(built.questions < 5 ? [t("quiz.short", { have: built.questions, want: 5 }), top.message ?? ""].filter(Boolean).join(" ") : "");
     setRunId(await store.startRun("listening", track.exam, level, built.questions));
     setSets(built.sets);
   };

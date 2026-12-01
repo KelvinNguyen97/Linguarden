@@ -5,10 +5,12 @@ import { WRITING_TOPICS, WritingReview, runSkill, writingPrompt } from "@linguar
 import { aiErrorMessage } from "../lib/live";
 import { skillContext, withAi } from "../lib/skill";
 import { useTrack } from "../lib/track";
+import { useAiReady } from "../lib/useAi";
 import { Markup } from "../components/Markup";
 
-export function Writing() {
+export function Writing({ onSettings }: { onSettings?: () => void }) {
   const { t } = useTranslation();
+  const ready = useAiReady();
   const { track, level } = useTrack();
   const [topic, setTopic] = useState<string>(WRITING_TOPICS[0]);
   const [text, setText] = useState("");
@@ -36,6 +38,7 @@ export function Writing() {
       <p className="subtitle">{t("writing.sub", { language: track.languageName, level })}</p>
       {!review ? (
         <div className="card vstack">
+          {ready === false && <p className="notice" style={{ margin: 0 }}>{t("writing.needsAi")} {onSettings && <button type="button" className="btn link" onClick={onSettings}>{t("side.choose")}</button>}</p>}
           <div className="chips">
             {WRITING_TOPICS.map((k) => (
               <button key={k} type="button" className={`chip${topic === k ? " on" : ""}`} onClick={() => setTopic(k)}>{t(`writing.topic.${k}`)}</button>
@@ -44,7 +47,7 @@ export function Writing() {
           <textarea className="field-area jp" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("writing.placeholder", { language: track.languageName })} aria-label={t("writing.placeholder", { language: track.languageName })} />
           <div className="spread">
             <span className="note">{t("writing.count", { count: [...text.trim()].length })}</span>
-            <button type="button" className="btn prominent lg" disabled={busy || [...text.trim()].length < 10} onClick={() => void submit()}><PenLine /> {busy ? t("writing.reviewing") : t("writing.review")}</button>
+            <button type="button" className="btn prominent lg" disabled={busy || ready === false || [...text.trim()].length < 10} onClick={() => void submit()}><PenLine /> {busy ? t("writing.reviewing") : t("writing.review")}</button>
           </div>
           {error && <p className="note err">{error}</p>}
         </div>

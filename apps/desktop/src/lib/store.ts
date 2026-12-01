@@ -141,7 +141,7 @@ class MemoryStore implements Store {
   }
   async answeredCounts() {
     const m = new Map<string, number>();
-    for (const a of this.answers) if (a.qIndex === 0) m.set(a.setUid, (m.get(a.setUid) ?? 0) + 1);
+    for (const a of this.answers) if (a.qIndex === 0 && a.choice !== null) m.set(a.setUid, (m.get(a.setUid) ?? 0) + 1);
     return m;
   }
   async startRun(kind: RunKind, _exam: string, level: string, n: number) {
@@ -165,7 +165,7 @@ class MemoryStore implements Store {
     const m = new Map<string, TypeStat>();
     for (const a of this.answers) {
       const set = this.bank.get(a.setUid);
-      if (!set) continue;
+      if (!set || a.choice === null) continue;
       const k = `${set.type}|${set.level}`;
       const t = m.get(k) ?? { type: set.type, level: set.level, answered: 0, correct: 0 };
       t.answered++;
@@ -248,7 +248,7 @@ class SqlStore implements Store {
     return rows.map((r) => ({ ...(JSON.parse(r.json) as StoredSet), source: r.source }));
   }
   async answeredCounts() {
-    const rows = await (await this.db()).select<{ set_uid: string; n: number }[]>("SELECT set_uid, COUNT(*) AS n FROM bank_answers WHERE q_index = 0 GROUP BY set_uid");
+    const rows = await (await this.db()).select<{ set_uid: string; n: number }[]>("SELECT set_uid, COUNT(*) AS n FROM bank_answers WHERE q_index = 0 AND choice IS NOT NULL GROUP BY set_uid");
     return new Map(rows.map((r) => [r.set_uid, r.n]));
   }
   async startRun(kind: RunKind, exam: string, level: string, n: number) {
@@ -275,7 +275,7 @@ class SqlStore implements Store {
   }
   async typeStats() {
     const rows = await (await this.db()).select<{ type: string; level: string; answered: number; correct: number }[]>(
-      "SELECT s.type, s.level, COUNT(*) AS answered, SUM(a.correct) AS correct FROM bank_answers a JOIN bank_sets s ON s.uid = a.set_uid GROUP BY s.type, s.level",
+      "SELECT s.type, s.level, COUNT(*) AS answered, SUM(a.correct) AS correct FROM bank_answers a JOIN bank_sets s ON s.uid = a.set_uid WHERE a.choice IS NOT NULL GROUP BY s.type, s.level",
     );
     return rows.map((r) => ({ ...r, correct: r.correct ?? 0 }));
   }

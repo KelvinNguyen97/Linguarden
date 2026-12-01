@@ -48,6 +48,21 @@ function OrderQuestion({ q, revealed, onPick }: { q: Question; revealed: boolean
   const parts = q.prompt.split(/(＿＿|★)/).filter(Boolean);
   let slot = 0;
   const shown = revealed && q.correctOrder ? q.correctOrder : placed;
+  // keys 1–4 place the numbered pieces, Backspace takes the last one back
+  useEffect(() => {
+    if (revealed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (n >= 1 && n <= q.options.length && !placed.includes(n - 1)) {
+        const next = [...placed, n - 1];
+        setPlaced(next);
+        if (next.length === q.options.length) onPick(next[star]!);
+      } else if (e.key === "Backspace" && placed.length) setPlaced(placed.slice(0, -1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [placed, revealed, q, star, onPick]);
   return (
     <>
       <div className="slots">
@@ -70,7 +85,7 @@ function OrderQuestion({ q, revealed, onPick }: { q: Question; revealed: boolean
                 onClick={() => {
                   const next = [...placed, i];
                   setPlaced(next);
-                  if (next.length === 4) onPick(next[star]!);
+                  if (next.length === q.options.length) onPick(next[star]!);
                 }}>
                 {i + 1}. <Markup text={o} />
               </button>
