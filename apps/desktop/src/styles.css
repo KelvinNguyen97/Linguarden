@@ -268,7 +268,8 @@ input.field { user-select: text; }
 /* practice: tutor, writing, reading */
 .scenarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
 .scenario { text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; color: var(--label); }
-.scenario:hover { border-color: var(--accent); }
+.scenario:hover:not(:disabled) { border-color: var(--accent); }
+.scenario:disabled { opacity: 0.5; cursor: default; }
 .chat-page { display: flex; flex-direction: column; min-height: calc(100vh - 110px); }
 .chat { flex: 1; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
 .bubble-row { display: flex; flex-direction: column; gap: 6px; }
@@ -311,7 +312,9 @@ input.field { user-select: text; }
 @media (max-width: 860px) {
   .window { grid-template-columns: 76px minmax(0, 1fr); }
   .sidebar .label-text, .brand span, .pill-full, .lang-pill svg, .side-foot, .nav-label { display: none; }
-  .lang-pill .pill-short { display: inline; }
+  .lang-pill .pill-short { display: flex; flex-direction: column; align-items: center; line-height: 1.15; }
+  .pill-short b { font-size: 10px; letter-spacing: 0.04em; color: var(--label-2); }
+  .sidebar .side-alert { display: grid; }
   .lang-pill { justify-content: center; padding: 7px 4px; margin: 0 0 10px; font-size: 12px; font-weight: 600; }
   .sidebar { overflow: visible; }
   .menu { right: auto; width: 260px; }
@@ -326,3 +329,5 @@ input.field { user-select: text; }
 .notice { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: light-dark(rgba(255, 149, 0, 0.12), rgba(255, 159, 10, 0.16)); color: var(--label); font-size: 13px; }
 .nblank.on { background: var(--accent); color: #fff; }
 .avatar.ghost { visibility: hidden; }
+.side-alert { display: none; place-items: center; margin-top: auto; height: 36px; border: 0; border-radius: 10px; background: light-dark(rgba(255, 149, 0, 0.14), rgba(255, 159, 10, 0.18)); color: var(--orange); cursor: pointer; }
+.side-alert svg { width: 18px; height: 18px; }

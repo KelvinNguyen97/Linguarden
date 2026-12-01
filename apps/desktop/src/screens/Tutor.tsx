@@ -4,13 +4,18 @@ import { Languages, Plus, RotateCcw, Send, Volume2 } from "lucide-react";
 import { SCENARIOS, TutorReply, inLanguage, runSkill, tutorPrompt, type ChatTurn, type Scenario } from "@linguarden/content";
 import { Markup } from "../components/Markup";
 import { aiErrorMessage } from "../lib/live";
+import { aiReady, getAiSettings } from "../lib/ai";
 import { skillContext, withAi } from "../lib/skill";
 import { speak, stopSpeaking } from "../lib/speech";
 import { store, type ChatMessage } from "../lib/store";
 import { useTrack } from "../lib/track";
 
-export function Tutor() {
+export function Tutor({ onSettings }: { onSettings?: () => void }) {
   const { t } = useTranslation();
+  const [ready, setReady] = useState<boolean | null>(null);
+  useEffect(() => {
+    void getAiSettings().then((s) => setReady(aiReady(s)));
+  }, []);
   const { track, level } = useTrack();
   const [scenario, setScenario] = useState<Scenario | null>(null);
   const [session, setSession] = useState<number | null>(null);
@@ -80,9 +85,12 @@ export function Tutor() {
       <div className="page-inner">
         <h1 className="title">{t("tutor.title")}</h1>
         <p className="subtitle">{t("tutor.sub", { language: track.languageName, level })}</p>
+        {ready === false && (
+          <p className="notice">{t("tutor.needsAi")} {onSettings && <button type="button" className="btn" style={{ padding: 0, height: "auto", color: "var(--accent)" }} onClick={onSettings}>{t("side.choose")}</button>}</p>
+        )}
         <div className="scenarios">
           {SCENARIOS.map((s) => (
-            <button key={s} type="button" className="card scenario" onClick={() => void start(s)}>
+            <button key={s} type="button" className="card scenario" disabled={ready === false} onClick={() => void start(s)}>
               <b>{t(`tutor.scenario.${s}`)}</b>
               <span className="note">{t(`tutor.scenarioSub.${s}`)}</span>
             </button>

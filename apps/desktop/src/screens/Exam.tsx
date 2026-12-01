@@ -125,7 +125,7 @@ export function ExamRunner({ parts, notice, onFinish }: { parts: ExamPart[]; not
 
   return (
     <div className="page-inner">
-      {notice && p === 0 && i === 0 && <p className="notice">{notice}</p>}
+      {notice && i === 0 && <p className="notice">{notice}</p>}
       <div className="spread" style={{ marginBottom: 10 }}>
         <div className="q-head" style={{ margin: 0 }}>
           <span className="jp">{part.label}</span>·<span>{t("exam.partOf", { p: p + 1, n: parts.length })}</span>·<span>{t("quiz.progress", { i: i + 1, n: part.items.length })}</span>

@@ -72,7 +72,8 @@
     "placementLink": "Not sure of your level? Take the level test",
     "short": "Only {{have}} of {{want}} questions are available right now, so this session is shorter.",
     "blankPrompt": "Choose the best option for blank",
-    "end": "End quiz"
+    "end": "End quiz",
+    "resume": "Resume quiz ({{i}} of {{n}})"
   },
   "q": {
     "correct": "Correct",
@@ -331,7 +332,8 @@
       "doctor": "Describe how you feel",
       "hotel": "Reservation, breakfast, check-out"
     },
-    "retry": "Try again"
+    "retry": "Try again",
+    "needsAi": "The tutor needs an AI provider."
   },
   "writing": {
     "title": "Writing",

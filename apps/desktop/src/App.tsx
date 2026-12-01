@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BarChart3, BookOpenText, Check, ChevronDown, MessagesSquare, PenLine, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
+import { BarChart3, BookOpenText, Check, CircleAlert, ChevronDown, MessagesSquare, PenLine, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
 import { Home } from "./screens/Home";
 import { Quiz } from "./screens/Quiz";
 import { Listening } from "./screens/Listening";
@@ -124,7 +124,7 @@ export function App() {
         <div ref={menuRef} style={{ position: "relative" }}>
           <button type="button" className="lang-pill" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} title={t("nav.switchLanguage")}>
             <span className="pill-full"><span className="jp">{track.nativeName}</span> <small>· {levelLabel(track.profile, level)}</small></span>
-            <span className="pill-short" aria-label={`${track.nativeName} · ${levelLabel(track.profile, level)}`}>{level}</span>
+            <span className="pill-short" aria-label={`${track.nativeName} · ${levelLabel(track.profile, level)}`}><b>{track.language.toUpperCase()}</b>{level}</span>
             <ChevronDown size={14} />
           </button>
           {menu && (
@@ -154,6 +154,9 @@ export function App() {
           <div className="nav-label">{t("nav.app")}</div>
           {NAV.filter((n) => n.group === "app").map(navButton)}
         </nav>
+        {ai && !aiReady(ai) && (
+          <button type="button" className="side-alert" title={t("side.notSetUp")} aria-label={`${t("side.notSetUp")}. ${t("side.choose")}`} onClick={() => setScreen("settings")}><CircleAlert /></button>
+        )}
         <div className="side-foot">
           {ai && !aiReady(ai) ? (
             <>
@@ -193,7 +196,7 @@ export function App() {
           {screen === "placement" && <Placement key={exam} done={() => setScreen("home")} />}
           {screen === "progress" && <Progress onDrill={() => setScreen("drill")} onPlacement={() => setScreen("placement")} />}
           {screen === "listening" && <Listening key={exam} />}
-          {screen === "tutor" && <Tutor key={exam} />}
+          {screen === "tutor" && <Tutor key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "writing" && <Writing key={exam} />}
           {screen === "reading" && <Reading key={exam} />}
           {screen === "library" && <Library onChange={bump} />}

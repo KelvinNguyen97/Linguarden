@@ -8,8 +8,11 @@ import { store, type BankSet } from "../lib/store";
 import { topUpBank, type TopUp } from "../lib/live";
 import { levelLabel, readingSections, sectionLabel, sectionOf, typeLabel, useTrack } from "../lib/track";
 
-type Phase = { kind: "setup" } | { kind: "preparing"; note: string } | { kind: "run"; sets: BankSet[]; runId: number; notice: string } | { kind: "done"; sets: BankSet[]; answers: Answer[] };
+type Phase = { kind: "setup" } | { kind: "preparing"; note: string } | { kind: "run"; sets: BankSet[]; runId: number; notice: string; resume?: Saved } | { kind: "done"; sets: BankSet[]; answers: Answer[] };
 interface Answer { setUid: string; q: number; choice: number | null; correct: boolean }
+/** A quiz in progress, kept so it can be resumed after leaving the screen or the app. */
+interface Saved { exam: string; level: string; drill: boolean; setIds: string[]; n: number; runId: number; i: number; answers: Answer[] }
+const SAVED = "quizInProgress";
 
 export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacement?: () => void }) {
   const { t } = useTranslation();
@@ -18,6 +21,21 @@ export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacem
   const [phase, setPhase] = useState<Phase>({ kind: "setup" });
   const [bankSize, setBankSize] = useState(0);
   const [message, setMessage] = useState("");
+  const [saved, setSaved] = useState<Saved | null>(null);
+  useEffect(() => {
+    void store.getSetting<Saved | null>(SAVED).then((s) => setSaved(s && s.exam === track.exam && s.level === level && s.drill === drill ? s : null));
+  }, [track, level, drill, phase.kind]);
+
+  const resume = async (s: Saved) => {
+    const byId = new Map((await store.sets(s.exam, s.level)).map((x) => [x.id, x]));
+    const sets = s.setIds.map((id) => byId.get(id));
+    if (sets.some((x) => !x)) {
+      await store.setSetting(SAVED, null);
+      setSaved(null);
+      return;
+    }
+    setPhase({ kind: "run", sets: sets as BankSet[], runId: s.runId, notice: "", resume: s });
+  };
 
   useEffect(() => {
     void store.sets(track.exam, level).then((b) => setBankSize(b.filter((s) => READING_SECTIONS.includes(sectionOf(profile, s.type))).length));
@@ -37,6 +55,7 @@ export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacem
     }
     const notice = [built.questions < 10 ? t("quiz.short", { have: built.questions, want: 10 }) : "", top.message ?? ""].filter(Boolean).join(" ");
     const runId = await store.startRun(drill ? "drill" : "quiz", track.exam, level, built.questions);
+    await store.setSetting(SAVED, { exam: track.exam, level, drill, setIds: built.sets.map((s) => s.id), n: built.questions, runId, i: 0, answers: [] } satisfies Saved);
     setPhase({ kind: "run", sets: built.sets, runId, notice });
   }, [track, profile, level, t, drill, READING_SECTIONS]);
 
@@ -62,6 +81,11 @@ export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacem
             <button type="button" className="btn prominent lg" onClick={() => void start()} disabled={phase.kind === "preparing"}>
               {phase.kind === "preparing" ? phase.note : <>{t("quiz.start")} <ArrowRight /></>}
             </button>
+            {saved && phase.kind === "setup" && (
+              <button type="button" className="btn bordered lg" onClick={() => void resume(saved)}>
+                <RotateCcw /> {t("quiz.resume", { i: saved.i + 1, n: saved.n })}
+              </button>
+            )}
           </div>
           {message && <p className="note err">{message}</p>}
           {onPlacement && !drill && <button type="button" className="btn" style={{ alignSelf: "flex-start", color: "var(--accent)", padding: 0 }} onClick={onPlacement}>{t("quiz.placementLink")}</button>}
@@ -69,16 +93,25 @@ export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacem
       </div>
     );
   }
-  if (phase.kind === "run") return <Session sets={phase.sets} runId={phase.runId} notice={phase.notice} onDone={(answers) => setPhase(answers.length ? { kind: "done", sets: phase.sets, answers } : { kind: "setup" })} />;
+  if (phase.kind === "run") return <Session sets={phase.sets} runId={phase.runId} notice={phase.notice} resume={phase.resume} onDone={(answers) => setPhase(answers.length ? { kind: "done", sets: phase.sets, answers } : { kind: "setup" })} />;
   return <Results sets={phase.sets} answers={phase.answers} level={level} onAgain={() => setPhase({ kind: "setup" })} />;
 }
 
-function Session({ sets, runId, notice, onDone }: { sets: BankSet[]; runId: number; notice: string; onDone: (a: Answer[]) => void }) {
+function Session({ sets, runId, notice, resume, onDone }: { sets: BankSet[]; runId: number; notice: string; resume?: Saved; onDone: (a: Answer[]) => void }) {
   const { t } = useTranslation();
   const flat = useMemo(() => sets.flatMap((s) => s.questions.map((_, q) => ({ set: s, q }))), [sets]);
-  const [i, setI] = useState(0);
-  const [chosen, setChosen] = useState<number | null>(null);
-  const [answers, setAnswers] = useState<Answer[]>([]);
+  const [i, setI] = useState(resume?.i ?? 0);
+  const [chosen, setChosen] = useState<number | null>(resume?.answers[resume.i]?.choice ?? null);
+  const [answers, setAnswers] = useState<Answer[]>(resume?.answers ?? []);
+  // keep the saved copy in step so the quiz can be resumed later
+  useEffect(() => {
+    void store.getSetting<Saved | null>(SAVED).then((s) => { if (s && s.runId === runId) void store.setSetting(SAVED, { ...s, i, answers }); });
+  }, [i, answers, runId]);
+  const finish = useCallback((a: Answer[]) => {
+    void store.finishRun(runId);
+    void store.setSetting(SAVED, null);
+    onDone(a);
+  }, [runId, onDone]);
   const [shownAt, setShownAt] = useState(() => Date.now());
   const cur = flat[i]!;
   const revealed = chosen !== null;
@@ -93,14 +126,13 @@ function Session({ sets, runId, notice, onDone }: { sets: BankSet[]; runId: numb
 
   const next = useCallback(() => {
     if (i + 1 >= flat.length) {
-      void store.finishRun(runId);
-      onDone(answers);
+      finish(answers);
     } else {
       setI(i + 1);
       setChosen(null);
       setShownAt(Date.now());
     }
-  }, [i, flat.length, runId, onDone, answers]);
+  }, [i, flat.length, finish, answers]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Enter" && revealed) next(); };
@@ -117,7 +149,7 @@ function Session({ sets, runId, notice, onDone }: { sets: BankSet[]; runId: numb
         <span>{t("quiz.progress", { i: i + 1, n: flat.length })}</span>·<span className="jp">{section.label} · {typeLabel(profile, cur.set.type)}</span>
         {cur.set.source === "live" && <span className="badge live">{t("quiz.live")}</span>}
         {cur.set.source === "sample" && <span className="badge">{t("quiz.sample")}</span>}
-        <button type="button" className="btn" style={{ marginLeft: "auto", height: 24, fontSize: 12 }} onClick={() => { void store.finishRun(runId); onDone(answers); }}>{t("quiz.end")}</button>
+        <button type="button" className="btn" style={{ marginLeft: "auto", height: 24, fontSize: 12 }} onClick={() => finish(answers)}>{t("quiz.end")}</button>
       </div>
       <div className="q-progress"><i style={{ width: `${((i + (revealed ? 1 : 0)) / flat.length) * 100}%` }} /></div>
       <QuestionView set={cur.set} qIndex={cur.q} chosen={chosen} revealed={revealed} onPick={pick} />
@@ -185,7 +217,7 @@ function Results({ sets, answers, level, onAgain }: { sets: BankSet[]; answers: 
                 <tr key={i}>
                   <td>{i + 1}</td>
                   <td className="jp" style={{ whiteSpace: "nowrap" }}>{label(set.type)}</td>
-                  <td className="jp"><Markup text={set.type === "text_grammar" ? `[${q.blank}]` : q.prompt} /></td>
+                  <td className="jp">{q.blank != null ? <>{t("quiz.blankPrompt")} <span className="nblank">{q.blank}</span></> : <Markup text={q.prompt} />}</td>
                   <td className="jp">{a.correct ? <CircleCheck size={15} color="var(--accent)" /> : "✗"} <Markup text={a.choice !== null ? q.options[a.choice]! : "—"} />{!a.correct && <span className="note"> → <Markup text={q.options[q.answer]!} /></span>}</td>
                 </tr>
               );
