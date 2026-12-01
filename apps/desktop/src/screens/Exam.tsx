@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, CircleCheck, CircleX, Clock, Headphones, Play, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, CircleCheck, CircleDashed, CircleX, Clock, Headphones, Play, Trophy } from "lucide-react";
 import type { ExamProfile, Stimulus } from "@linguarden/core";
 import { Markup } from "../components/Markup";
 import { QuestionView, Why } from "../components/QuestionView";
@@ -73,12 +73,13 @@ function ExamListening({ item, chosen, onPick }: { item: ExamItem; chosen: numbe
 }
 
 /** Runs timed parts without feedback; answers can be changed until the part ends. */
-export function ExamRunner({ parts, onFinish }: { parts: ExamPart[]; onFinish: (answers: ExamAnswer[]) => void }) {
+export function ExamRunner({ parts, notice, onFinish }: { parts: ExamPart[]; notice?: string; onFinish: (answers: ExamAnswer[]) => void }) {
   const { t } = useTranslation();
   const [p, setP] = useState(0);
   const [i, setI] = useState(0);
   const [choices, setChoices] = useState<Map<string, number>>(new Map());
   const [left, setLeft] = useState(parts[0]!.minutes * 60);
+  const [confirming, setConfirming] = useState(false);
   const choicesRef = useRef(choices);
   choicesRef.current = choices;
   const part = parts[p]!;
@@ -99,6 +100,7 @@ export function ExamRunner({ parts, onFinish }: { parts: ExamPart[]; onFinish: (
     if (p + 1 >= parts.length) return finishAll();
     setP(p + 1);
     setI(0);
+    setConfirming(false);
     setLeft(parts[p + 1]!.minutes * 60);
   }, [p, parts, finishAll]);
 
@@ -115,8 +117,15 @@ export function ExamRunner({ parts, onFinish }: { parts: ExamPart[]; onFinish: (
   const chosen = choices.get(key(item)) ?? null;
   const listening = item.section === "listening";
 
+  const unanswered = part.items.length - answered;
+  const finishClick = () => {
+    if (unanswered > 0 && !confirming) return setConfirming(true);
+    nextPart();
+  };
+
   return (
     <div className="page-inner">
+      {notice && p === 0 && i === 0 && <p className="notice">{notice}</p>}
       <div className="spread" style={{ marginBottom: 10 }}>
         <div className="q-head" style={{ margin: 0 }}>
           <span className="jp">{part.label}</span>·<span>{t("exam.partOf", { p: p + 1, n: parts.length })}</span>·<span>{t("quiz.progress", { i: i + 1, n: part.items.length })}</span>
@@ -134,10 +143,11 @@ export function ExamRunner({ parts, onFinish }: { parts: ExamPart[]; onFinish: (
           <button type="button" className="btn bordered" disabled={i === 0 || listening} onClick={() => setI(i - 1)}><ArrowLeft /> {t("exam.back")}</button>
           {i + 1 < part.items.length && <button type="button" className="btn prominent" onClick={() => { stopSpeaking(); setI(i + 1); }}>{t("quiz.next")} <ArrowRight /></button>}
         </div>
-        <button type="button" className={`btn ${i + 1 >= part.items.length ? "prominent" : "bordered"}`} onClick={nextPart}>
-          {p + 1 >= parts.length ? t("exam.finish") : t("exam.nextPart")} ({answered}/{part.items.length})
+        <button type="button" className={`btn ${i + 1 >= part.items.length || confirming ? "prominent" : "bordered"}`} onClick={finishClick}>
+          {confirming ? t("exam.confirmFinish") : p + 1 >= parts.length ? t("exam.finish") : t("exam.nextPart")} ({answered}/{part.items.length})
         </button>
       </div>
+      {confirming && <p className="note" style={{ textAlign: "right" }}>{t("exam.unanswered", { count: unanswered })}</p>}
     </div>
   );
 }
@@ -154,8 +164,8 @@ function Review({ answers }: { answers: ExamAnswer[] }) {
           return (
             <details key={k} className="row" style={{ display: "block" }}>
               <summary className="hstack" style={{ cursor: "pointer", listStyle: "none" }}>
-                {a.correct ? <CircleCheck size={16} color="var(--accent)" /> : <CircleX size={16} color="var(--red)" />}
-                <span className="jp" style={{ flex: 1 }}>{k + 1}. {typeLabel(profile, a.set.type)} · <Markup text={q.blank ? `[${q.blank}]` : q.prompt.slice(0, 60)} /></span>
+                {a.correct ? <CircleCheck size={16} color="var(--accent)" /> : a.choice === null ? <CircleDashed size={16} color="var(--label-3)" aria-label={t("exam.skipped")} /> : <CircleX size={16} color="var(--red)" />}
+                <span className="jp" style={{ flex: 1 }}>{k + 1}. {typeLabel(profile, a.set.type)} · {q.blank != null ? <>{t("quiz.blankPrompt", { n: q.blank })} <span className="nblank">{q.blank}</span></> : <Markup text={q.prompt.slice(0, 60)} />}{a.choice === null && <span className="note"> · {t("exam.skipped")}</span>}</span>
               </summary>
               <Why q={q} chosen={a.choice} />
             </details>
@@ -184,6 +194,8 @@ export function MockExam() {
   const [score, setScore] = useState<MockScore | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [notice, setNotice] = useState("");
+  const [short, setShort] = useState<{ have: number; want: number } | null>(null);
   const base = useMemo(() => layoutFor(profile, level), [profile, level]);
   const layout: MockLayout = useMemo(() => (size === "mini" ? miniLayout(base) : base), [size, base]);
 
@@ -207,13 +219,14 @@ export function MockExam() {
     const have = built.reduce((n, p) => n + p.items.length, 0);
     const want = layout.parts.reduce((n, p) => n + p.questions, 0);
     if (!have) return setNote(msgs[0] ?? t("quiz.noQuestions"));
-    if (have < want) setNote(t("exam.short", { have, want }));
+    setShort(have < want ? { have, want } : null);
+    setNotice([have < want ? t("exam.short", { have, want }) : "", msgs[0] ?? ""].filter(Boolean).join(" "));
     setParts(built);
     setPhase("run");
   };
 
   if (phase === "run") {
-    return <ExamRunner parts={parts} onFinish={(a) => { setAnswers(a); setScore(scoreMock(layout, a)); setPhase("done"); void record("mock", track.exam, level, a); }} />;
+    return <ExamRunner parts={parts} notice={notice} onFinish={(a) => { setAnswers(a); setScore(scoreMock(layout, a)); setPhase("done"); void record("mock", track.exam, level, a); }} />;
   }
   if (phase === "done" && score) {
     return (
@@ -225,6 +238,7 @@ export function MockExam() {
             <p className="subtitle" style={{ margin: 0 }}>{score.passTotal === null ? t("exam.totalNoPass", { total: score.total, max: score.max, exam: profile.name, level: levelLabel(profile, level) }) : t("exam.total", { total: score.total, pass: score.passTotal, level })}</p>
           </div>
         </div>
+        {short && <p className="notice">{t("exam.shortResult", short)}</p>}
         <h3 className="section">{t("exam.sections")}</h3>
         <div className="group">
           {score.groups.map((g) => (
@@ -278,15 +292,23 @@ export function Placement({ done }: { done: () => void }) {
   const [parts, setParts] = useState<ExamPart[] | null>(null);
   const [result, setResult] = useState<{ level: string; acc: Record<string, { answered: number; correct: number }> } | null>(null);
   const [note, setNote] = useState("");
+  const [notice, setNotice] = useState("");
   const levels = profile.levels.slice(0, 2);
+  const PER_LEVEL = 6;
 
   const start = async () => {
     const items: ExamItem[] = [];
+    const seen = await store.answeredCounts();
     for (const level of levels) {
-      const r = buildFromBank({ profile, level, bank: await store.sets(track.exam, level), seen: new Map(), n: 6, sections: readingSections(profile) });
+      // questions not answered before come first, so known answers don't inflate the estimate
+      const bank = await store.sets(track.exam, level);
+      const fresh = bank.filter((s) => !seen.get(s.id));
+      const r = buildFromBank({ profile, level, bank: fresh.length ? fresh : bank, seen, n: PER_LEVEL, sections: readingSections(profile) });
       items.push(...flatten(profile, r.sets));
     }
     if (!items.length) return setNote(t("quiz.noQuestions"));
+    const want = PER_LEVEL * levels.length;
+    setNotice(items.length < want ? t("quiz.short", { have: items.length, want }) : "");
     setParts([{ label: t("placement.title"), minutes: 15, items }]);
   };
 
@@ -296,7 +318,7 @@ export function Placement({ done }: { done: () => void }) {
         <h1 className="title">{t("placement.result", { level: result.level })}</h1>
         <div className="group">
           {Object.entries(result.acc).map(([l, a]) => (
-            <div className="row" key={l}><div className="grow">{levelLabel(profile, l)}</div><b>{a.correct}/{a.answered}</b></div>
+            <div className="row" key={l}><div className="grow">{levelLabel(profile, l)}<small>{a.answered < 3 ? t("placement.tooFew") : ""}</small></div><b>{a.correct}/{a.answered}</b></div>
           ))}
         </div>
         <div className="hstack" style={{ marginTop: 16 }}>
@@ -306,9 +328,11 @@ export function Placement({ done }: { done: () => void }) {
     );
   }
   if (parts) {
-    return <ExamRunner parts={parts} onFinish={(answers) => {
+    return <ExamRunner parts={parts} notice={notice} onFinish={(answers) => {
       const acc: Record<string, { answered: number; correct: number }> = {};
+      for (const l of levels) acc[l] = { answered: 0, correct: 0 };
       for (const a of answers) {
+        if (a.choice === null) continue; // skipped questions say nothing about the level
         const x = (acc[a.set.level] ??= { answered: 0, correct: 0 });
         x.answered++;
         if (a.correct) x.correct++;
@@ -320,7 +344,7 @@ export function Placement({ done }: { done: () => void }) {
   return (
     <div className="page-inner">
       <h1 className="title">{t("placement.title")}</h1>
-      <p className="subtitle">{t("placement.sub", { levels: levels.map((l) => levelLabel(profile, l)).join(" / ") })}</p>
+      <p className="subtitle">{t("placement.sub", { count: PER_LEVEL * levels.length, levels: levels.map((l) => levelLabel(profile, l)).join(" / ") })}</p>
       <div className="card vstack">
         <p className="note">{t("placement.how")}</p>
         <div className="hstack"><button type="button" className="btn prominent lg" onClick={() => void start()}>{t("placement.start")} <ArrowRight /></button></div>

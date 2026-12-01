@@ -26,7 +26,7 @@
     "left": "{{left}} of {{total}} AI actions left",
     "refresh": "Built-in AI · refreshes tomorrow",
     "ownLimits": "Your provider's own limits apply.",
-    "notSetUp": "Built-in AI isn't set up yet",
+    "notSetUp": "No AI provider set up yet",
     "choose": "Choose a provider"
   },
   "home": {
@@ -69,7 +69,10 @@
     "next": "Next",
     "finish": "See results",
     "enter": "Press Return to continue",
-    "placementLink": "Not sure of your level? Take the level test"
+    "placementLink": "Not sure of your level? Take the level test",
+    "short": "Only {{have}} of {{want}} questions are available right now, so this session is shorter.",
+    "blankPrompt": "Choose the best option for blank",
+    "end": "End quiz"
   },
   "q": {
     "correct": "Correct",
@@ -106,7 +109,8 @@
     "hidden": "Script hidden until you answer",
     "script": "Script",
     "done": "{{right}} of {{n}} correct",
-    "noSection": "This exam style has no listening section yet."
+    "noSection": "This exam style has no listening section yet.",
+    "again": "New listening set"
   },
   "review": {
     "title": "Review",
@@ -120,13 +124,15 @@
     "none": "No reviews due. Words you miss in quizzes are added here.",
     "allDone": "All done: {{count}} review finished.",
     "allDone_other": "All done: {{count}} reviews finished.",
-    "memoryAid": "Memory aid"
+    "memoryAid": "Memory aid",
+    "repeat": "{{count}} to repeat",
+    "retryAid": "Try memory aid again"
   },
   "library": {
     "title": "Library",
     "sub": "Ready-made question packs for {{language}} ({{exam}}). Everything here works offline.",
     "bank": "Question bank",
-    "counts": "{{pack}} from packs · {{live}} written by AI · {{sample}} samples",
+    "counts": "Packs: {{pack}} · Written by AI: {{live}} · Built-in samples: {{sample}}",
     "installed": "Installed packs",
     "noneInstalled": "No packs installed yet. The built-in samples let you try every question type.",
     "sets": "{{count}} question set",
@@ -186,7 +192,7 @@
     "use": "Use this provider",
     "appearance": "Appearance",
     "theme": "Theme",
-    "themeSub": "Dark uses Apple-style system colours and a dark glass sidebar",
+    "themeSub": "System follows your computer's setting. Both themes use Apple-style system colours and a glass sidebar.",
     "system": "System",
     "light": "Light",
     "dark": "Dark",
@@ -203,7 +209,7 @@
     "desktopOnly": "Available in the desktop app."
   },
   "aiError": {
-    "not_configured": "The AI provider isn't set up.",
+    "not_configured": "No AI provider is set up. Choose one in Settings → AI provider.",
     "not_installed": "The AI tool isn't installed on this computer.",
     "not_running": "The local model app isn't running.",
     "auth": "You're signed out of your AI provider.",
@@ -214,7 +220,8 @@
   },
   "live": {
     "usingSaved": "Using saved questions.",
-    "writing": "Writing new questions {{n}}/{{total}} ({{type}})…"
+    "writing": "Writing new questions {{n}}/{{total}} ({{type}})…",
+    "emptyLevel": "No questions for this level yet. Install a pack in Library, or let AI write some. ({{reason}})"
   },
   "drill": {
     "title": "Weak-spot drill",
@@ -267,15 +274,21 @@
     "scoreTitle": "Your score",
     "totalNoPass": "Estimated {{total}} / {{max}} · {{exam}} {{level}}",
     "disclaimerToeic": "Estimate from raw percentages on each section's 5–495 scale; real TOEIC scores are equated across test forms.",
-    "disclaimerGeneric": "Score per part from raw percentages. This exam style has no pass mark in Linguarden."
+    "disclaimerGeneric": "Score per part from raw percentages. This exam style has no pass mark in Linguarden.",
+    "confirmFinish": "Finish anyway",
+    "unanswered": "{{count}} question is unanswered. Click again to finish the part.",
+    "unanswered_other": "{{count}} questions are unanswered. Click again to finish the part.",
+    "skipped": "skipped",
+    "shortResult": "This mock had {{have}} of {{want}} questions, so the score is a rough estimate."
   },
   "placement": {
     "title": "Level test",
-    "sub": "About 12 questions from {{levels}} to suggest where to start. A level needs at least 3 answers to be judged.",
+    "sub": "Up to {{count}} questions from {{levels}} to suggest where to start. A level needs at least 3 answers to be judged.",
     "how": "No explanations during the test. Answer what you can; skipping is fine.",
     "start": "Start level test",
     "result": "Suggested level: {{level}}",
-    "use": "Study {{level}}"
+    "use": "Study {{level}}",
+    "tooFew": "Fewer than 3 answers: not judged"
   },
   "update": {
     "available": "Linguarden {{version}} is available",
@@ -317,7 +330,8 @@
       "job_interview": "Experience and strengths",
       "doctor": "Describe how you feel",
       "hotel": "Reservation, breakfast, check-out"
-    }
+    },
+    "retry": "Try again"
   },
   "writing": {
     "title": "Writing",

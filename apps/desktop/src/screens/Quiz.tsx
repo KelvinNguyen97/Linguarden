@@ -8,7 +8,7 @@ import { store, type BankSet } from "../lib/store";
 import { topUpBank, type TopUp } from "../lib/live";
 import { levelLabel, readingSections, sectionLabel, sectionOf, typeLabel, useTrack } from "../lib/track";
 
-type Phase = { kind: "setup" } | { kind: "preparing"; note: string } | { kind: "run"; sets: BankSet[]; runId: number } | { kind: "done"; sets: BankSet[]; answers: Answer[] };
+type Phase = { kind: "setup" } | { kind: "preparing"; note: string } | { kind: "run"; sets: BankSet[]; runId: number; notice: string } | { kind: "done"; sets: BankSet[]; answers: Answer[] };
 interface Answer { setUid: string; q: number; choice: number | null; correct: boolean }
 
 export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacement?: () => void }) {
@@ -35,9 +35,9 @@ export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacem
       setMessage(top.message ?? t("quiz.noQuestions"));
       return;
     }
-    if (top.message) setMessage(top.message);
+    const notice = [built.questions < 10 ? t("quiz.short", { have: built.questions, want: 10 }) : "", top.message ?? ""].filter(Boolean).join(" ");
     const runId = await store.startRun(drill ? "drill" : "quiz", track.exam, level, built.questions);
-    setPhase({ kind: "run", sets: built.sets, runId });
+    setPhase({ kind: "run", sets: built.sets, runId, notice });
   }, [track, profile, level, t, drill, READING_SECTIONS]);
 
   if (phase.kind === "setup" || phase.kind === "preparing") {
@@ -69,11 +69,11 @@ export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacem
       </div>
     );
   }
-  if (phase.kind === "run") return <Session sets={phase.sets} runId={phase.runId} onDone={(answers) => setPhase({ kind: "done", sets: phase.sets, answers })} />;
+  if (phase.kind === "run") return <Session sets={phase.sets} runId={phase.runId} notice={phase.notice} onDone={(answers) => setPhase(answers.length ? { kind: "done", sets: phase.sets, answers } : { kind: "setup" })} />;
   return <Results sets={phase.sets} answers={phase.answers} level={level} onAgain={() => setPhase({ kind: "setup" })} />;
 }
 
-function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDone: (a: Answer[]) => void }) {
+function Session({ sets, runId, notice, onDone }: { sets: BankSet[]; runId: number; notice: string; onDone: (a: Answer[]) => void }) {
   const { t } = useTranslation();
   const flat = useMemo(() => sets.flatMap((s) => s.questions.map((_, q) => ({ set: s, q }))), [sets]);
   const [i, setI] = useState(0);
@@ -112,10 +112,12 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
   const section = { label: sectionLabel(profile, sectionOf(profile, cur.set.type)) };
   return (
     <div className="page-inner">
+      {notice && i === 0 && <p className="notice">{notice}</p>}
       <div className="q-head">
         <span>{t("quiz.progress", { i: i + 1, n: flat.length })}</span>·<span className="jp">{section.label} · {typeLabel(profile, cur.set.type)}</span>
         {cur.set.source === "live" && <span className="badge live">{t("quiz.live")}</span>}
         {cur.set.source === "sample" && <span className="badge">{t("quiz.sample")}</span>}
+        <button type="button" className="btn" style={{ marginLeft: "auto", height: 24, fontSize: 12 }} onClick={() => { void store.finishRun(runId); onDone(answers); }}>{t("quiz.end")}</button>
       </div>
       <div className="q-progress"><i style={{ width: `${((i + (revealed ? 1 : 0)) / flat.length) * 100}%` }} /></div>
       <QuestionView set={cur.set} qIndex={cur.q} chosen={chosen} revealed={revealed} onPick={pick} />

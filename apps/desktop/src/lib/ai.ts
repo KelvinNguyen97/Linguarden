@@ -2,6 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import type { LLM } from "@linguarden/content";
 import { builtinAiConfigured, builtinComplete } from "./builtinAi";
+import { detectProviders } from "./native";
 import { inTauri } from "./platform";
 import { store, today } from "./store";
 
@@ -30,6 +31,31 @@ export async function getAiSettings(): Promise<AiSettings> {
 }
 export async function setAiSettings(s: AiSettings): Promise<void> {
   await store.setSetting("ai", s);
+}
+
+/** Whether a provider choice can actually be used (built-in AI needs a configured build, a key provider needs a key). */
+export function aiReady(s: AiSettings): boolean {
+  if (s.provider === "builtin") return builtinAiConfigured;
+  if (s.provider === "gemini_key") return !!s.geminiKey;
+  if (s.provider === "ollama" || s.provider === "lmstudio") return !!s.model;
+  return true;
+}
+
+/**
+ * First launch in a build without built-in AI: pick the first provider that is ready on this
+ * computer (signed-in Codex or Claude Code, then a running Ollama or LM Studio with a model).
+ * Does nothing once the learner has chosen a provider.
+ */
+export async function autoPickProvider(): Promise<AiSettings | null> {
+  if (builtinAiConfigured || !inTauri || (await store.getSetting<AiSettings>("ai"))) return null;
+  const d = await detectProviders();
+  let pick: AiSettings | null = null;
+  if (d.codex.installed && d.codex.signedIn !== false) pick = { provider: "codex" };
+  else if (d.claude.installed && d.claude.signedIn !== false) pick = { provider: "claude" };
+  else if (d.ollama.running && d.ollama.models[0]) pick = { provider: "ollama", model: d.ollama.models[0] };
+  else if (d.lmstudio.running && d.lmstudio.models[0]) pick = { provider: "lmstudio", model: d.lmstudio.models[0] };
+  if (pick) await setAiSettings(pick);
+  return pick;
 }
 
 function parseNativeError(e: unknown): AiError {
@@ -76,15 +102,15 @@ export async function allowanceLeft(): Promise<number> {
 export async function activeLlm(): Promise<LLM> {
   const s = await getAiSettings();
   if (s.provider === "builtin") {
-    if (!builtinAiConfigured) throw new AiError("not_configured", "built-in AI is not set up in this build");
+    if (!builtinAiConfigured) throw new AiError("not_configured", "Built-in AI is not set up in this build.");
     return { id: "builtin:gemini", complete: (r) => builtinComplete(r.system, r.prompt, r.json).catch((e) => Promise.reject(new AiError(navigator.onLine ? "failed" : "offline", String(e)))) };
   }
   if (s.provider === "gemini_key") {
-    if (!s.geminiKey) throw new AiError("not_configured", "no Gemini key saved");
+    if (!s.geminiKey) throw new AiError("not_configured", "No Gemini key saved.");
     const model = s.model || "gemini-3.8-flash";
     return { id: `gemini:${model}`, complete: (r) => geminiKeyComplete(s.geminiKey!, model, r.system, r.prompt, r.json) };
   }
-  if (!inTauri) throw new AiError("not_configured", "this provider needs the desktop app");
+  if (!inTauri) throw new AiError("not_configured", "This provider needs the desktop app.");
   return {
     id: `${s.provider}:${s.model ?? "default"}`,
     complete: (r) =>

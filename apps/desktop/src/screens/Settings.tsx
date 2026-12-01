@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
 import { Bot, Check, Cpu, Download, KeyRound, Laptop, RefreshCw, Sparkles, Terminal, Upload } from "lucide-react";
-import { activeLlm, allowanceLeft, DAILY_ALLOWANCE, getAiSettings, setAiSettings, type AiSettings, type ProviderKind } from "../lib/ai";
+import { activeLlm, aiReady, allowanceLeft, DAILY_ALLOWANCE, getAiSettings, setAiSettings, type AiSettings, type ProviderKind } from "../lib/ai";
 import { builtinAiConfigured } from "../lib/builtinAi";
 import { aiErrorMessage } from "../lib/live";
 import { detectProviders, type ProviderDetection } from "../lib/native";
@@ -32,8 +32,9 @@ export function Settings({ onChange }: { onChange: () => void }) {
   const { t } = useTranslation();
   const [det, setDet] = useState<ProviderDetection | null>(null);
   const [ai, setAi] = useState<AiSettings | null>(null);
-  const [sel, setSel] = useState<ProviderKind>("builtin");
-  const [draft, setDraft] = useState<AiSettings>({ provider: "builtin" });
+  const firstKind: ProviderKind = builtinAiConfigured ? "builtin" : "codex";
+  const [sel, setSel] = useState<ProviderKind>(firstKind);
+  const [draft, setDraft] = useState<AiSettings>({ provider: firstKind });
   const [test, setTest] = useState<string>("");
   const [left, setLeft] = useState(DAILY_ALLOWANCE);
   const [lang, setLang] = useState("English");
@@ -45,6 +46,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
     setDet(await detectProviders());
     const s = await getAiSettings();
     setAi(s);
+    if (aiReady(s)) setSel(s.provider);
     setLeft(await allowanceLeft());
     setLang((await store.getSetting<string>("explanationLanguage")) ?? "English");
     setAppearance(await loadAppearance());
@@ -80,7 +82,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
       const reply = await llm.complete({ system: "Reply with JSON only.", prompt: 'Return {"ok": true, "word": "<one Japanese word for hello>"}', json: true });
       setTest(`✓ ${t("settings.connected", { ms: Math.round(performance.now() - start) })} ${reply.slice(0, 60)}`);
     } catch (e) {
-      setTest(`✗ ${aiErrorMessage(e)} ${e instanceof Error ? e.message.slice(0, 160) : ""}`);
+      setTest(`✗ ${aiErrorMessage(e)}${e instanceof Error && e.message ? ` (${e.message.slice(0, 300)})` : ""}`);
     } finally {
       if (before) await setAiSettings(before);
     }
@@ -120,9 +122,9 @@ export function Settings({ onChange }: { onChange: () => void }) {
         <button type="button" className="btn bordered" onClick={() => void load()}><RefreshCw /> {t("settings.recheck")}</button>
       </div>
       <div className="group">
-        {PROVIDERS.map(({ kind, icon: Icon, color }) => {
+        {PROVIDERS.filter((p) => p.kind !== "builtin" || builtinAiConfigured).map(({ kind, icon: Icon, color }) => {
           const s = status(kind);
-          const inUse = ai?.provider === kind;
+          const inUse = !!ai && ai.provider === kind && aiReady(ai);
           return (
             <button key={kind} type="button" className="row clickable" aria-pressed={sel === kind}
               style={{ width: "100%", border: 0, background: sel === kind ? "var(--fill)" : "none", textAlign: "left" }} onClick={() => setSel(kind)}>
@@ -161,7 +163,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
         )}
         <div className="hstack">
           <button type="button" className="btn bordered" onClick={() => void runTest()}>{t("settings.test")}</button>
-          <button type="button" className="btn prominent" disabled={ai?.provider === sel && JSON.stringify(ai) === JSON.stringify(draft)} onClick={() => void use()}>{t("settings.use")}</button>
+          <button type="button" className="btn prominent" disabled={!aiReady(draft) || (ai?.provider === sel && JSON.stringify(ai) === JSON.stringify(draft))} onClick={() => void use()}>{t("settings.use")}</button>
           {test && <span className="note selectable">{test}</span>}
         </div>
       </div>

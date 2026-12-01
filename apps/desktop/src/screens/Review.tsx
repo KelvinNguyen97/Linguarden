@@ -20,21 +20,30 @@ export function Review({ onChange }: { onChange: () => void }) {
   const { track, level } = useTrack();
   const [aid, setAid] = useState<MemoryAid | string | null>(null);
   const [aidBusy, setAidBusy] = useState(false);
+  const [repeats, setRepeats] = useState<Set<number>>(new Set());
 
   useEffect(() => {
     void store.dueReviews(new Date()).then(setQueue);
   }, []);
 
   const card = queue?.[0];
-  const preview = card ? scheduler.preview(card.card) : null;
+  // one timestamp per card shown: FSRS fuzz is seeded by the time, so labels and the saved interval stay the same
+  const at = useMemo(() => new Date(), [card]);
+  const preview = useMemo(() => (card ? scheduler.preview(card.card, at) : null), [card, at, scheduler]);
 
   const grade = async (g: ReviewGrade) => {
     if (!card) return;
-    const next = scheduler.review(card.card, g);
+    const next = scheduler.review(card.card, g, at);
     await store.saveReview(card.id, next, g);
     setDone((d) => d + 1);
     setShown(false);
     setAid(null);
+    setRepeats((r) => {
+      const n = new Set(r);
+      if (g === "again") n.add(card.id);
+      else n.delete(card.id);
+      return n;
+    });
     setQueue((q) => {
       const rest = q!.slice(1);
       return g === "again" ? [...rest, { ...card, card: next }] : rest;
@@ -67,7 +76,7 @@ export function Review({ onChange }: { onChange: () => void }) {
   return (
     <div className="page-inner">
       <h1 className="title">{t("review.title")}</h1>
-      <p className="subtitle">{t("review.left", { count: queue.length })}</p>
+      <p className="subtitle">{t("review.left", { count: queue.length - repeats.size })}{repeats.size > 0 && ` · ${t("review.repeat", { count: repeats.size })}`}</p>
       <div className="card flash">
         <div className="word">{card.word}</div>
         {shown ? (
@@ -75,9 +84,10 @@ export function Review({ onChange }: { onChange: () => void }) {
             {card.reading && <div className="jp" style={{ fontSize: 22, color: "var(--accent)" }}>{card.reading}</div>}
             <div className="jp" style={{ fontSize: 17 }}><Markup text={card.context} /></div>
             <div className="note">{card.note}</div>
-            {aid === null && (
+            {(aid === null || typeof aid === "string") && (
               <button type="button" className="btn bordered" style={{ alignSelf: "center" }} disabled={aidBusy} onClick={async () => {
                 setAidBusy(true);
+                setAid(null);
                 const key = `aid:${track.language}:${card.word}`;
                 const cached = await store.getSetting<MemoryAid>(key);
                 if (cached) setAid(cached);
@@ -92,7 +102,7 @@ export function Review({ onChange }: { onChange: () => void }) {
                   }
                 }
                 setAidBusy(false);
-              }}><Sparkles /> {aidBusy ? "…" : t("review.memoryAid")}</button>
+              }}><Sparkles /> {aidBusy ? "…" : typeof aid === "string" ? t("review.retryAid") : t("review.memoryAid")}</button>
             )}
             {typeof aid === "string" && <p className="note err">{aid}</p>}
             {aid && typeof aid === "object" && (
@@ -111,7 +121,7 @@ export function Review({ onChange }: { onChange: () => void }) {
           {GRADES.map((g, i) => (
             <button key={g} type="button" onClick={() => void grade(g)}>
               <b>{t(`review.${g}`)}</b>
-              <span>{i + 1} · {formatInterval(new Date(), preview[g])}</span>
+              <span>{i + 1} · {formatInterval(at, preview[g])}</span>
             </button>
           ))}
         </div>

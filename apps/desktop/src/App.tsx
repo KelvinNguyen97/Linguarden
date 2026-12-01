@@ -12,8 +12,7 @@ import { MockExam, Placement } from "./screens/Exam";
 import { Tutor } from "./screens/Tutor";
 import { Writing } from "./screens/Writing";
 import { Reading } from "./screens/Reading";
-import { allowanceLeft, DAILY_ALLOWANCE, getAiSettings, usesAllowance, type AiSettings } from "./lib/ai";
-import { builtinAiConfigured } from "./lib/builtinAi";
+import { aiReady, allowanceLeft, autoPickProvider, DAILY_ALLOWANCE, getAiSettings, usesAllowance, type AiSettings } from "./lib/ai";
 import { ensureSample } from "./lib/live";
 import { loadAppearance } from "./lib/appearance";
 import { trackFor, tracks } from "@linguarden/exams";
@@ -69,9 +68,10 @@ export function App() {
       const savedExam = (await store.getSetting<string>("track")) ?? "jlpt";
       setExam(savedExam);
       void dailyUpdateCheck().then(setUpdate);
+      void autoPickProvider().then((p) => { if (p) bump(); }).catch(() => {});
       setLevelState((await store.getSetting<string>(`level:${savedExam}`)) ?? (await store.getSetting<string>("level")) ?? trackFor(savedExam).profile.levels[0]!);
     })();
-  }, []);
+  }, [bump]);
   useEffect(() => {
     void (async () => {
       setDue((await stats()).dueReviews);
@@ -108,7 +108,7 @@ export function App() {
   }), [track, level]);
 
   const navButton = (n: (typeof NAV)[number]) => (
-    <button key={n.id} type="button" className={screen === n.id || (n.id === "quiz" && screen === "drill") ? "on" : ""} aria-current={screen === n.id ? "page" : undefined} onClick={() => setScreen(n.id)}>
+    <button key={n.id} type="button" className={screen === n.id || (n.id === "quiz" && screen === "drill") ? "on" : ""} aria-current={screen === n.id ? "page" : undefined} aria-label={n.id === "review" && due > 0 ? `${t(`nav.${n.id}`)} (${due})` : t(`nav.${n.id}`)} title={t(`nav.${n.id}`)} onClick={() => setScreen(n.id)}>
       <n.icon />
       <span className="label-text">{t(`nav.${n.id}`)}</span>
       {n.id === "review" && due > 0 && <span className="count">{due}</span>}
@@ -123,7 +123,8 @@ export function App() {
         <div className="brand"><Logo /><span>Linguarden</span></div>
         <div ref={menuRef} style={{ position: "relative" }}>
           <button type="button" className="lang-pill" aria-haspopup="menu" aria-expanded={menu} onClick={() => setMenu(!menu)} title={t("nav.switchLanguage")}>
-            <span><span className="jp">{track.nativeName}</span> <small>· {levelLabel(track.profile, level)}</small></span>
+            <span className="pill-full"><span className="jp">{track.nativeName}</span> <small>· {levelLabel(track.profile, level)}</small></span>
+            <span className="pill-short" aria-label={`${track.nativeName} · ${levelLabel(track.profile, level)}`}>{level}</span>
             <ChevronDown size={14} />
           </button>
           {menu && (
@@ -154,7 +155,7 @@ export function App() {
           {NAV.filter((n) => n.group === "app").map(navButton)}
         </nav>
         <div className="side-foot">
-          {ai && usesAllowance(ai) && !builtinAiConfigured ? (
+          {ai && !aiReady(ai) ? (
             <>
               <strong>{t("side.notSetUp")}</strong>
               <button type="button" className="btn bordered" style={{ height: 26, marginTop: 4 }} onClick={() => setScreen("settings")}>{t("side.choose")}</button>

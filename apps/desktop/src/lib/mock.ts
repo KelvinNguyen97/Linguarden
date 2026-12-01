@@ -157,10 +157,13 @@ export function scoreMock(layout: MockLayout, answers: { section: string; correc
   return { groups, total, max, passTotal: layout.passTotal, passed };
 }
 
-/** Placement: suggests the level to study from accuracy at each level tried. */
+/**
+ * Placement: suggests the level to study from accuracy at each level tried.
+ * `available` is the exam's levels from easiest to hardest; `acc` counts answered questions only.
+ */
 export function suggestLevel(acc: Record<string, { answered: number; correct: number }>, available: string[]): string {
-  const order = ["N5", "N4", "N3", "N2", "N1"].filter((l) => available.includes(l));
-  let suggestion = order[0] ?? "N5";
+  const order = available;
+  let suggestion = order[0]!;
   for (const l of order) {
     const a = acc[l];
     if (!a || a.answered < 3) break; // too few answers to judge this level

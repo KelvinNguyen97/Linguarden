@@ -71,3 +71,14 @@ describe("update check", () => {
     expect(compareVersions("1.0", "1.0.1")).toBe(-1);
   });
 });
+
+describe("suggestLevel", () => {
+  it("uses the exam's own levels, not JLPT names", () => {
+    expect(suggestLevel({ A2: { answered: 4, correct: 4 }, B1: { answered: 4, correct: 1 } }, ["A2", "B1", "B2"])).toBe("B1");
+    expect(suggestLevel({}, ["A2", "B1"])).toBe("A2");
+  });
+  it("does not judge a level with fewer than 3 answers", () => {
+    expect(suggestLevel({ N5: { answered: 1, correct: 0 }, N4: { answered: 0, correct: 0 } }, ["N5", "N4"])).toBe("N5");
+    expect(suggestLevel({ N5: { answered: 5, correct: 5 }, N4: { answered: 2, correct: 0 } }, ["N5", "N4"])).toBe("N4");
+  });
+});

@@ -24,9 +24,24 @@ pub struct AiRequest {
 
 const TIMEOUT: Duration = Duration::from_secs(240);
 
+/// The useful part of a CLI's output for an error message: the lines that mention an error
+/// (Codex prints a long header first), or else the end of the output, at most 400 characters.
+fn excerpt(text: &str) -> String {
+    let errors: Vec<&str> = text
+        .lines()
+        .filter(|l| {
+            let l = l.to_lowercase();
+            l.contains("error") || l.contains("fatal") || l.contains("failed")
+        })
+        .collect();
+    let src = if errors.is_empty() { text.trim().to_string() } else { errors.join("\n") };
+    let chars: Vec<char> = src.chars().collect();
+    chars[chars.len().saturating_sub(400)..].iter().collect()
+}
+
 fn classify(text: &str) -> String {
     let l = text.to_lowercase();
-    let short: String = text.chars().take(400).collect();
+    let short = excerpt(text);
     if l.contains("usage limit") || l.contains("rate limit") || l.contains("quota") || l.contains("limit reached") {
         format!("limit:{short}")
     } else if l.contains("not logged in") || l.contains("login") || l.contains("authenticat") || l.contains("sign in") {
@@ -167,6 +182,16 @@ pub async fn ai_complete(request: AiRequest) -> Result<String, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn excerpt_keeps_the_error_line_after_a_long_header() {
+        let header = "OpenAI Codex v0.99\n--------\nworkdir: /tmp\nmodel: gpt\n".repeat(30);
+        let out = format!("{header}ERROR: stream disconnected before completion\n");
+        let e = excerpt(&out);
+        assert!(e.contains("stream disconnected"), "{e}");
+        assert!(!e.contains("workdir"));
+        assert!(classify(&out).starts_with("failed:ERROR"));
+    }
 
     #[test]
     fn classifies_errors() {

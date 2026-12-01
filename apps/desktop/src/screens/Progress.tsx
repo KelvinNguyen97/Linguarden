@@ -20,7 +20,7 @@ export function Progress({ onDrill, onPlacement }: { onDrill: () => void; onPlac
     sec,
     types: profile.types.filter((ty) => ty.section === sec.id && level in ty.levels).map((ty) => ({ ty, s: stats.find((x) => x.type === ty.id) })),
   }));
-  const tried = stats.filter((s) => s.answered >= 2);
+  const tried = stats.filter((s) => s.answered >= 1);
   const weakest = tried.filter((s) => s.correct / s.answered < 0.8).sort((a, b) => a.correct / a.answered - b.correct / b.answered).slice(0, 3);
   const label = (id: string) => typeLabel(profile, id);
 

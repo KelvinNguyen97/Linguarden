@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Languages, Plus, Send, Volume2 } from "lucide-react";
+import { Languages, Plus, RotateCcw, Send, Volume2 } from "lucide-react";
 import { SCENARIOS, TutorReply, inLanguage, runSkill, tutorPrompt, type ChatTurn, type Scenario } from "@linguarden/content";
 import { Markup } from "../components/Markup";
 import { aiErrorMessage } from "../lib/live";
@@ -59,6 +59,15 @@ export function Tutor() {
     const history = await store.chatMessages(session);
     setMessages(history);
     await ask(session, history.slice(0, -1), text);
+  };
+
+  /** Asks again for the last turn that got no reply (the learner's message is already saved). */
+  const retry = async () => {
+    if (session === null || busy) return;
+    const history = await store.chatMessages(session);
+    const last = history[history.length - 1];
+    if (last?.role === "learner") await ask(session, history.slice(0, -1), last.content);
+    else await ask(session, history, "");
   };
 
   const plant = async (w: { word: string; reading?: string; meaning: string }) => {
@@ -137,7 +146,12 @@ export function Tutor() {
         {busy && <div className="bubble-row tutor"><div className="bubble tutor typing"><i /><i /><i /></div></div>}
         <div ref={end} />
       </div>
-      {error && <p className="note err">{error}</p>}
+      {error && (
+        <div className="hstack" style={{ margin: "6px 0" }}>
+          <p className="note err" style={{ margin: 0 }}>{error}</p>
+          {session !== null && <button type="button" className="btn bordered" disabled={busy} onClick={() => void retry()}><RotateCcw /> {t("tutor.retry")}</button>}
+        </div>
+      )}
       <form className="composer glass" onSubmit={(e) => { e.preventDefault(); void send(); }}>
         <textarea className="jp" rows={1} value={input} placeholder={t("tutor.placeholder", { language: track.languageName })} aria-label={t("tutor.placeholder", { language: track.languageName })}
           onChange={(e) => setInput(e.target.value)}

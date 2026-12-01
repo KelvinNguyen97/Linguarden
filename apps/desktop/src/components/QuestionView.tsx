@@ -83,12 +83,18 @@ function OrderQuestion({ q, revealed, onPick }: { q: Question; revealed: boolean
   );
 }
 
-function Stimulus({ set }: { set: QuestionSet }) {
+/** Passage-blank questions (文章の文法, TOEIC Part 6): the prompt is the blank's number. */
+function BlankPrompt({ n }: { n: number }) {
+  const { t } = useTranslation();
+  return <div className="prompt">{t("quiz.blankPrompt", { n })} <span className="nblank on">{n}</span></div>;
+}
+
+function Stimulus({ set, active }: { set: QuestionSet; active?: number }) {
   const s = set.stimulus;
   if (!s) return null;
-  if (s.kind === "passage") return <div className="passage">{s.title && <b><Markup text={s.title} />{"\n"}</b>}<Markup text={s.text} /></div>;
-  if (s.kind === "document") return <div className="doc"><h4><Markup text={s.title} /></h4><div><Markup text={s.text} /></div></div>;
-  if (s.kind === "texts") return <div className="vstack">{s.texts.map((x, i) => <div key={i} className="passage"><b>{x.label}{"\n"}</b><Markup text={x.text} /></div>)}</div>;
+  if (s.kind === "passage") return <div className="passage">{s.title && <b><Markup text={s.title} />{"\n"}</b>}<Markup text={s.text} active={active} /></div>;
+  if (s.kind === "document") return <div className="doc"><h4><Markup text={s.title} /></h4><div><Markup text={s.text} active={active} /></div></div>;
+  if (s.kind === "texts") return <div className="vstack">{s.texts.map((x, i) => <div key={i} className="passage"><b>{x.label}{"\n"}</b><Markup text={x.text} active={active} /></div>)}</div>;
   return null;
 }
 
@@ -119,8 +125,7 @@ export function QuestionView({ set, qIndex, chosen, revealed, onPick, keyboard =
   const longOptions = q.options.some((o) => o.length > 12);
   const body = (
     <>
-      {!(set.type === "text_grammar") && <div className="prompt"><Markup text={q.prompt} /></div>}
-      {set.type === "text_grammar" && <div className="prompt"><span className="nblank">{q.blank}</span></div>}
+      {q.blank == null ? <div className="prompt"><Markup text={q.prompt} /></div> : <BlankPrompt n={q.blank} />}
       {isOrder ? <OrderQuestion q={q} revealed={revealed} onPick={onPick} /> : <Options q={q} chosen={chosen} revealed={revealed} onPick={onPick} single={longOptions} />}
       {revealed && <Why q={q} chosen={chosen} />}
     </>
@@ -128,7 +133,7 @@ export function QuestionView({ set, qIndex, chosen, revealed, onPick, keyboard =
   if (set.stimulus && set.stimulus.kind !== "dialogue") {
     return (
       <div className="split">
-        <div className="sticky"><Stimulus set={set} /></div>
+        <div className="sticky"><Stimulus set={set} active={q.blank ?? undefined} /></div>
         <div>{body}</div>
       </div>
     );

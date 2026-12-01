@@ -43,7 +43,7 @@ export async function topUpBank(opts: { track: Track; level: string; sections: s
     if (usesAllowance(settings) && (await allowanceLeft()) <= 0) throw new AiError("allowance", "");
     llm = await activeLlm();
   } catch (e) {
-    return { generated: 0, message: bank.length ? `${aiErrorMessage(e)} ${i18n.t("live.usingSaved")}` : aiErrorMessage(e) };
+    return { generated: 0, message: bank.length ? `${aiErrorMessage(e)} ${i18n.t("live.usingSaved")}` : i18n.t("live.emptyLevel", { reason: aiErrorMessage(e) }) };
   }
 
   // generate for the types with the fewest fresh sets, weighted toward common types

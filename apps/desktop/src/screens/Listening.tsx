@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, EyeOff, Headphones, Play, RotateCcw, Snail } from "lucide-react";
+import { ArrowRight, CircleCheck, EyeOff, Headphones, Play, RotateCcw, Snail } from "lucide-react";
 import type { Stimulus } from "@linguarden/core";
 import { Markup } from "../components/Markup";
 import { Why } from "../components/QuestionView";
@@ -28,6 +28,16 @@ export function Listening() {
   const [runId, setRunId] = useState(0);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState("");
+  const [, setVoicesReady] = useState(0);
+  useEffect(() => {
+    // WebKit loads the voice list after first render
+    if (!speechAvailable()) return;
+    const onVoices = () => setVoicesReady((n) => n + 1);
+    window.speechSynthesis.addEventListener("voiceschanged", onVoices);
+    const id = setTimeout(onVoices, 600);
+    return () => { window.speechSynthesis.removeEventListener("voiceschanged", onVoices); clearTimeout(id); };
+  }, []);
 
   const start = async () => {
     setMessage("");
@@ -35,13 +45,13 @@ export function Listening() {
     const top = await topUpBank({ track, level, sections: SECTIONS, want: 5, maxNew: 2, onProgress: setBusy });
     const built = buildFromBank({ profile, level, bank: await store.sets(track.exam, level), seen: await store.answeredCounts(), n: 5, sections: SECTIONS });
     setBusy(null);
-    if (top.message) setMessage(top.message);
-    if (!built.sets.length) return;
+    if (!built.sets.length) return setMessage(top.message ?? t("quiz.noQuestions"));
+    setNotice([built.questions < 5 ? t("quiz.short", { have: built.questions, want: 5 }) : "", top.message ?? ""].filter(Boolean).join(" "));
     setRunId(await store.startRun("listening", track.exam, level, built.questions));
     setSets(built.sets);
   };
 
-  if (sets) return <Session sets={sets} runId={runId} onDone={() => setSets(null)} />;
+  if (sets) return <Session sets={sets} runId={runId} notice={notice} onDone={() => setSets(null)} />;
   return (
     <div className="page-inner">
       <h1 className="title">{t("listening.title")}</h1>
@@ -71,7 +81,7 @@ function linesFor(d: Dialogue, options: string[]): Line[] {
   return lines;
 }
 
-function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDone: () => void }) {
+function Session({ sets, runId, notice, onDone }: { sets: BankSet[]; runId: number; notice: string; onDone: () => void }) {
   const { t } = useTranslation();
   const { track, profile } = useTrack();
   const who = (s: string | undefined) => (s ? speakerLabel(track.language, s) : "…");
@@ -80,7 +90,7 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
   const [chosen, setChosen] = useState<number | null>(null);
   const [plays, setPlays] = useState(0);
   const [talking, setTalking] = useState<string | null>(null);
-  const [right, setRight] = useState(0);
+  const [results, setResults] = useState<{ set: BankSet; q: number; choice: number; correct: boolean }[]>([]);
   const [done, setDone] = useState(false);
   const cur = flat[i]!;
   const d = cur.set.stimulus as Dialogue;
@@ -105,10 +115,10 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
     stopSpeaking();
     setTalking(null);
     setChosen(c);
-    if (c === q.answer) setRight((r) => r + 1);
+    setResults((r) => [...r, { set: cur.set, q: cur.q, choice: c, correct: c === q.answer }]);
     void store.saveAnswer(runId, { setUid: cur.set.id, qIndex: cur.q, choice: c, correct: c === q.answer, ms: 0 });
   };
-  const next = () => {
+  const next = useCallback(() => {
     if (i + 1 >= flat.length) {
       void store.finishRun(runId);
       setDone(true);
@@ -117,13 +127,57 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
     setI(i + 1);
     setChosen(null);
     setPlays(0);
-  };
+  }, [i, flat.length, runId]);
+
+  // same keys as Quiz: 1–4 to answer, Return to continue (not while a button such as 0.8× has focus)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (done || e.metaKey || e.ctrlKey || e.altKey) return;
+      const n = Number(e.key);
+      if (chosen === null && n >= 1 && n <= q.options.length) { e.preventDefault(); pick(n - 1); }
+      else if (chosen !== null && e.key === "Enter") { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); next(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   if (done) {
+    const right = results.filter((r) => r.correct).length;
+    const pct = results.length ? right / results.length : 0;
+    const C = 2 * Math.PI * 50;
     return (
       <div className="page-inner">
-        <h1 className="title">{t("listening.done", { right, n: flat.length })}</h1>
-        <div className="hstack"><button type="button" className="btn prominent" onClick={onDone}><RotateCcw /> {t("results.again")}</button></div>
+        <div className="card hstack" style={{ gap: 24 }}>
+          <svg className="score-ring" viewBox="0 0 120 120" role="img" aria-label={`${right} / ${results.length}`}>
+            <circle cx="60" cy="60" r="50" fill="none" stroke="var(--fill-2)" strokeWidth="12" />
+            <circle cx="60" cy="60" r="50" fill="none" stroke="var(--accent)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${pct * C} ${C}`} transform="rotate(-90 60 60)" />
+            <text x="60" y="68" textAnchor="middle" fontSize="26" fontWeight="700" fill="var(--label)">{right}/{results.length}</text>
+          </svg>
+          <div className="vstack" style={{ flex: 1, gap: 8 }}>
+            <h1 className="title">{t("listening.done", { right, n: results.length })}</h1>
+            <div className="hstack"><button type="button" className="btn prominent" onClick={onDone}><RotateCcw /> {t("listening.again")}</button></div>
+          </div>
+        </div>
+        <h3 className="section">{t("results.questions")}</h3>
+        <div className="group results">
+          <table>
+            <thead><tr><th>#</th><th>{t("results.type")}</th><th>{t("results.question")}</th><th>{t("results.yours")}</th></tr></thead>
+            <tbody>
+              {results.map((r, k) => {
+                const qq = r.set.questions[r.q]!;
+                const dd = r.set.stimulus as Dialogue;
+                return (
+                  <tr key={k}>
+                    <td>{k + 1}</td>
+                    <td className="jp" style={{ whiteSpace: "nowrap" }}>{typeLabel(profile, r.set.type)}</td>
+                    <td className="jp"><Markup text={dd.question || qq.prompt} /></td>
+                    <td className="jp">{r.correct ? <CircleCheck size={15} color="var(--accent)" /> : "✗"} <Markup text={qq.options[r.choice]!} />{!r.correct && <span className="note"> → <Markup text={qq.options[qq.answer]!} /></span>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </div>
     );
   }
@@ -131,6 +185,7 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
   const label = typeLabel(profile, cur.set.type);
   return (
     <div className="page-inner">
+      {notice && i === 0 && <p className="notice">{notice}</p>}
       <div className="q-head"><span>{t("quiz.progress", { i: i + 1, n: flat.length })}</span>·<span className="jp">{label}</span>{cur.set.source === "sample" && <span className="badge">{t("quiz.sample")}</span>}</div>
       <div className="q-progress"><i style={{ width: `${((i + (chosen !== null ? 1 : 0)) / flat.length) * 100}%` }} /></div>
       <div className="stage glass">
@@ -139,7 +194,7 @@ function Session({ sets, runId, onDone }: { sets: BankSet[]; runId: number; onDo
           <div className={`wave${talking ? " on" : ""}`}>{Array.from({ length: 14 }, (_, k) => <i key={k} style={{ animationDelay: `${k * 0.07}s` }} />)}</div>
           <span className="note">{t("listening.played", { count: plays })}</span>
         </div>
-        <div className="avatar" aria-hidden>{who(speakers[1])}</div>
+        {speakers.length > 1 ? <div className="avatar" aria-hidden>{who(speakers[1])}</div> : <div className="avatar ghost" aria-hidden />}
       </div>
       <div className="hstack" style={{ margin: "14px 0" }}>
         <button type="button" className="btn prominent" onClick={() => void play()}><Play /> {plays ? t("listening.replay") : t("listening.play")}</button>
