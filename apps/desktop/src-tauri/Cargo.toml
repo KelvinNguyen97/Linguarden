@@ -1,6 +1,6 @@
 [package]
 name = "linguarden"
-version = "0.3.0"
+version = "0.4.0"
 description = "Study and test any language with AI"
 license = "MIT"
 edition = "2021"
@@ -26,3 +26,4 @@ sha2 = "0.10.9"
 sherpa-onnx = "2.0.4"
 tar = "0.4.47"
 bzip2 = "0.5.2"
+cpal = "0.18"

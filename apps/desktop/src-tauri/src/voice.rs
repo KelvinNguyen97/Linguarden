@@ -116,7 +116,7 @@ fn s(p: &Path, f: &str) -> Option<String> {
     Some(p.join(f).to_string_lossy().into_owned())
 }
 
-fn create_engine(id: &str, dir: &Path) -> Result<OfflineTts, String> {
+pub fn create_engine(id: &str, dir: &Path) -> Result<OfflineTts, String> {
     let model = match id {
         "multi" => OfflineTtsModelConfig {
             supertonic: OfflineTtsSupertonicModelConfig {

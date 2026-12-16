@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Languages, Plus, RotateCcw, Send, Volume2 } from "lucide-react";
 import { SCENARIOS, TutorReply, inLanguage, runSkill, tutorPrompt, type ChatTurn, type Scenario } from "@linguarden/content";
+import { MicButton } from "../components/AsrSettings";
 import { Markup } from "../components/Markup";
 import { aiErrorMessage } from "../lib/live";
 import { aiReady, getAiSettings } from "../lib/ai";
@@ -164,6 +165,7 @@ export function Tutor({ onSettings }: { onSettings?: () => void }) {
         <textarea className="jp" rows={1} value={input} placeholder={t("tutor.placeholder", { language: track.languageName })} aria-label={t("tutor.placeholder", { language: track.languageName })}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
+        <MicButton lang={track.language} onText={(x) => x && setInput((v) => (v.trim() ? `${v.trim()} ${x}` : x))} onError={setError} />
         <button type="submit" className="btn prominent icon" disabled={!input.trim() || busy} aria-label={t("tutor.send")}><Send /></button>
       </form>
     </div>

@@ -1,8 +1,10 @@
 mod ai;
+mod asr;
 mod dict;
 mod grammar;
 mod net;
 mod providers;
+mod rec;
 mod voice;
 
 use tauri_plugin_sql::{Migration, MigrationKind};
@@ -31,7 +33,7 @@ pub fn run() {
                 .add_migrations("sqlite:linguarden.db", migrations)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![providers::detect_providers, ai::ai_complete, net::fetch_url, net::save_to_downloads, dict::dict_install, dict::dict_remove, dict::dict_installed, grammar::grammar_check, voice::voice_status, voice::voice_install, voice::voice_remove, voice::tts_synth])
+        .invoke_handler(tauri::generate_handler![providers::detect_providers, ai::ai_complete, net::fetch_url, net::save_to_downloads, dict::dict_install, dict::dict_remove, dict::dict_installed, grammar::grammar_check, voice::voice_status, voice::voice_install, voice::voice_remove, voice::tts_synth, rec::rec_start, rec::rec_stop, rec::rec_cancel, asr::asr_status, asr::asr_install, asr::asr_remove, asr::asr_transcribe])
         .run(tauri::generate_context!())
         .expect("error while running Linguarden");
 }

@@ -103,6 +103,14 @@ async function speakOffline(lines: Line[], opts: { rate?: number; lang: string; 
   }
 }
 
+/** Plays a WAV, such as the learner's own recording, stopping any other speech. */
+export function playAudio(buf: ArrayBuffer): Promise<void> {
+  stopSpeaking();
+  const j = { stopped: false } as NonNullable<typeof job>;
+  job = j;
+  return playWav(buf, j);
+}
+
 /** Plays lines in order with a different voice (or pitch) per speaker. Resolves when finished or stopped. */
 export function speak(lines: Line[], opts: { rate?: number; lang?: string; onLine?: (i: number) => void } = {}): Promise<void> {
   stopSpeaking();

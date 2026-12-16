@@ -1,5 +1,5 @@
 /**
- * Output skills (Phase 5): tutor chat, writing review, graded reading and memory aids.
+ * Output skills (Phase 5): tutor chat, writing review, graded reading, memory aids and speaking practice.
  * Each skill has a prompt builder and a strict JSON schema; `runSkill` validates the reply and
  * retries once with the problems fed back, like the question generator.
  */
@@ -156,6 +156,48 @@ export function memoryAidPrompt(ctx: SkillContext, o: { word: string; reading?: 
     'Shape: {"mnemonic": string, "examples": [{"sentence","translation"}]}',
   ].join("\n");
   return { system, prompt: `Word: ${o.word}${o.reading ? ` (${o.reading})` : ""}${o.context ? `\nSeen in: ${o.context}` : ""}` };
+}
+
+// ------------------------------------------------------------------ speaking practice
+
+export const SpeakingSet = z.object({
+  sentences: z
+    .array(
+      z.object({
+        /** One sentence to say aloud (markup allowed, e.g. furigana). */
+        text: z.string().min(1),
+        translation: z.string().min(1),
+        /** Optional pronunciation hint. */
+        tip: z.string().optional(),
+      }),
+    )
+    .min(3)
+    .max(12),
+});
+export type SpeakingSet = z.infer<typeof SpeakingSet>;
+
+export function speakingPrompt(ctx: SkillContext, o: { topic: string; count: number; knownWords: string[] }): { system: string; prompt: string } {
+  const system = [
+    `You write sentences for ${ctx.languageName} speaking and shadowing practice.`,
+    base(ctx),
+    `Write ${o.count} things people really say in conversation about the topic, from short to a little longer. One sentence each: at most about 25 characters for Japanese, Chinese or Korean, or 14 words for other languages.`,
+    "Use natural spoken phrasing, not textbook-stiff sentences. No names of real people or brands.",
+    `\`tip\` (optional, in ${ctx.explanationLanguage}): one short hint about pronouncing that sentence (long vowels, double consonants, tones, linking, stress), only when there is something worth noticing.`,
+    'Shape: {"sentences": [{"text": string, "translation": string, "tip"?: string}]}',
+  ].join("\n");
+  const known = o.knownWords.length ? `\nWords the learner has studied (use some): ${o.knownWords.slice(0, 40).join(", ")}` : "";
+  return { system, prompt: `Topic: ${o.topic}${known}` };
+}
+
+export function checkSpeaking(s: SpeakingSet, language: string): string[] {
+  const cjk = ["ja", "zh", "ko"].includes(language);
+  return s.sentences.flatMap((x, i) => {
+    const out = inLanguage(x.text, language, 0.5).map((p) => `sentences.${i}: ${p}`);
+    const plain = plainText(x.text);
+    const long = cjk ? [...plain].length > 40 : plain.split(/\s+/).length > 22;
+    if (long) out.push(`sentences.${i}: too long for one breath, keep it shorter`);
+    return out;
+  });
 }
 
 // ------------------------------------------------------------------ runner

@@ -9,6 +9,7 @@ import { listen } from "@tauri-apps/api/event";
 import { inTauri } from "./platform";
 import { PACK_REPO } from "./packs";
 import { candidates, extraTerms, isHan, rankHits, type Entry, type Hit } from "./lookup";
+import { readingSeg, segmentPlain, surfaceReading, type Seg } from "./speaking";
 
 export type { Entry, Hit, Sense } from "./lookup";
 
@@ -284,6 +285,15 @@ export async function analyze(lang: string, text: string): Promise<Token[]> {
   });
   if (at < src.length) tokens.push({ text: src.slice(at), start: at, kind: "other" });
   return tokens;
+}
+
+/** Japanese split into words with their readings, for speaking practice (needs the ja pack). */
+export async function jaSpeechSegs(text: string): Promise<Seg[]> {
+  const toks = await analyze("ja", text);
+  return toks.flatMap((t) => {
+    const r = t.kind === "word" && t.hit ? surfaceReading(t.text, t.hit.entry.head, t.hit.entry.reading) : null;
+    return r ? [readingSeg(t.text, r)] : segmentPlain("ja", t.text);
+  });
 }
 
 export interface GrammarIssue {

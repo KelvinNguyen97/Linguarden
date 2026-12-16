@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BarChart3, BookA, BookOpenText, Check, CircleAlert, ChevronDown, MessagesSquare, PenLine, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
+import { BarChart3, BookA, BookOpenText, Check, CircleAlert, ChevronDown, MessagesSquare, Mic, PenLine, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
 import { Home } from "./screens/Home";
 import { Quiz } from "./screens/Quiz";
 import { Listening } from "./screens/Listening";
@@ -12,6 +12,7 @@ import { MockExam, Placement } from "./screens/Exam";
 import { Tutor } from "./screens/Tutor";
 import { Writing } from "./screens/Writing";
 import { Reading } from "./screens/Reading";
+import { Speaking } from "./screens/Speaking";
 import { Dictionary } from "./screens/Dictionary";
 import { LookupPopup } from "./components/Dict";
 import { aiReady, allowanceLeft, autoPickProvider, DAILY_ALLOWANCE, getAiSettings, usesAllowance, type AiSettings } from "./lib/ai";
@@ -24,7 +25,7 @@ import { levelLabel, TrackContext, type TrackState } from "./lib/track";
 import { dailyUpdateCheck, openDownload, type UpdateInfo } from "./lib/update";
 import { stats, store } from "./lib/store";
 
-export type Screen = "home" | "review" | "quiz" | "drill" | "listening" | "mock" | "placement" | "progress" | "tutor" | "writing" | "reading" | "dictionary" | "library" | "settings";
+export type Screen = "home" | "review" | "quiz" | "drill" | "listening" | "mock" | "placement" | "progress" | "tutor" | "writing" | "reading" | "speaking" | "dictionary" | "library" | "settings";
 
 const NAV: { id: Screen; icon: typeof HomeIcon; group: "study" | "practice" | "app" }[] = [
   { id: "home", icon: HomeIcon, group: "study" },
@@ -34,6 +35,7 @@ const NAV: { id: Screen; icon: typeof HomeIcon; group: "study" | "practice" | "a
   { id: "mock", icon: FileText, group: "study" },
   { id: "progress", icon: BarChart3, group: "study" },
   { id: "tutor", icon: MessagesSquare, group: "practice" },
+  { id: "speaking", icon: Mic, group: "practice" },
   { id: "writing", icon: PenLine, group: "practice" },
   { id: "reading", icon: BookOpenText, group: "practice" },
   { id: "dictionary", icon: BookA, group: "practice" },
@@ -205,6 +207,7 @@ export function App() {
           {screen === "progress" && <Progress onDrill={() => setScreen("drill")} onPlacement={() => setScreen("placement")} />}
           {screen === "listening" && <Listening key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "tutor" && <Tutor key={exam} onSettings={() => setScreen("settings")} />}
+          {screen === "speaking" && <Speaking key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "writing" && <Writing key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "reading" && <Reading key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "dictionary" && <Dictionary key={exam} initial={dictWord} onSettings={() => setScreen("settings")} />}

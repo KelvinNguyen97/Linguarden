@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GradedReading, MemoryAid, SkillError, TutorReply, WritingReview, checkReading, inLanguage, memoryAidPrompt, readingPrompt, runSkill, scriptedProvider, tutorPrompt, writingPrompt, type SkillContext } from "../src";
+import { GradedReading, MemoryAid, SpeakingSet, checkSpeaking, speakingPrompt, SkillError, TutorReply, WritingReview, checkReading, inLanguage, memoryAidPrompt, readingPrompt, runSkill, scriptedProvider, tutorPrompt, writingPrompt, type SkillContext } from "../src";
 
 const ctx: SkillContext = { languageName: "Japanese", language: "ja", level: "N4", examName: "JLPT-style", explanationLanguage: "English" };
 
@@ -47,5 +47,25 @@ describe("reading checks", () => {
     const problems = checkReading(r, "ja");
     expect(problems.join()).toMatch(/not in the target language/);
     expect(problems.join()).toMatch(/needs 4 options/);
+  });
+});
+
+describe("speaking practice", () => {
+  it("asks for short spoken sentences and checks them", () => {
+    const p = speakingPrompt(ctx, { topic: "food", count: 8, knownWords: ["食べる"] });
+    expect(p.system).toContain("8 things people really say");
+    expect(p.system).toContain("furigana");
+    expect(p.prompt).toContain("食べる");
+    const s = SpeakingSet.parse({
+      sentences: [
+        { text: "{毎朝|まいあさ}コーヒーを飲みます。", translation: "I drink coffee every morning." },
+        { text: "I like coffee.", translation: "x" },
+        { text: "あ".repeat(45), translation: "x" },
+      ],
+    });
+    const problems = checkSpeaking(s, "ja");
+    expect(problems).toHaveLength(2);
+    expect(problems.join()).toMatch(/sentences\.1: .*target language/);
+    expect(problems.join()).toMatch(/sentences\.2: too long/);
   });
 });

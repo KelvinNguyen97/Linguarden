@@ -21,7 +21,8 @@
     "tutor": "Tutor chat",
     "writing": "Writing",
     "reading": "Reading",
-    "dictionary": "Dictionary"
+    "dictionary": "Dictionary",
+    "speaking": "Speaking"
   },
   "side": {
     "left": "{{left}} of {{total}} AI actions left",
@@ -466,5 +467,72 @@
     "preferSystemSub": "When this computer has its own {{language}} voices ({{count}} found).",
     "note": "Voices are made on this computer: no internet needed once downloaded, and they work on Linux too. The 31 languages include Japanese, Korean, English, Spanish, French, German, Italian, Portuguese, Russian, Vietnamese, Indonesian, Arabic and Hindi.",
     "noneForLanguage": "There is no offline voice for {{language}} yet; the system's voices are used."
+  },
+  "speaking": {
+    "title": "Speaking",
+    "sub": "Say {{language}} sentences out loud and see how close you got. Your voice is heard on this computer and never sent anywhere.",
+    "desktopOnly": "Speaking practice works in the desktop app.",
+    "needAsr": "To hear you, Linguarden needs speech recognition for {{language}}. It's a one-time download, then it works offline.",
+    "noAsr": "There is no offline speech recognition for {{language}} yet.",
+    "mode": "Practice mode",
+    "modes": {
+      "read": "Read aloud",
+      "shadow": "Shadowing"
+    },
+    "modesSub": {
+      "read": "See the sentence, listen if you like, then say it.",
+      "shadow": "Hear the sentence first and repeat it from memory; the text appears after you try."
+    },
+    "shadowNeedsVoice": "Shadowing needs a voice to play the sentences.",
+    "pick": "Choose sentences",
+    "fromAi": "New sentences",
+    "fromAiSub": "Eight everyday sentences at {{level}}, written by AI",
+    "fromAiOff": "Needs an AI provider (Settings)",
+    "fromBank": "From your questions",
+    "fromBankSub": "{{count}} sentences from your listening and reading sets",
+    "fromOwn": "Your own text",
+    "fromOwnSub": "Paste anything: a dialogue, song lyrics, a news paragraph",
+    "ownPlaceholder": "Type or paste {{language}} text…",
+    "start": "Start",
+    "progress": "Sentence {{n}} of {{total}}",
+    "quit": "End",
+    "hidden": "Listen, then say what you heard.",
+    "show": "Show the text",
+    "listen": "Listen",
+    "slow": "Listen slowly",
+    "record": "Speak",
+    "stop": "Stop",
+    "hearing": "Listening…",
+    "recordingHint": "Speak now, then press Stop.",
+    "heard": "Heard",
+    "nothing": "nothing",
+    "yours": "Your recording",
+    "again": "Try again",
+    "next": "Next",
+    "skip": "Skip",
+    "grade": {
+      "good": "Great",
+      "fair": "Close",
+      "low": "Keep going"
+    },
+    "summary": "Done!",
+    "average": "Average best score {{score}} over {{count}} sentences.",
+    "noneTried": "You skipped them all; try a few next time.",
+    "retryWeak": "Practise the ones under 85",
+    "newSet": "New sentences",
+    "mic": "Speak instead of typing"
+  },
+  "asr": {
+    "title": "Speech recognition",
+    "pack": {
+      "sensevoice": "Fast recognition: Japanese, Chinese, Korean, English",
+      "qwen3": "Recognition for 30 languages"
+    },
+    "packSub": {
+      "sensevoice": "Recommended for these four",
+      "qwen3": "Includes Spanish, French, German, Vietnamese, Thai and more"
+    },
+    "note": "Used by Speaking practice and the tutor's microphone. It runs on this computer: recordings are never saved or sent anywhere.",
+    "noneForLanguage": "There is no offline speech recognition for {{language}} yet."
   }
 }

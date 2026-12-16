@@ -370,3 +370,28 @@ input.field { user-select: text; }
 .tok.issue { text-decoration: underline wavy var(--orange, #ff9f0a); text-underline-offset: 6px; background: color-mix(in srgb, var(--orange, #ff9f0a) 12%, transparent); }
 .tok:hover, .tok.on { background: var(--accent-soft); }
 .credit { margin-top: 8px; }
+
+/* speaking practice */
+.muted { color: var(--label-2); }
+.say-card { gap: 14px; }
+.say-sentence { margin: 4px 0; font-size: 26px; line-height: 1.7; }
+.say-hidden { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 0; color: var(--label-2); }
+.say-hidden p { margin: 0; font-size: 17px; }
+.say-ok { color: var(--accent); }
+.say-close { color: var(--orange); text-decoration: underline dotted var(--orange); text-underline-offset: 7px; }
+.say-miss { color: var(--red); text-decoration: underline wavy var(--red); text-underline-offset: 7px; }
+.say-extra { color: var(--red); text-decoration: line-through; }
+.say-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.say-result { display: flex; gap: 16px; align-items: flex-start; padding-top: 12px; border-top: 0.5px solid var(--sep); }
+.say-result .grow { flex: 1; min-width: 0; }
+.say-score { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; border: 4px solid currentColor; text-align: center; line-height: 1.1; }
+.say-score b { font-size: 24px; }
+.say-score span { font-size: 11px; }
+.say-score.good, .say-badge.good { color: var(--accent); }
+.say-score.fair, .say-badge.fair { color: var(--orange); }
+.say-score.low, .say-badge.low { color: var(--red); }
+.btn.mic.live, .btn.mic.live:hover { background: var(--red); color: #fff; box-shadow: 0 0 0 calc(var(--lvl, 0) * 10px) color-mix(in srgb, var(--red) 25%, transparent); transition: box-shadow 0.1s linear; }
+.mic-big { min-width: 120px; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 560px) { .say-sentence { font-size: 21px; } .say-result { flex-direction: column; } }
