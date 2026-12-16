@@ -11,6 +11,7 @@ import { store } from "../lib/store";
 import { loadAppearance, saveAppearance, type Appearance } from "../lib/appearance";
 import { checkForUpdate, openDownload, type UpdateInfo } from "../lib/update";
 import { DictSettings } from "./Dictionary";
+import { VoiceSettings } from "../components/VoiceSettings";
 
 const PROVIDERS: { kind: ProviderKind; icon: typeof Bot; color: string }[] = [
   { kind: "builtin", icon: Sparkles, color: "var(--accent)" },
@@ -192,6 +193,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
         </div>
       </div>
 
+      <VoiceSettings />
       <DictSettings />
       <h3 className="section">{t("settings.data")}</h3>
       <div className="group">

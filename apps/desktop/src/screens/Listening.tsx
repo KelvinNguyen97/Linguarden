@@ -5,7 +5,8 @@ import type { Stimulus } from "@linguarden/core";
 import { Markup } from "../components/Markup";
 import { Why } from "../components/QuestionView";
 import { buildFromBank } from "../lib/quizBuilder";
-import { speak, speechAvailable, stopSpeaking, voicesFor, type Line } from "../lib/speech";
+import { offlineFor, speak, speechAvailable, stopSpeaking, systemSpeech, voicesFor, type Line } from "../lib/speech";
+import { useVoicesVersion, voicePackFor } from "../lib/voices";
 import { store, type BankSet } from "../lib/store";
 import { topUpBank } from "../lib/live";
 import { listeningSections, typeLabel, useTrack } from "../lib/track";
@@ -20,7 +21,7 @@ export function speakerLabel(lang: string, who: string): string {
 
 type Dialogue = Extract<Stimulus, { kind: "dialogue" }>;
 
-export function Listening() {
+export function Listening({ onSettings }: { onSettings?: () => void }) {
   const { t } = useTranslation();
   const { track, profile, level } = useTrack();
   const SECTIONS = listeningSections(profile);
@@ -30,9 +31,12 @@ export function Listening() {
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
   const [, setVoicesReady] = useState(0);
+  useVoicesVersion();
+  const offline = offlineFor(track.language);
+  const canGetVoice = !offline && !!voicePackFor(track.language);
   useEffect(() => {
     // WebKit loads the voice list after first render
-    if (!speechAvailable()) return;
+    if (!systemSpeech()) return;
     const onVoices = () => setVoicesReady((n) => n + 1);
     window.speechSynthesis.addEventListener("voiceschanged", onVoices);
     const id = setTimeout(onVoices, 600);
@@ -61,9 +65,9 @@ export function Listening() {
           <div className="row"><span className="ico" style={{ background: "var(--accent)" }}><Headphones /></span><div className="grow">{t("listening.how1")}<small>{t("listening.how1Sub")}</small></div></div>
           <div className="row"><span className="ico" style={{ background: "var(--orange)" }}><EyeOff /></span><div className="grow">{t("listening.how2")}<small>{t("listening.how2Sub")}</small></div></div>
         </div>
-        {!speechAvailable() && <p className="note err">{t("listening.noSpeech")}</p>}
+        {!speechAvailable(track.language) && <p className="note err">{t(canGetVoice ? "listening.noSpeechGetVoice" : "listening.noSpeech")} {canGetVoice && onSettings && <button type="button" className="btn link" onClick={onSettings}>{t("listening.getVoice")}</button>}</p>}
         {SECTIONS.length === 0 && <p className="note err">{t("listening.noSection")}</p>}
-        {speechAvailable() && voicesFor(track.language).length === 0 && <p className="note">{t("listening.noVoice", { language: track.languageName })}</p>}
+        {systemSpeech() && !offline && voicesFor(track.language).length === 0 && <p className="note">{t("listening.noVoice", { language: track.languageName })} {canGetVoice && onSettings && <button type="button" className="btn link" onClick={onSettings}>{t("listening.getVoice")}</button>}</p>}
         <div className="hstack">
           <button type="button" className="btn prominent lg" disabled={!!busy} onClick={() => void start()}>{busy ?? <>{t("listening.start")} <ArrowRight /></>}</button>
         </div>

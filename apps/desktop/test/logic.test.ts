@@ -82,3 +82,18 @@ describe("suggestLevel", () => {
     expect(suggestLevel({ N5: { answered: 5, correct: 5 }, N4: { answered: 2, correct: 0 } }, ["N5", "N4"])).toBe("N4");
   });
 });
+
+describe("castVoices", () => {
+  it("keeps M/F and alternates other speakers", async () => {
+    const { castVoices } = await import("../src/lib/speech");
+    const c = castVoices([
+      { speaker: "M", text: "a" },
+      { speaker: "F", text: "b" },
+      { speaker: "M", text: "c" },
+    ]);
+    expect(c.get("M")).toEqual({ female: false, variant: 0 });
+    expect(c.get("F")).toEqual({ female: true, variant: 0 });
+    const d = castVoices(["A", "B", "C"].map((speaker) => ({ speaker, text: "x" })));
+    expect([...d.values()]).toEqual([{ female: true, variant: 0 }, { female: false, variant: 0 }, { female: true, variant: 1 }]);
+  });
+});

@@ -2,6 +2,20 @@
 
 > Part of the [Linguarden spec](SPEC.md). Status: **Decided** (D24) · 2026-11-29. Final voice choices per language are confirmed by the Phase 0 bake-off; re-check licenses on each model card before shipping.
 
+## What the app ships today (0.3.0)
+
+Voices are made **on the user's computer** with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), linked into the Rust side of the Tauri app (the `sherpa-onnx` crate, static build). Voice packs download from sherpa-onnx's GitHub releases on demand (Settings → Offline voices), are checked against a SHA-256 written into the app, and are stored in the app's data folder under `voices/`. After that, no internet is needed.
+
+| Pack | Model | Languages | Download | Licence |
+|---|---|---|---|---|
+| Natural voices for 31 languages | Supertonic 3 (int8), 10 voices (5 female, 5 male), 44.1 kHz | ja, ko, en, es, fr, de, it, pt, ru, vi, id, ar, hi, tr, nl, pl, sv, uk and 13 more European languages | 129 MB | model OpenRAIL-M (Supertone), code MIT |
+| Natural Chinese voices | Kokoro 82M v1.1 multi-lang (int8), 100 Chinese voices, 24 kHz | zh (and en) | 147 MB | Apache-2.0 (hexgrad) |
+
+- **How a dialogue is voiced.** Speakers marked 女/F get female voices and 男/M male voices; other speakers alternate. Each speaker keeps one voice for the whole set. The next line is generated while the current one plays, and recent lines are cached for replays. On a 2-core machine Supertonic runs about 3× faster than real time.
+- **Playback** goes through Web Audio (the WAV is decoded in the page), so it does not depend on the platform's media framework. This matters on Linux, where WebKitGTK has no speech synthesis and its `<audio>` element needs GStreamer plugins.
+- **Fallback.** Without a pack, the app uses the system's voices (Web Speech). Settings has "Use the system's voices instead" for people who prefer them. Thai has no offline voice yet.
+- The earlier plan below (Qwen3-TTS pre-rendered packs, MeloTTS) is still the route for ready-made content; Supertonic replaced Kokoro/MeloTTS for live questions because one 129 MB pack covers 31 languages, including Korean, German and Russian, with natural quality.
+
 ## Requirements
 - Natural, clear voices, especially **Japanese** (correct readings and pitch accent matter for JLPT listening).
 - **Several distinct voices** per language (man / woman / older / younger) for dialogues.

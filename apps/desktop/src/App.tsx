@@ -17,6 +17,8 @@ import { LookupPopup } from "./components/Dict";
 import { aiReady, allowanceLeft, autoPickProvider, DAILY_ALLOWANCE, getAiSettings, usesAllowance, type AiSettings } from "./lib/ai";
 import { ensureSample } from "./lib/live";
 import { loadAppearance } from "./lib/appearance";
+import { setPreferSystemVoices } from "./lib/speech";
+import { loadVoices } from "./lib/voices";
 import { trackFor, tracks } from "@linguarden/exams";
 import { levelLabel, TrackContext, type TrackState } from "./lib/track";
 import { dailyUpdateCheck, openDownload, type UpdateInfo } from "./lib/update";
@@ -68,6 +70,8 @@ export function App() {
   useEffect(() => {
     void (async () => {
       await loadAppearance();
+      setPreferSystemVoices((await store.getSetting<boolean>("preferSystemVoices")) ?? false);
+      void loadVoices();
       await ensureSample();
       const savedExam = (await store.getSetting<string>("track")) ?? "jlpt";
       setExam(savedExam);
@@ -199,7 +203,7 @@ export function App() {
           {screen === "mock" && <MockExam key={exam} />}
           {screen === "placement" && <Placement key={exam} done={() => setScreen("home")} />}
           {screen === "progress" && <Progress onDrill={() => setScreen("drill")} onPlacement={() => setScreen("placement")} />}
-          {screen === "listening" && <Listening key={exam} />}
+          {screen === "listening" && <Listening key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "tutor" && <Tutor key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "writing" && <Writing key={exam} onSettings={() => setScreen("settings")} />}
           {screen === "reading" && <Reading key={exam} onSettings={() => setScreen("settings")} />}

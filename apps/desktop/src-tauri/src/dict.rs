@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
-const ALLOWED_HOSTS: [&str; 3] = ["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"];
+pub const ALLOWED_HOSTS: [&str; 3] = ["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"];
 
 fn valid_lang(lang: &str) -> bool {
     (2..=3).contains(&lang.len()) && lang.chars().all(|c| c.is_ascii_lowercase())
@@ -28,24 +28,38 @@ struct Progress {
     total: u64,
 }
 
+/// A reader that hashes (sha256) and counts what passes through it.
+pub struct HashingReader<R: Read, F: FnMut(u64)> {
+    inner: R,
+    hash: Sha256,
+    read: u64,
+    cb: F,
+}
+
+impl<R: Read, F: FnMut(u64)> HashingReader<R, F> {
+    pub fn new(inner: R, cb: F) -> Self {
+        Self { inner, hash: Sha256::new(), read: 0, cb }
+    }
+    /// Reads to the end (so the hash covers the whole file) and returns the hex digest.
+    pub fn finish(mut self) -> std::io::Result<String> {
+        std::io::copy(&mut self, &mut std::io::sink())?;
+        Ok(format!("{:x}", self.hash.finalize()))
+    }
+}
+
+impl<R: Read, F: FnMut(u64)> Read for HashingReader<R, F> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let n = self.inner.read(buf)?;
+        self.hash.update(&buf[..n]);
+        self.read += n as u64;
+        (self.cb)(self.read);
+        Ok(n)
+    }
+}
+
 /// Reads `body` to `dest`, gunzipping it and checking the sha256 of the compressed bytes.
-pub fn unpack(body: impl Read, dest: &std::path::Path, sha256: &str, mut on_bytes: impl FnMut(u64)) -> Result<(), String> {
-    struct Tee<R: Read, F: FnMut(u64)> {
-        inner: R,
-        hash: Sha256,
-        read: u64,
-        cb: F,
-    }
-    impl<R: Read, F: FnMut(u64)> Read for Tee<R, F> {
-        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-            let n = self.inner.read(buf)?;
-            self.hash.update(&buf[..n]);
-            self.read += n as u64;
-            (self.cb)(self.read);
-            Ok(n)
-        }
-    }
-    let mut tee = Tee { inner: body, hash: Sha256::new(), read: 0, cb: &mut on_bytes };
+pub fn unpack(body: impl Read, dest: &std::path::Path, sha256: &str, on_bytes: impl FnMut(u64)) -> Result<(), String> {
+    let mut tee = HashingReader::new(body, on_bytes);
     let tmp = dest.with_extension("part");
     {
         let mut out = BufWriter::new(File::create(&tmp).map_err(|e| e.to_string())?);
@@ -53,9 +67,7 @@ pub fn unpack(body: impl Read, dest: &std::path::Path, sha256: &str, mut on_byte
         std::io::copy(&mut gz, &mut out).map_err(|e| format!("unpack failed: {e}"))?;
         out.flush().map_err(|e| e.to_string())?;
     }
-    // drain anything after the gzip stream so the hash covers the whole file
-    std::io::copy(&mut tee, &mut std::io::sink()).map_err(|e| e.to_string())?;
-    let got = format!("{:x}", tee.hash.finalize());
+    let got = tee.finish().map_err(|e| e.to_string())?;
     if !sha256.is_empty() && got != sha256 {
         let _ = std::fs::remove_file(&tmp);
         return Err("checksum doesn't match; please download again".into());

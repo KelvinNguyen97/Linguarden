@@ -3,6 +3,7 @@ mod dict;
 mod grammar;
 mod net;
 mod providers;
+mod voice;
 
 use tauri_plugin_sql::{Migration, MigrationKind};
 
@@ -30,7 +31,7 @@ pub fn run() {
                 .add_migrations("sqlite:linguarden.db", migrations)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![providers::detect_providers, ai::ai_complete, net::fetch_url, net::save_to_downloads, dict::dict_install, dict::dict_remove, dict::dict_installed, grammar::grammar_check])
+        .invoke_handler(tauri::generate_handler![providers::detect_providers, ai::ai_complete, net::fetch_url, net::save_to_downloads, dict::dict_install, dict::dict_remove, dict::dict_installed, grammar::grammar_check, voice::voice_status, voice::voice_install, voice::voice_remove, voice::tts_synth])
         .run(tauri::generate_context!())
         .expect("error while running Linguarden");
 }

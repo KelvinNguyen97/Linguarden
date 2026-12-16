@@ -27,7 +27,7 @@ export function EntryList({ hits, lang, context, onOpenWord, compact }: { hits: 
               {h.entry.rank === 1 && <span className="badge ok">{t("dict.common")}</span>}
               {h.reasons.length > 0 && <span className="badge">{h.reasons.join(" · ")}</span>}
               <span className="entry-tools">
-                {speechAvailable() && (
+                {speechAvailable(lang) && (
                   <button type="button" className="btn icon" title={t("dict.listen")} aria-label={t("dict.listen")} onClick={() => void speak([{ speaker: "A", text: h.entry.reading && lang === "ja" ? h.entry.reading : h.entry.head }], { lang }).catch(() => undefined)}>
                     <Volume2 />
                   </button>

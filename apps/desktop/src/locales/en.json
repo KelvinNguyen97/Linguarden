@@ -113,7 +113,9 @@
     "script": "Script",
     "done": "{{right}} of {{n}} correct",
     "noSection": "This exam style has no listening section yet.",
-    "again": "New listening set"
+    "again": "New listening set",
+    "noSpeechGetVoice": "This computer has no text-to-speech for listening practice. Download an offline voice to use it.",
+    "getVoice": "Get an offline voice"
   },
   "review": {
     "title": "Review",
@@ -448,5 +450,21 @@
     "updateAvailable": "Update available ({{version}})",
     "remove": "Remove",
     "parts": "Parts"
+  },
+  "voices": {
+    "title": "Offline voices",
+    "pack": {
+      "multi": "Natural voices for 31 languages",
+      "zh": "Natural Chinese voices"
+    },
+    "size": "{{size}} download",
+    "installed": "Installed",
+    "download": "Download",
+    "remove": "Remove",
+    "try": "Try",
+    "preferSystem": "Use the system's voices instead",
+    "preferSystemSub": "When this computer has its own {{language}} voices ({{count}} found).",
+    "note": "Voices are made on this computer: no internet needed once downloaded, and they work on Linux too. The 31 languages include Japanese, Korean, English, Spanish, French, German, Italian, Portuguese, Russian, Vietnamese, Indonesian, Arabic and Hindi.",
+    "noneForLanguage": "There is no offline voice for {{language}} yet; the system's voices are used."
   }
 }

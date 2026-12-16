@@ -55,7 +55,7 @@ jobs:
             Unsigned preview build. First launch:
             - Windows: SmartScreen → "More info" → "Run anyway".
             - Linux: install the .deb (Debian, Ubuntu) or .rpm (Fedora), or make the .AppImage executable and run it.
-              Listening needs text-to-speech, which the Linux web engine does not offer yet.
+              For Listening, download a natural voice in Settings → Offline voices (the Linux web engine has no system voices).
             - macOS: drag Linguarden to Applications, then run this once in Terminal:
               xattr -dr com.apple.quarantine /Applications/Linguarden.app
               (or open it once, then System Settings → Privacy & Security → "Open Anyway").
