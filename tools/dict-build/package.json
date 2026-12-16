@@ -1,0 +1,20 @@
+{
+  "name": "@linguarden/dict-build",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Builds the offline dictionary packs (one SQLite file per language) from open data.",
+  "scripts": {
+    "build-dict": "tsx src/cli.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wndb-with-exceptions": "3.0.2",
+    "wordnet-db": "3.1.14"
+  }
+}

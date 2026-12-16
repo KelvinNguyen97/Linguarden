@@ -1,0 +1,123 @@
+name: Dictionaries
+
+# Run from the Actions tab ("Run workflow"). Builds the offline dictionary packs (one SQLite file
+# per language, gzipped) from open data and attaches them to the "dictionaries" release, which the
+# app downloads from Settings → Offline dictionary. Sources and licences: tools/dict-build/src/sources.ts.
+
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: "Languages, space separated (all: ja zh en ko es fr de it pt ru vi id th ar hi)"
+        default: "ja zh en ko es fr de it pt ru vi id th ar hi"
+  # also rebuilds everything when the builder changes on the development branch
+  push:
+    branches: [kelvin/vigilant-wright-ny043q]
+    paths: [tools/dict-build/src/**, .github/workflows/dictionaries.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      langs: ${{ steps.p.outputs.langs }}
+    steps:
+      - id: p
+        run: echo "langs=$(echo '${{ inputs.langs || 'ja zh en ko es fr de it pt ru vi id th ar hi' }}' | jq -R -c 'split(" ") | map(select(length > 0))')" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ${{ fromJson(needs.plan.outputs.langs) }}
+    env:
+      LANG_ID: ${{ matrix.lang }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Download sources
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/src && cd /tmp/src
+          case "$LANG_ID" in
+            ja)
+              gh release download --repo scriptin/jmdict-simplified --pattern 'jmdict-eng-[0-9]*.json.zip' --pattern 'kanjidic2-en-[0-9]*.json.zip'
+              unzip -o -q '*.json.zip'
+              git clone -q --depth 1 https://github.com/KanjiVG/kanjivg.git kanjivg
+              ;;
+            zh)
+              curl -fsSL -o cedict.txt.gz https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz
+              curl -fsSL -o hanzi-dictionary.txt https://raw.githubusercontent.com/skishore/makemeahanzi/master/dictionary.txt
+              curl -fsSL -o hanzi-graphics.txt https://raw.githubusercontent.com/skishore/makemeahanzi/master/graphics.txt
+              ;;
+            en) ;;
+            *)
+              NAME=$(cd "$GITHUB_WORKSPACE/tools/dict-build" && node --experimental-strip-types --no-warnings -e "import('./src/sources.ts').then(m => console.log(m.SOURCES[process.env.LANG_ID].kaikki))")
+              echo "kaikki language: $NAME"
+              URL="https://kaikki.org/dictionary/${NAME}/kaikki.org-dictionary-${NAME}.jsonl"
+              curl -fsSL --retry 3 -o kaikki.jsonl.gz "${URL}.gz" || curl -fsSL --retry 3 -o kaikki.jsonl "$URL"
+              ;;
+          esac
+          ls -la /tmp/src
+      - name: Build pack
+        working-directory: tools/dict-build
+        run: |
+          set -euo pipefail
+          OUT="/tmp/out/dict-$LANG_ID.sqlite"
+          mkdir -p /tmp/out
+          case "$LANG_ID" in
+            ja) pnpm build-dict ja --out "$OUT" --jmdict "$(ls /tmp/src/jmdict-eng-[0-9]*.json | head -1)" --kanjidic "$(ls /tmp/src/kanjidic2-en-[0-9]*.json | head -1)" --kanjivg /tmp/src/kanjivg/kanji ;;
+            zh) pnpm build-dict zh --out "$OUT" --cedict /tmp/src/cedict.txt.gz --hanzi-dict /tmp/src/hanzi-dictionary.txt --hanzi-graphics /tmp/src/hanzi-graphics.txt ;;
+            en) pnpm build-dict en --out "$OUT" --wordnet node_modules/wordnet-db/dict --wordnet-exc node_modules/wndb-with-exceptions/data ;;
+            *) pnpm build-dict "$LANG_ID" --out "$OUT" --kaikki "$(ls /tmp/src/kaikki.jsonl* | head -1)" ;;
+          esac
+          rm "$OUT"
+          ls -la /tmp/out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dict-${{ matrix.lang }}
+          path: /tmp/out/*
+          retention-days: 3
+
+  publish:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Upload to the "dictionaries" release
+        run: |
+          set -euo pipefail
+          ls -la out
+          if ! gh release view dictionaries >/dev/null 2>&1; then
+            gh release create dictionaries --title "Offline dictionaries" --latest=false --target "${{ github.sha }}" \
+              --notes "Offline dictionary packs for Linguarden, downloaded from Settings → Offline dictionary. Each pack lists its sources and licence in dictionaries.json and in the app."
+          fi
+          gh release download dictionaries --pattern dictionaries.json --dir prev || true
+          node -e '
+            const fs = require("fs");
+            const prev = fs.existsSync("prev/dictionaries.json") ? JSON.parse(fs.readFileSync("prev/dictionaries.json", "utf8")).packs : [];
+            const fresh = fs.readdirSync("out").filter((f) => f.endsWith(".sqlite.json")).map((f) => JSON.parse(fs.readFileSync("out/" + f, "utf8")));
+            const packs = [...prev.filter((p) => !fresh.some((f) => f.lang === p.lang)), ...fresh].sort((a, b) => a.lang.localeCompare(b.lang));
+            for (const p of packs) p.file = `dict-${p.lang}.sqlite.gz`;
+            fs.writeFileSync("dictionaries.json", JSON.stringify({ schema: 1, packs }, null, 2));
+            console.log(packs.map((p) => `${p.lang} ${p.entries} entries ${(p.gzSize / 1e6).toFixed(1)} MB`).join("\n"));
+          '
+          gh release upload dictionaries out/*.sqlite.gz dictionaries.json --clobber
