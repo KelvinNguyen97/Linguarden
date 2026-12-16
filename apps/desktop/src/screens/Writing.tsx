@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { PenLine, RotateCcw } from "lucide-react";
+import { PenLine, RotateCcw, SpellCheck } from "lucide-react";
 import { WRITING_TOPICS, WritingReview, runSkill, writingPrompt } from "@linguarden/content";
 import { aiErrorMessage } from "../lib/live";
 import { skillContext, withAi } from "../lib/skill";
 import { useTrack } from "../lib/track";
 import { useAiReady } from "../lib/useAi";
 import { Markup } from "../components/Markup";
+import { grammarAvailable, hasDict, onDictChange } from "../lib/dict";
+import { TextCheck } from "./Dictionary";
 
 export function Writing({ onSettings }: { onSettings?: () => void }) {
   const { t } = useTranslation();
@@ -17,6 +19,13 @@ export function Writing({ onSettings }: { onSettings?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [review, setReview] = useState<WritingReview | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [checked, setChecked] = useState<string | null>(null);
+  useEffect(() => {
+    const load = () => void hasDict(track.language).then((d) => setOffline(d || grammarAvailable(track.language)));
+    load();
+    return onDictChange(load);
+  }, [track.language]);
 
   const submit = async () => {
     setBusy(true);
@@ -47,8 +56,12 @@ export function Writing({ onSettings }: { onSettings?: () => void }) {
           <textarea className="field-area jp" rows={9} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("writing.placeholder", { language: track.languageName })} aria-label={t("writing.placeholder", { language: track.languageName })} />
           <div className="spread">
             <span className="note">{t("writing.count", { count: [...text.trim()].length })}</span>
-            <button type="button" className="btn prominent lg" disabled={busy || ready === false || [...text.trim()].length < 10} onClick={() => void submit()}><PenLine /> {busy ? t("writing.reviewing") : t("writing.review")}</button>
+            <span className="hstack">
+              {offline && <button type="button" className="btn bordered lg" disabled={!text.trim()} title={t("writing.quickCheckSub")} onClick={() => setChecked(text)}><SpellCheck /> {t("writing.quickCheck")}</button>}
+              <button type="button" className="btn prominent lg" disabled={busy || ready === false || [...text.trim()].length < 10} onClick={() => void submit()}><PenLine /> {busy ? t("writing.reviewing") : t("writing.review")}</button>
+            </span>
           </div>
+          {checked && <TextCheck text={checked} lang={track.language} level={level} onApply={(next) => { setText(next); setChecked(next); }} />}
           {error && <p className="note err">{error}</p>}
         </div>
       ) : (

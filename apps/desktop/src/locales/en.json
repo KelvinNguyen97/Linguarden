@@ -20,7 +20,8 @@
     "practice": "Practice",
     "tutor": "Tutor chat",
     "writing": "Writing",
-    "reading": "Reading"
+    "reading": "Reading",
+    "dictionary": "Dictionary"
   },
   "side": {
     "left": "{{left}} of {{total}} AI actions left",
@@ -369,7 +370,9 @@
       "style": "Style",
       "other": "Other"
     },
-    "needsAi": "Writing review needs an AI provider."
+    "needsAi": "Writing review needs an AI provider.",
+    "quickCheck": "Quick check",
+    "quickCheckSub": "Check words (and English grammar) on this computer, without AI"
   },
   "reading": {
     "title": "Graded reading",
@@ -388,5 +391,62 @@
       "culture": "Culture"
     },
     "needsAi": "Graded reading needs an AI provider."
+  },
+  "dict": {
+    "title": "Dictionary",
+    "sub": "Look up {{language}} words and characters, and check a text, offline.",
+    "getIntro": "Download the {{language}} dictionary once. After that, looking up words and checking text works without internet or AI, and you can select any word in the app to see what it means.",
+    "desktopOnly": "Dictionaries can be downloaded in the desktop app.",
+    "allInSettings": "Dictionaries for other languages are in",
+    "tabLookup": "Look up",
+    "tabCheck": "Check text",
+    "searchPlaceholder": "Type a {{language}} word, or paste a sentence",
+    "tip": "Tip: select a word on any page (questions, passages, explanations, chat) to look it up right there.",
+    "notFound": "“{{word}}” isn't in the dictionary.",
+    "notFoundSpelling": "“{{word}}” isn't in the dictionary. Check the spelling, or it may be a name or a rare word.",
+    "notInDict": "Not in the dictionary",
+    "common": "common",
+    "listen": "Listen",
+    "addReview": "Add to reviews",
+    "added": "Added to your reviews.",
+    "had": "Already in your reviews.",
+    "moreSenses_one": "{{count}} more meaning in the full entry",
+    "moreSenses_other": "{{count}} more meanings in the full entry",
+    "strokeOrder": "Stroke order",
+    "replay": "Replay stroke order",
+    "strokes_one": "{{count}} stroke",
+    "strokes_other": "{{count}} strokes",
+    "grade": "Grade {{grade}}",
+    "secondary": "Secondary school",
+    "radical": "Radical",
+    "lookup": "Dictionary",
+    "openFull": "Open in Dictionary",
+    "close": "Close",
+    "charsHint": "Open in Dictionary for the characters and their stroke order.",
+    "checkPlaceholder": "Paste or write some {{language}} to check",
+    "checkWhat": "Shows what each word means and marks words the dictionary doesn't know.",
+    "checkWhatEn": "Marks grammar and spelling problems and shows what each word means.",
+    "check": "Check",
+    "checking": "Checking…",
+    "issues_one": "{{count}} grammar or spelling issue",
+    "issues_other": "{{count}} grammar or spelling issues",
+    "unknownWords_one": "{{count}} unknown word",
+    "unknownWords_other": "{{count}} unknown words",
+    "kanjiAbove_one": "{{count}} kanji above {{level}}",
+    "kanjiAbove_other": "{{count}} kanji above {{level}}",
+    "beyondJlpt": "not in JLPT",
+    "checkLegend": "Click a word for its meaning. Red: not in the dictionary. Orange: grammar or spelling.",
+    "removeIt": "Remove it",
+    "settingsTitle": "Offline dictionaries",
+    "settingsNote": "Downloaded from GitHub. Each dictionary lists its sources and licence in the Dictionary page.",
+    "otherLanguages": "Show other languages",
+    "installed": "Installed",
+    "packInfo": "{{size}} download · {{count}} entries",
+    "noPack": "No dictionary yet for this language",
+    "download": "Download",
+    "update": "Update",
+    "updateAvailable": "Update available ({{version}})",
+    "remove": "Remove",
+    "parts": "Parts"
   }
 }

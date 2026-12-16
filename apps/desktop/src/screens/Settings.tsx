@@ -10,6 +10,7 @@ import { inTauri } from "../lib/platform";
 import { store } from "../lib/store";
 import { loadAppearance, saveAppearance, type Appearance } from "../lib/appearance";
 import { checkForUpdate, openDownload, type UpdateInfo } from "../lib/update";
+import { DictSettings } from "./Dictionary";
 
 const PROVIDERS: { kind: ProviderKind; icon: typeof Bot; color: string }[] = [
   { kind: "builtin", icon: Sparkles, color: "var(--accent)" },
@@ -191,6 +192,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
         </div>
       </div>
 
+      <DictSettings />
       <h3 className="section">{t("settings.data")}</h3>
       <div className="group">
         <div className="row">
