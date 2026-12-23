@@ -60,6 +60,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop/src-tauri
+      # rust-cache can bring back the folder of downloaded sherpa-onnx libraries without the
+      # libraries in it, and sherpa-onnx's build script then skips the download: start it afresh.
+      - name: Check the cached sherpa-onnx libraries
+        shell: bash
+        run: |
+          if [ -d apps/desktop/src-tauri/target/sherpa-onnx-prebuilt ] && ! find apps/desktop/src-tauri/target/sherpa-onnx-prebuilt -name '*sherpa-onnx-c-api*' | grep -q .; then
+            rm -rf apps/desktop/src-tauri/target/sherpa-onnx-prebuilt
+          fi
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
