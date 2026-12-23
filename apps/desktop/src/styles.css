@@ -395,3 +395,12 @@ input.field { user-select: text; }
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 560px) { .say-sentence { font-size: 21px; } .say-result { flex-direction: column; } }
+
+/* short windows: the menu scrolls inside the sidebar instead of being cut off */
+.nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin: 0 -4px; padding: 0 4px; }
+.nav::-webkit-scrollbar { width: 6px; }
+.nav::-webkit-scrollbar-thumb { background: var(--fill-2); border-radius: 3px; }
+.side-foot, .side-alert { flex: none; }
+@media (max-height: 680px) { .side-foot { display: none; } .nav-label { padding-top: 8px; } }
+.window { grid-template-rows: minmax(0, 1fr); }
+.sidebar { min-height: 0; }

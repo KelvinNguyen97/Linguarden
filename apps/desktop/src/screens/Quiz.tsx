@@ -88,7 +88,7 @@ export function Quiz({ drill = false, onPlacement }: { drill?: boolean; onPlacem
             )}
           </div>
           {message && <p className="note err">{message}</p>}
-          {onPlacement && !drill && <button type="button" className="btn" style={{ alignSelf: "flex-start", color: "var(--accent)", padding: 0 }} onClick={onPlacement}>{t("quiz.placementLink")}</button>}
+          {onPlacement && !drill && <button type="button" className="btn" style={{ alignSelf: "flex-start", color: "var(--accent)", padding: 0, maxWidth: "100%", whiteSpace: "normal", height: "auto", textAlign: "left" }} onClick={onPlacement}>{t("quiz.placementLink")}</button>}
         </div>
       </div>
     );
