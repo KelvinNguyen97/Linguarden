@@ -482,7 +482,26 @@
     "noneForLanguage": "There is no offline voice for {{language}} yet; the system's voices are used.",
     "preparing": "Preparing the voice…",
     "playing": "Playing… (stop)",
-    "blocked": "Sound couldn't start. Check that this computer has a working speaker or headphones and isn't muted, then try again."
+    "blocked": "Sound couldn't start. Check that this computer has a working speaker or headphones and isn't muted, then try again.",
+    "vv": {
+      "title": "Japanese character voices (VOICEVOX)",
+      "intro": "Anime-style voices for Japanese, free to use in Linguarden. Each download is about 60 MB and some hold more than one character.",
+      "engineFirst": "The first download also gets the VOICEVOX engine and its dictionary ({{size}}).",
+      "gender": {
+        "f": "Female voice",
+        "m": "Male voice",
+        "n": "Any role"
+      },
+      "sameDownload": "same download as {{names}}",
+      "style": "Speaking style",
+      "use": "Use in Japanese",
+      "useFor": "Use {{name}} in Japanese",
+      "remove": "Remove the download ({{names}})",
+      "inUse": "Japanese dialogues use the switched-on characters: women's lines get female voices and men's lines male voices where there are some.",
+      "noneInUse": "No character is switched on, so Japanese uses the natural voices above.",
+      "about": "Voices are made on this device with VOICEVOX by Hiroshiba (voicevox.hiroshiba.jp), VOICEVOX CORE (MIT) and the VOICEVOX ONNX Runtime; each character's own terms apply.",
+      "credits": "Voices"
+    }
   },
   "speaking": {
     "title": "Speaking",

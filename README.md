@@ -32,4 +32,4 @@ pnpm dev
 
 ## License
 
-[MIT](LICENSE). Bundled language data and content packs keep their own licenses.
+[MIT](LICENSE). Bundled language data and content packs keep their own licenses. Japanese character voices are made with [VOICEVOX](https://voicevox.hiroshiba.jp/); each character's credit line is in Settings → Offline voices and in [docs/TTS.md](docs/TTS.md#japanese-character-voices-voicevox).

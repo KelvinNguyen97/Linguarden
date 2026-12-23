@@ -25,6 +25,8 @@ sha2 = "0.10.9"
 sherpa-onnx = "2.0.4"
 tar = "0.4.47"
 bzip2 = "0.5.2"
+libloading = "0.8"
+zip = { version = "2", default-features = false, features = ["deflate"] }
 
 # Desktop: the operating system's certificate store (works behind company proxies) and cpal for
 # the microphone. Phones use the bundled web root certificates and record in the webview

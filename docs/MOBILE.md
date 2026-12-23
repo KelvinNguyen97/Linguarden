@@ -14,6 +14,7 @@ for Android from `src-tauri`, with `tauri.android.conf.json` on top of `tauri.co
 | Layout | Sidebar | The sidebar becomes a drawer; a top bar opens it and shows the language and due reviews. Bigger touch targets, 16px text in fields (no zoom on focus), safe-area padding. Same CSS file, `@media (max-width: 640px)`, so a narrow browser window shows it too. |
 | AI | Built-in Gemini, ChatGPT plan (Codex CLI), Claude plan (Claude Code), Ollama, LM Studio, own Gemini key | **Built-in AI through OpenRouter** (default, no setup), own OpenRouter key, own Gemini key. The CLI and local-model providers run programs on the computer, so `ai.rs` and `providers.rs` aren't built for phones. |
 | Offline voices (Listening, tutor, dictionary) | sherpa-onnx | Same. sherpa-onnx ships Android libraries and copies them into the APK. The 128–147 MB voice packs download on demand, as on desktop. |
+| Japanese character voices (VOICEVOX) | Engine libraries download with the first character | The engine libraries are in the APK (`scripts/android-voicevox.mjs`, run by the Android workflow after `tauri android init`); the dictionary and each character's voice model download on demand. See [TTS.md](TTS.md#japanese-character-voices-voicevox). |
 | Speaking practice | cpal records on the Rust side | The webview records (`getUserMedia`, which asks for the microphone), resamples to 16 kHz and hands the samples to `rec_submit`; trimming and speech recognition are the same Rust code. cpal isn't built for phones. |
 | Offline dictionaries | Download on demand | Same (stored in the app's own folder). |
 | Word look-up popup | Select a word with the mouse | Long-press a word; the popup appears when the selection settles. |
@@ -23,7 +24,7 @@ for Android from `src-tauri`, with `tauri.android.conf.json` on top of `tauri.co
 
 Code: `lib/platform.ts` (`isMobile`), `lib/cloudAi.ts`, `lib/firebase.ts`, `lib/webMic.ts`,
 `src-tauri/src/lib.rs` (`#[cfg(desktop)]` / `#[cfg(mobile)]` command lists), `src-tauri/src/rec.rs`
-(`rec_submit`), `scripts/android-manifest.mjs`.
+(`rec_submit`), `scripts/android-manifest.mjs`, `scripts/android-voicevox.mjs`.
 
 ## Built-in AI through OpenRouter
 

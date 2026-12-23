@@ -74,6 +74,7 @@ jobs:
         run: |
           pnpm tauri android init --ci
           node scripts/android-manifest.mjs
+          node scripts/android-voicevox.mjs
       - name: Build
         working-directory: apps/desktop
         run: pnpm tauri android build --debug --apk --target aarch64 --target x86_64 --ci
@@ -83,7 +84,7 @@ jobs:
           apk=$(find . -name '*.apk' | head -n 1)
           unzip -l "$apk" | grep -E 'lib/.*\.so$'
           for abi in arm64-v8a x86_64; do
-            for so in liblinguarden_lib.so libsherpa-onnx-c-api.so libonnxruntime.so; do
+            for so in liblinguarden_lib.so libsherpa-onnx-c-api.so libonnxruntime.so libvoicevox_core.so libvoicevox_onnxruntime.so libc++_shared.so; do
               unzip -l "$apk" | grep -q "lib/$abi/$so" || { echo "missing lib/$abi/$so"; exit 1; }
             done
           done

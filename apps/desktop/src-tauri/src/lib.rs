@@ -10,6 +10,7 @@ mod net;
 mod providers;
 mod rec;
 mod voice;
+mod voicevox;
 
 use tauri_plugin_sql::{Migration, MigrationKind};
 
@@ -38,8 +39,8 @@ pub fn run() {
                 .build(),
         );
     #[cfg(desktop)]
-    let builder = builder.invoke_handler(tauri::generate_handler![providers::detect_providers, ai::ai_complete, net::fetch_url, net::save_to_downloads, dict::dict_install, dict::dict_remove, dict::dict_installed, grammar::grammar_check, voice::voice_status, voice::voice_install, voice::voice_remove, voice::tts_synth, rec::rec_start, rec::rec_stop, rec::rec_cancel, rec::rec_submit, asr::asr_status, asr::asr_install, asr::asr_remove, asr::asr_transcribe]);
+    let builder = builder.invoke_handler(tauri::generate_handler![providers::detect_providers, ai::ai_complete, net::fetch_url, net::save_to_downloads, dict::dict_install, dict::dict_remove, dict::dict_installed, grammar::grammar_check, voice::voice_status, voice::voice_install, voice::voice_remove, voice::tts_synth, voicevox::voicevox_catalog, voicevox::voicevox_install, voicevox::voicevox_remove, voicevox::voicevox_synth, rec::rec_start, rec::rec_stop, rec::rec_cancel, rec::rec_submit, asr::asr_status, asr::asr_install, asr::asr_remove, asr::asr_transcribe]);
     #[cfg(mobile)]
-    let builder = builder.invoke_handler(tauri::generate_handler![net::fetch_url, net::save_to_downloads, dict::dict_install, dict::dict_remove, dict::dict_installed, grammar::grammar_check, voice::voice_status, voice::voice_install, voice::voice_remove, voice::tts_synth, rec::rec_submit, asr::asr_status, asr::asr_install, asr::asr_remove, asr::asr_transcribe]);
+    let builder = builder.invoke_handler(tauri::generate_handler![net::fetch_url, net::save_to_downloads, dict::dict_install, dict::dict_remove, dict::dict_installed, grammar::grammar_check, voice::voice_status, voice::voice_install, voice::voice_remove, voice::tts_synth, voicevox::voicevox_catalog, voicevox::voicevox_install, voicevox::voicevox_remove, voicevox::voicevox_synth, rec::rec_submit, asr::asr_status, asr::asr_install, asr::asr_remove, asr::asr_transcribe]);
     builder.run(tauri::generate_context!()).expect("error while running Linguarden");
 }
