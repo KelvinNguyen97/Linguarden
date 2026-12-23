@@ -466,7 +466,10 @@
     "preferSystem": "Use the system's voices instead",
     "preferSystemSub": "When this computer has its own {{language}} voices ({{count}} found).",
     "note": "Voices are made on this computer: no internet needed once downloaded, and they work on Linux too. The 31 languages include Japanese, Korean, English, Spanish, French, German, Italian, Portuguese, Russian, Vietnamese, Indonesian, Arabic and Hindi.",
-    "noneForLanguage": "There is no offline voice for {{language}} yet; the system's voices are used."
+    "noneForLanguage": "There is no offline voice for {{language}} yet; the system's voices are used.",
+    "preparing": "Preparing the voice…",
+    "playing": "Playing… (stop)",
+    "blocked": "Sound couldn't start. Check that this computer has a working speaker or headphones and isn't muted, then try again."
   },
   "speaking": {
     "title": "Speaking",

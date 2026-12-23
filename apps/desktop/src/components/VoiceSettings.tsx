@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AudioLines, CloudDownload, Play, Trash2 } from "lucide-react";
+import { AudioLines, CloudDownload, Loader2, Play, Square, Trash2 } from "lucide-react";
 import { installVoice, isInstalled, removeVoice, useVoicesVersion, voicePackFor, VOICE_PACKS, type VoicePack } from "../lib/voices";
 import { setPreferSystemVoices, speak, stopSpeaking, systemSpeech, voicesFor } from "../lib/speech";
 import { inTauri } from "../lib/platform";
@@ -32,6 +32,7 @@ function VoiceRow({ pack, lang }: { pack: VoicePack; lang: string }) {
   useVoicesVersion();
   const [progress, setProgress] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [playing, setPlaying] = useState<"" | "preparing" | "playing">("");
   const installed = isInstalled(pack.id);
   const tryLang = pack.langs.includes(lang) ? lang : pack.langs[0]!;
   const install = async () => {
@@ -45,12 +46,19 @@ function VoiceRow({ pack, lang }: { pack: VoicePack; lang: string }) {
     setProgress(null);
   };
   const tryIt = async () => {
+    if (playing) {
+      stopSpeaking();
+      setPlaying("");
+      return;
+    }
     setError("");
+    setPlaying("preparing");
     try {
-      await speak([{ speaker: "F", text: SAMPLE[tryLang] ?? SAMPLE.en! }, { speaker: "M", text: SAMPLE[tryLang] ?? SAMPLE.en! }], { lang: tryLang });
+      await speak([{ speaker: "F", text: SAMPLE[tryLang] ?? SAMPLE.en! }, { speaker: "M", text: SAMPLE[tryLang] ?? SAMPLE.en! }], { lang: tryLang, onLine: () => setPlaying("playing") });
     } catch (e) {
       setError(String(e instanceof Error ? e.message : e));
     }
+    setPlaying("");
   };
   return (
     <div className="row" style={{ flexWrap: "wrap" }}>
@@ -63,7 +71,9 @@ function VoiceRow({ pack, lang }: { pack: VoicePack; lang: string }) {
       </div>
       {installed ? (
         <>
-          <button type="button" className="btn bordered" onClick={() => void tryIt()}><Play /> {t("voices.try")}</button>
+          <button type="button" className="btn bordered" aria-live="polite" onClick={() => void tryIt()}>
+            {playing === "preparing" ? <><Loader2 className="spin" /> {t("voices.preparing")}</> : playing === "playing" ? <><Square /> {t("voices.playing")}</> : <><Play /> {t("voices.try")}</>}
+          </button>
           <button type="button" className="btn icon" title={t("voices.remove")} aria-label={t("voices.remove")} onClick={() => { stopSpeaking(); void removeVoice(pack.id); }}><Trash2 /></button>
         </>
       ) : (

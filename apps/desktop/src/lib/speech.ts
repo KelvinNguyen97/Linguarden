@@ -6,6 +6,7 @@
  */
 import { spokenText } from "@linguarden/core";
 import { hasOfflineVoice, synth } from "./voices";
+import i18n from "../i18n";
 
 export function systemSpeech(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
@@ -60,7 +61,9 @@ let ctx: AudioContext | null = null;
  */
 async function playWav(buf: ArrayBuffer, j: NonNullable<typeof job>): Promise<void> {
   ctx ??= new AudioContext();
-  if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+  if (ctx.state !== "running") await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
+  // a paused audio engine would wait forever without a sound: say so instead
+  if (ctx.state !== "running") throw new Error(i18n.t("voices.blocked"));
   // decodeAudioData detaches its input, and synth() caches buffers, so decode a copy
   const audio = await ctx.decodeAudioData(buf.slice(0));
   if (j.stopped) return;
@@ -69,7 +72,10 @@ async function playWav(buf: ArrayBuffer, j: NonNullable<typeof job>): Promise<vo
     src.buffer = audio;
     src.connect(ctx!.destination);
     j.source = src;
+    // in case "ended" never comes (audio device gone), finish a little after the clip would
+    const guard = setTimeout(() => end(), (audio.duration + 2) * 1000);
     const end = () => {
+      clearTimeout(guard);
       j.done = undefined;
       j.source = undefined;
       resolve();
@@ -78,6 +84,20 @@ async function playWav(buf: ArrayBuffer, j: NonNullable<typeof job>): Promise<vo
     src.onended = end;
     src.start();
   });
+}
+
+// Some web engines only start audio from a click: wake the audio engine on the first one.
+if (typeof window !== "undefined" && typeof AudioContext !== "undefined") {
+  const wake = () => {
+    try {
+      ctx ??= new AudioContext();
+      if (ctx.state !== "running") void ctx.resume().catch(() => {});
+    } catch {
+      // no audio device
+    }
+  };
+  window.addEventListener("pointerdown", wake, { capture: true });
+  window.addEventListener("keydown", wake, { capture: true });
 }
 
 async function speakOffline(lines: Line[], opts: { rate?: number; lang: string; onLine?: (i: number) => void }): Promise<void> {
