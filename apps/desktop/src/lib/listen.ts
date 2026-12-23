@@ -1,11 +1,13 @@
 /**
  * Speech recognition and the microphone for speaking practice (sherpa-onnx and cpal, see
- * src-tauri/src/asr.rs and rec.rs). Recordings stay in memory on this computer.
+ * src-tauri/src/asr.rs and rec.rs; on phones the webview records, see webMic.ts). Recordings
+ * stay in memory on this device.
  */
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { inTauri } from "./platform";
+import { inTauri, isMobile } from "./platform";
+import { startWebMic, type WebRecorder } from "./webMic";
 
 export interface AsrPack {
   id: "sensevoice" | "qwen3";
@@ -99,6 +101,9 @@ export function useAsrVersion(): number {
 
 // ---------- recording ----------
 
+/** Same limit as MAX_SECONDS in src-tauri/src/rec.rs. */
+const MAX_SECONDS = 30;
+let web: WebRecorder | null = null;
 let offLevel: UnlistenFn | null = null;
 let offLimit: UnlistenFn | null = null;
 
@@ -113,6 +118,11 @@ function unlisten() {
  * when the 30-second limit is reached (call stopRecording then).
  */
 export async function startRecording(onLevel: (level: number) => void, onLimit: () => void): Promise<void> {
+  if (isMobile) {
+    web?.cancel();
+    web = await startWebMic(onLevel, onLimit, MAX_SECONDS);
+    return;
+  }
   unlisten();
   offLevel = await listen<number>("rec-level", (e) => onLevel(e.payload));
   offLimit = await listen("rec-limit", () => onLimit());
@@ -126,11 +136,23 @@ export async function startRecording(onLevel: (level: number) => void, onLimit: 
 
 /** Stops the microphone and returns the speech as a WAV (silence trimmed). */
 export async function stopRecording(): Promise<ArrayBuffer> {
+  if (isMobile) {
+    const r = web?.stop();
+    web = null;
+    if (!r) throw new Error("not recording");
+    // raw little-endian f32 samples; rec_submit trims the silence and keeps them for asr_transcribe
+    return invoke<ArrayBuffer>("rec_submit", new Uint8Array(r.samples.buffer, r.samples.byteOffset, r.samples.byteLength), { headers: { "x-sample-rate": String(r.rate) } });
+  }
   unlisten();
   return invoke<ArrayBuffer>("rec_stop");
 }
 
 export function cancelRecording(): void {
+  if (isMobile) {
+    web?.cancel();
+    web = null;
+    return;
+  }
   unlisten();
   if (inTauri) void invoke("rec_cancel").catch(() => {});
 }

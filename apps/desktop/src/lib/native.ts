@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import { isMobile } from "./platform";
 
 export const inTauri = typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
@@ -30,8 +31,17 @@ const SAMPLE: ProviderDetection = {
   lmstudio: { running: false, address: "http://127.0.0.1:1234", models: [] },
 };
 
+/** Phones run no AI programs (the command isn't built there). */
+const NONE: ProviderDetection = {
+  codex: { installed: false, path: null, version: null, signedIn: null },
+  claude: { installed: false, path: null, version: null, signedIn: null },
+  ollama: { running: false, address: "", models: [] },
+  lmstudio: { running: false, address: "", models: [] },
+};
+
 /** Detects installed AI CLIs and local model servers (Rust side, see src-tauri/src/providers.rs). */
 export async function detectProviders(): Promise<ProviderDetection> {
+  if (isMobile) return NONE;
   if (!inTauri) return SAMPLE;
   return invoke<ProviderDetection>("detect_providers");
 }

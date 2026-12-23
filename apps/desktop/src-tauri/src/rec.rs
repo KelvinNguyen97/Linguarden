@@ -6,13 +6,22 @@
 //!
 //! Testing without a microphone: set LINGUARDEN_FAKE_MIC=/path/to/file.wav and that file is
 //! "recorded" instead.
+//!
+//! On phones there is no cpal: the webview records (getUserMedia, which asks for the microphone
+//! permission) and hands the samples over with `rec_submit` (see docs/MOBILE.md).
 
+#[cfg(desktop)]
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
+#[cfg(desktop)]
 use cpal::{FromSample, Sample, SampleFormat, SizedSample};
-use std::sync::mpsc;
-use std::sync::{Arc, Mutex};
+use std::sync::Mutex;
+#[cfg(desktop)]
+use std::sync::{mpsc, Arc};
+#[cfg(desktop)]
 use std::thread::JoinHandle;
+#[cfg(desktop)]
 use std::time::{Duration, Instant};
+#[cfg(desktop)]
 use tauri::{AppHandle, Emitter};
 
 /// Longest recording; the stream stops by itself after this.
@@ -31,11 +40,13 @@ impl Recording {
     }
 }
 
+#[cfg(desktop)]
 struct Active {
     stop: mpsc::Sender<()>,
     join: JoinHandle<Result<Recording, String>>,
 }
 
+#[cfg(desktop)]
 static ACTIVE: Mutex<Option<Active>> = Mutex::new(None);
 static LAST: Mutex<Option<Recording>> = Mutex::new(None);
 
@@ -64,6 +75,7 @@ pub fn trim(r: &Recording) -> Option<Recording> {
     Some(Recording { samples: r.samples[a..b].to_vec(), rate: r.rate })
 }
 
+#[cfg(desktop)]
 fn push_mono<T>(data: &[T], channels: usize, buf: &Mutex<Vec<f32>>, cap: usize)
 where
     T: Sample,
@@ -78,6 +90,7 @@ where
     }
 }
 
+#[cfg(desktop)]
 fn build<T>(device: &cpal::Device, config: cpal::StreamConfig, buf: Arc<Mutex<Vec<f32>>>, cap: usize) -> Result<cpal::Stream, String>
 where
     T: SizedSample,
@@ -89,6 +102,7 @@ where
         .map_err(|e| e.to_string())
 }
 
+#[cfg(desktop)]
 fn mic_error(e: impl std::fmt::Display) -> String {
     let m = e.to_string();
     if m.to_lowercase().contains("permission") || m.to_lowercase().contains("denied") {
@@ -98,6 +112,7 @@ fn mic_error(e: impl std::fmt::Display) -> String {
     }
 }
 
+#[cfg(desktop)]
 /// Records until `stop` fires or MAX_SECONDS pass; sends a level (0–1) about 10 times a second.
 fn record(app: AppHandle, stop: mpsc::Receiver<()>, ready: mpsc::Sender<Result<(), String>>) -> Result<Recording, String> {
     let buf = Arc::new(Mutex::new(Vec::<f32>::new()));
@@ -167,6 +182,7 @@ fn record(app: AppHandle, stop: mpsc::Receiver<()>, ready: mpsc::Sender<Result<(
     Ok(Recording { samples, rate })
 }
 
+#[cfg(desktop)]
 #[tauri::command]
 pub fn rec_start(app: AppHandle) -> Result<(), String> {
     let mut active = ACTIVE.lock().unwrap_or_else(|e| e.into_inner());
@@ -190,19 +206,50 @@ pub fn rec_start(app: AppHandle) -> Result<(), String> {
     }
 }
 
+/// Trims the silence, keeps the speech for `asr_transcribe` and returns it as a WAV.
+fn keep(rec: &Recording) -> Result<Vec<u8>, String> {
+    let speech = trim(rec).ok_or("I didn't hear anything. Check that the right microphone is selected and try again.")?;
+    let bytes = crate::voice::wav(&speech.samples, speech.rate);
+    *LAST.lock().unwrap_or_else(|e| e.into_inner()) = Some(speech);
+    Ok(bytes)
+}
+
 /// Stops recording and returns the speech as a WAV (silence trimmed).
+#[cfg(desktop)]
 #[tauri::command]
 pub fn rec_stop() -> Result<tauri::ipc::Response, String> {
     let a = ACTIVE.lock().unwrap_or_else(|e| e.into_inner()).take().ok_or("not recording")?;
     let _ = a.stop.send(());
     let rec = a.join.join().map_err(|_| "recording failed".to_string())??;
-    let speech = trim(&rec).ok_or("I didn't hear anything. Check that the right microphone is selected and try again.")?;
-    let bytes = crate::voice::wav(&speech.samples, speech.rate);
-    *LAST.lock().unwrap_or_else(|e| e.into_inner()) = Some(speech);
-    Ok(tauri::ipc::Response::new(bytes))
+    Ok(tauri::ipc::Response::new(keep(&rec)?))
+}
+
+/// Mono samples recorded by the webview: little-endian f32 values, at most MAX_SECONDS long.
+pub fn parse_samples(body: &[u8], rate: u32) -> Result<Recording, String> {
+    if !(8000..=96000).contains(&rate) {
+        return Err("bad sample rate".into());
+    }
+    if body.len() % 4 != 0 {
+        return Err("bad recording".into());
+    }
+    let cap = rate as usize * MAX_SECONDS as usize;
+    let samples: Vec<f32> = body.chunks_exact(4).take(cap).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).map(|v| if v.is_finite() { v.clamp(-1.0, 1.0) } else { 0.0 }).collect();
+    Ok(Recording { samples, rate })
+}
+
+/// Phones: the webview recorded the speech; the raw request body holds the samples (see
+/// `parse_samples`) and the `x-sample-rate` header the rate. Returns the speech as a WAV.
+#[tauri::command]
+pub fn rec_submit(request: tauri::ipc::Request<'_>) -> Result<tauri::ipc::Response, String> {
+    let rate: u32 = request.headers().get("x-sample-rate").and_then(|v| v.to_str().ok()).and_then(|v| v.parse().ok()).ok_or("missing sample rate")?;
+    let tauri::ipc::InvokeBody::Raw(body) = request.body() else {
+        return Err("expected raw samples".into());
+    };
+    Ok(tauri::ipc::Response::new(keep(&parse_samples(body, rate)?)?))
 }
 
 /// Stops recording and throws it away.
+#[cfg(desktop)]
 #[tauri::command]
 pub fn rec_cancel() {
     if let Some(a) = ACTIVE.lock().unwrap_or_else(|e| e.into_inner()).take() {
@@ -227,6 +274,19 @@ mod tests {
         assert!(trim(&Recording { samples: vec![0.001; rate], rate: rate as u32 }).is_none());
     }
 
+    #[test]
+    fn reads_samples_from_the_webview() {
+        let vals = [0.5f32, -0.25, 2.0, f32::NAN];
+        let body: Vec<u8> = vals.iter().flat_map(|v| v.to_le_bytes()).collect();
+        let r = parse_samples(&body, 16000).unwrap();
+        assert_eq!(r.samples, vec![0.5, -0.25, 1.0, 0.0]);
+        assert!(parse_samples(&body[..3], 16000).is_err());
+        assert!(parse_samples(&body, 100).is_err());
+        let long = vec![0u8; 8000 * 4 * (MAX_SECONDS as usize + 5)];
+        assert_eq!(parse_samples(&long, 8000).unwrap().samples.len(), 8000 * MAX_SECONDS as usize);
+    }
+
+    #[cfg(desktop)]
     #[test]
     fn mixes_channels_to_mono() {
         let buf = Mutex::new(Vec::new());

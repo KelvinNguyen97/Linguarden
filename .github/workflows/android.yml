@@ -1,0 +1,75 @@
+name: Android
+
+# Builds a debug APK (installable on a phone for testing) and keeps it as a download on the run's
+# page for 14 days. Runs on pull requests that touch the app, and by hand from the Actions tab.
+#
+# Built-in AI needs the Firebase web config as repository *variables* (Settings → Secrets and
+# variables → Actions → Variables), see docs/MOBILE.md. Without them the APK still works with
+# an own OpenRouter or Gemini key.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "apps/**"
+      - "packages/**"
+      - "pnpm-lock.yaml"
+      - ".github/workflows/android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Android NDK
+        run: |
+          sdkmanager --install "ndk;27.2.12479018" > /dev/null
+          echo "NDK_HOME=$ANDROID_SDK_ROOT/ndk/27.2.12479018" >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Firebase config for built-in AI
+        working-directory: apps/desktop
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
+          VITE_CLOUD_AI_REGION: ${{ vars.VITE_CLOUD_AI_REGION }}
+          VITE_APPCHECK_DEBUG_TOKEN: ${{ secrets.VITE_APPCHECK_DEBUG_TOKEN }}
+        run: |
+          for k in VITE_FIREBASE_API_KEY VITE_FIREBASE_PROJECT_ID VITE_FIREBASE_APP_ID VITE_RECAPTCHA_ENTERPRISE_SITE_KEY VITE_CLOUD_AI_REGION VITE_APPCHECK_DEBUG_TOKEN; do
+            printf '%s=%s\n' "$k" "${!k}"
+          done > .env.local
+      - name: Android project
+        working-directory: apps/desktop
+        run: |
+          pnpm tauri android init --ci
+          node scripts/android-manifest.mjs
+      - name: Build
+        working-directory: apps/desktop
+        run: pnpm tauri android build --debug --apk --target aarch64 --target x86_64 --ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linguarden-android-debug
+          path: apps/desktop/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
+          retention-days: 14
+          if-no-files-found: error

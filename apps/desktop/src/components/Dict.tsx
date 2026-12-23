@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { BookA, Check, Plus, RotateCcw, Volume2, X } from "lucide-react";
 import { charCards, hasDict, lookup, onDictChange, type CharCard, type Hit } from "../lib/dict";
 import { displayNote, isHan } from "../lib/lookup";
+import { isMobile } from "../lib/platform";
 import { speak, speechAvailable } from "../lib/speech";
 import { store } from "../lib/store";
 
@@ -197,16 +198,37 @@ export function LookupPopup({ lang, onOpen }: { lang: string; onOpen: (word: str
       if (e.key === "Escape") setPop(null);
       else if (e.shiftKey) onUp(e);
     };
+    // touch screens: a long press selects a word without any mouseup; wait until the selection settles
+    let selTimer = 0;
+    let shown = "";
+    const onSelection = () => {
+      window.clearTimeout(selTimer);
+      selTimer = window.setTimeout(() => {
+        const s = pageSelection();
+        if (!s) {
+          shown = "";
+          return;
+        }
+        if (s.text === shown) return;
+        shown = s.text;
+        setPop({ ...s, hits: null });
+        void lookup(lang, s.text, 5).then((hits) => setPop((p) => (p && p.text === s.text ? { ...p, hits } : p)));
+      }, 450);
+    };
     document.addEventListener("mouseup", onUp);
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keyup", onKey);
+    if (isMobile) document.addEventListener("selectionchange", onSelection);
+    // phones resize the page when the keyboard opens, which shouldn't close the popup
     const close = () => setPop(null);
-    window.addEventListener("resize", close);
+    if (!isMobile) window.addEventListener("resize", close);
     return () => {
       window.clearTimeout(timer);
+      window.clearTimeout(selTimer);
       document.removeEventListener("mouseup", onUp);
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("keyup", onKey);
+      document.removeEventListener("selectionchange", onSelection);
       window.removeEventListener("resize", close);
     };
   }, [ready, lang]);

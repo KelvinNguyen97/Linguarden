@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
-import { Bot, Check, Cpu, Download, KeyRound, Laptop, RefreshCw, Sparkles, Terminal, Upload } from "lucide-react";
-import { activeLlm, aiReady, allowanceLeft, DAILY_ALLOWANCE, getAiSettings, setAiSettings, type AiSettings, type ProviderKind } from "../lib/ai";
+import { Bot, Check, Cloud, Cpu, Download, KeyRound, Laptop, Network, RefreshCw, Sparkles, Terminal, Upload } from "lucide-react";
+import { activeLlm, aiReady, allowanceLeft, DAILY_ALLOWANCE, DEFAULT_AI, DEFAULT_OPENROUTER_MODEL, getAiSettings, providerAvailable, setAiSettings, type AiSettings, type ProviderKind } from "../lib/ai";
 import { builtinAiConfigured } from "../lib/builtinAi";
+import { cloudModels, type CloudModels } from "../lib/cloudAi";
 import { aiErrorMessage } from "../lib/live";
 import { detectProviders, type ProviderDetection } from "../lib/native";
-import { inTauri } from "../lib/platform";
+import { inTauri, isMobile } from "../lib/platform";
 import { store } from "../lib/store";
 import { loadAppearance, saveAppearance, type Appearance } from "../lib/appearance";
 import { checkForUpdate, openDownload, type UpdateInfo } from "../lib/update";
@@ -16,11 +17,13 @@ import { AsrSettings } from "../components/AsrSettings";
 
 const PROVIDERS: { kind: ProviderKind; icon: typeof Bot; color: string }[] = [
   { kind: "builtin", icon: Sparkles, color: "var(--accent)" },
+  { kind: "cloud", icon: Cloud, color: "var(--accent)" },
   { kind: "codex", icon: Terminal, color: "#10a37f" },
   { kind: "claude", icon: Bot, color: "#d97757" },
   { kind: "ollama", icon: Cpu, color: "#555" },
   { kind: "lmstudio", icon: Laptop, color: "#6e56cf" },
   { kind: "gemini_key", icon: KeyRound, color: "var(--blue)" },
+  { kind: "openrouter_key", icon: Network, color: "#6467f2" },
 ];
 
 const INSTALL: Partial<Record<ProviderKind, string>> = {
@@ -35,7 +38,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
   const { t } = useTranslation();
   const [det, setDet] = useState<ProviderDetection | null>(null);
   const [ai, setAi] = useState<AiSettings | null>(null);
-  const firstKind: ProviderKind = builtinAiConfigured ? "builtin" : "codex";
+  const firstKind: ProviderKind = providerAvailable(DEFAULT_AI.provider) ? DEFAULT_AI.provider : isMobile ? "openrouter_key" : "codex";
   const [sel, setSel] = useState<ProviderKind>(firstKind);
   const [draft, setDraft] = useState<AiSettings>({ provider: firstKind });
   const [test, setTest] = useState<string>("");
@@ -44,6 +47,7 @@ export function Settings({ onChange }: { onChange: () => void }) {
   const [dataNote, setDataNote] = useState("");
   const [appearance, setAppearance] = useState<Appearance>("system");
   const [upd, setUpd] = useState<UpdateInfo | "checking" | "error" | null>(null);
+  const [cloud, setCloud] = useState<CloudModels | "loading" | "error" | null>(null);
 
   const load = useCallback(async () => {
     setDet(await detectProviders());
@@ -61,10 +65,16 @@ export function Settings({ onChange }: { onChange: () => void }) {
     setDraft(ai?.provider === sel ? ai : { provider: sel });
     setTest("");
   }, [sel, ai]);
+  useEffect(() => {
+    if (sel !== "cloud" || cloud) return;
+    setCloud("loading");
+    cloudModels().then(setCloud, () => setCloud("error"));
+  }, [sel, cloud]);
 
   const status = (k: ProviderKind): Status => {
-    if (k === "builtin") return builtinAiConfigured ? { label: t("settings.ready"), tone: "ok" } : { label: t("settings.notInBuild"), tone: "" };
+    if (k === "builtin" || k === "cloud") return providerAvailable(k) ? { label: t("settings.ready"), tone: "ok" } : { label: t("settings.notInBuild"), tone: "" };
     if (k === "gemini_key") return ai?.geminiKey ? { label: t("settings.keySaved"), tone: "ok" } : { label: t("settings.notSet"), tone: "" };
+    if (k === "openrouter_key") return ai?.openrouterKey ? { label: t("settings.keySaved"), tone: "ok" } : { label: t("settings.notSet"), tone: "" };
     if (!det) return { label: "…", tone: "" };
     if (k === "codex" || k === "claude") {
       const c = det[k];
@@ -122,10 +132,10 @@ export function Settings({ onChange }: { onChange: () => void }) {
 
       <div className="spread" style={{ margin: "8px 4px" }}>
         <h3 className="section" style={{ margin: 0 }}>{t("settings.aiProvider")}</h3>
-        <button type="button" className="btn bordered" onClick={() => void load()}><RefreshCw /> {t("settings.recheck")}</button>
+        {!isMobile && <button type="button" className="btn bordered" onClick={() => void load()}><RefreshCw /> {t("settings.recheck")}</button>}
       </div>
       <div className="group">
-        {PROVIDERS.filter((p) => p.kind !== "builtin" || builtinAiConfigured).map(({ kind, icon: Icon, color }) => {
+        {PROVIDERS.filter((p) => providerAvailable(p.kind)).map(({ kind, icon: Icon, color }) => {
           const s = status(kind);
           const inUse = !!ai && ai.provider === kind && aiReady(ai);
           return (
@@ -142,6 +152,21 @@ export function Settings({ onChange }: { onChange: () => void }) {
       <div className="card vstack" style={{ marginTop: 12 }}>
         <div className="spread"><b>{t(`provider.${sel}`)}</b><span className={`badge ${st.tone}`}>{st.label}</span></div>
         {sel === "builtin" && <p className="note">{builtinAiConfigured ? t("settings.builtinInfo", { left, total: DAILY_ALLOWANCE }) : t("settings.builtinMissing")}</p>}
+        {sel === "cloud" && (
+          <>
+            <p className="note">{t("settings.cloudInfo", { left, total: DAILY_ALLOWANCE })}</p>
+            {cloud === "loading" && <p className="note">{t("settings.modelsLoading")}</p>}
+            {cloud === "error" && <p className="note err">{t("settings.modelsError")} <button type="button" className="btn link" onClick={() => setCloud(null)}>{t("settings.recheck")}</button></p>}
+            {cloud && typeof cloud === "object" && cloud.models.length > 1 && (
+              <label className="hstack">{t("settings.model")}
+                <select className="pop" style={{ flex: 1 }} value={draft.model ?? ""} onChange={(e) => setDraft({ provider: "cloud", ...(e.target.value ? { model: e.target.value } : {}) })}>
+                  <option value="">{t("settings.defaultModel", { model: cloud.defaultModel })}</option>
+                  {cloud.models.filter((m) => m !== cloud.defaultModel).map((m) => <option key={m}>{m}</option>)}
+                </select>
+              </label>
+            )}
+          </>
+        )}
         {(sel === "codex" || sel === "claude") && det && !det[sel].installed && (
           <div className="vstack" style={{ gap: 6 }}>
             <span className="note">{t("settings.installHint")}</span>
@@ -158,6 +183,17 @@ export function Settings({ onChange }: { onChange: () => void }) {
               </select>
             </label>
           ) : <p className="note">{t(sel === "ollama" ? "settings.ollamaHint" : "settings.lmstudioHint")}</p>
+        )}
+        {sel === "openrouter_key" && (
+          <>
+            <label className="hstack">{t("settings.key")}
+              <input className="field" type="password" style={{ flex: 1 }} value={draft.openrouterKey ?? ""} placeholder="sk-or-…" onChange={(e) => setDraft({ ...draft, openrouterKey: e.target.value.trim() })} />
+            </label>
+            <label className="hstack">{t("settings.model")}
+              <input className="field" style={{ flex: 1 }} value={draft.model ?? ""} placeholder={DEFAULT_OPENROUTER_MODEL} autoCapitalize="off" autoCorrect="off" spellCheck={false} onChange={(e) => setDraft({ ...draft, model: e.target.value.trim() || undefined })} />
+            </label>
+            <p className="note">{t("settings.openrouterModelHint")}</p>
+          </>
         )}
         {sel === "gemini_key" && (
           <label className="hstack">{t("settings.key")}
@@ -209,16 +245,21 @@ export function Settings({ onChange }: { onChange: () => void }) {
       </div>
       {dataNote && <p className="note selectable">{dataNote}</p>}
 
-      <h3 className="section">{t("update.about")}</h3>
-      <div className="group">
-        <div className="row">
-          <div className="grow">Linguarden<small>{upd && typeof upd === "object" ? t("update.version", { version: upd.current }) : t("update.versionUnknown")}</small></div>
-          {upd && typeof upd === "object" && upd.newer && <button type="button" className="btn prominent" onClick={() => void openDownload(upd.url)}>{t("update.download")} {upd.latest}</button>}
-          <button type="button" className="btn bordered" disabled={!inTauri || upd === "checking"} onClick={() => { setUpd("checking"); checkForUpdate().then((u) => setUpd(u), () => setUpd("error")); }}>{t("update.check")}</button>
-        </div>
-      </div>
-      {upd === "error" && <p className="note err">{t("update.error")}</p>}
-      {upd && typeof upd === "object" && !upd.newer && <p className="note">{t("update.upToDate")}</p>}
+      {/* phones get updates from the app store */}
+      {!isMobile && (
+        <>
+          <h3 className="section">{t("update.about")}</h3>
+          <div className="group">
+            <div className="row">
+              <div className="grow">Linguarden<small>{upd && typeof upd === "object" ? t("update.version", { version: upd.current }) : t("update.versionUnknown")}</small></div>
+              {upd && typeof upd === "object" && upd.newer && <button type="button" className="btn prominent" onClick={() => void openDownload(upd.url)}>{t("update.download")} {upd.latest}</button>}
+              <button type="button" className="btn bordered" disabled={!inTauri || upd === "checking"} onClick={() => { setUpd("checking"); checkForUpdate().then((u) => setUpd(u), () => setUpd("error")); }}>{t("update.check")}</button>
+            </div>
+          </div>
+          {upd === "error" && <p className="note err">{t("update.error")}</p>}
+          {upd && typeof upd === "object" && !upd.newer && <p className="note">{t("update.upToDate")}</p>}
+        </>
+      )}
     </div>
   );
 }

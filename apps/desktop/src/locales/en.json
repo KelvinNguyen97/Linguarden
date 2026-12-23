@@ -22,7 +22,9 @@
     "writing": "Writing",
     "reading": "Reading",
     "dictionary": "Dictionary",
-    "speaking": "Speaking"
+    "speaking": "Speaking",
+    "menu": "Menu",
+    "closeMenu": "Close menu"
   },
   "side": {
     "left": "{{left}} of {{total}} AI actions left",
@@ -155,6 +157,8 @@
   "provider": {
     "builtin": "Built-in AI",
     "builtinSub": "Google Gemini · included, no setup",
+    "cloud": "Built-in AI",
+    "cloudSub": "many models through OpenRouter · included, no setup",
     "codex": "ChatGPT plan",
     "codexSub": "via Codex CLI · uses your ChatGPT subscription",
     "claude": "Claude plan",
@@ -164,7 +168,9 @@
     "lmstudio": "LM Studio",
     "lmstudioSub": "local model on this computer · offline, free",
     "gemini_key": "Own Gemini key",
-    "gemini_keySub": "free key from Google AI Studio · no daily limit from Linguarden"
+    "gemini_keySub": "free key from Google AI Studio · no daily limit from Linguarden",
+    "openrouter_key": "Own OpenRouter key",
+    "openrouter_keySub": "your OpenRouter account · its own prices and limits"
   },
   "settings": {
     "title": "Settings",
@@ -185,6 +191,11 @@
     "inUse": "In use",
     "builtinInfo": "{{left}} of {{total}} AI actions left today. Ready-made questions don't count.",
     "builtinMissing": "Built-in AI isn't configured in this build yet (Firebase setup pending). Use another provider meanwhile.",
+    "cloudInfo": "{{left}} of {{total}} AI actions left today. Ready-made questions don't count. The default model is a good start.",
+    "modelsLoading": "Loading models…",
+    "modelsError": "Couldn't load the list of models.",
+    "defaultModel": "Default ({{model}})",
+    "openrouterModelHint": "Any model id from openrouter.ai/models. Empty means openrouter/auto.",
     "installHint": "Not installed. Run this in Terminal, then press Check again:",
     "cliInfo": "Runs the official command-line tool you're signed into. Requests count against your plan's limits.",
     "ollamaHint": "Start Ollama and download a model (e.g. qwen3:8b), then press Check again.",
@@ -221,6 +232,8 @@
     "auth": "You're signed out of your AI provider.",
     "limit": "Your AI provider's usage limit was reached.",
     "allowance": "Today's built-in AI actions are used up. They refresh tomorrow.",
+    "busy": "Built-in AI is busy for everyone right now. Try again in a while.",
+    "unavailable": "Built-in AI isn't available right now.",
     "offline": "You're offline.",
     "failed": "The AI request failed."
   },
