@@ -56,6 +56,18 @@
       "signingIdentity": "-",
       "entitlements": "./Entitlements.plist",
       "infoPlist": "./Info.plist"
+    },
+    "linux": {
+      "deb": {
+        "depends": [
+          "libasound2"
+        ]
+      },
+      "rpm": {
+        "depends": [
+          "alsa-lib"
+        ]
+      }
     }
   },
   "plugins": {
