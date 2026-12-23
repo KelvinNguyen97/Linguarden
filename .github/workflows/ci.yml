@@ -24,6 +24,24 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter @linguarden/desktop build:web
 
+  functions:
+    name: AI proxy (Cloud Functions) tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firebase/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/functions/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
   rust:
     name: Rust check (${{ matrix.os }})
     strategy:
@@ -42,6 +60,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: apps/desktop/src-tauri
+      # rust-cache brings back the folder of downloaded sherpa-onnx libraries without the
+      # libraries in it, and sherpa-onnx's build script then skips the download: always start it
+      # afresh, and rebuild the crate so its build script runs again.
+      - name: Fresh sherpa-onnx libraries
+        shell: bash
+        run: |
+          rm -rf apps/desktop/src-tauri/target/sherpa-onnx-prebuilt
+          cargo clean --manifest-path apps/desktop/src-tauri/Cargo.toml -p sherpa-onnx-sys
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:

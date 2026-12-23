@@ -19,11 +19,19 @@ tauri-plugin-sql = { version = "2.6", features = ["sqlite"] }
 tauri-plugin-opener = "2.7"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-ureq = { version = "2", features = ["json", "native-certs"] }
 harper-core = "3.2"
 flate2 = "1"
 sha2 = "0.10.9"
 sherpa-onnx = "2.0.4"
 tar = "0.4.47"
 bzip2 = "0.5.2"
+
+# Desktop: the operating system's certificate store (works behind company proxies) and cpal for
+# the microphone. Phones use the bundled web root certificates and record in the webview
+# (see docs/MOBILE.md).
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+ureq = { version = "2", features = ["json", "native-certs"] }
 cpal = "0.18"
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+ureq = { version = "2", features = ["json"] }

@@ -9,36 +9,15 @@
  *   VITE_RECAPTCHA_ENTERPRISE_SITE_KEY=...   (optional: App Check)
  *   VITE_GEMINI_MODEL=...                    (optional: defaults below)
  *
- * The Firebase web config is not a secret (it identifies the project), but abuse
- * protection relies on App Check plus quota caps on the Google Cloud project.
+ * The Firebase app and App Check are set up in firebase.ts.
  */
-import { initializeApp, type FirebaseApp } from "firebase/app";
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "firebase/app-check";
 import { getAI, getGenerativeModel, GoogleAIBackend } from "firebase/ai";
+import { firebase, firebaseConfigured } from "./firebase";
 
 const env = import.meta.env;
 const DEFAULT_MODEL = "gemini-3.8-flash"; // same default as tools/content-gen; override with VITE_GEMINI_MODEL
 
-export const builtinAiConfigured = Boolean(env.VITE_FIREBASE_API_KEY && env.VITE_FIREBASE_PROJECT_ID && env.VITE_FIREBASE_APP_ID);
-
-let app: FirebaseApp | null = null;
-
-function firebase(): FirebaseApp {
-  if (app) return app;
-  app = initializeApp({
-    apiKey: env.VITE_FIREBASE_API_KEY,
-    projectId: env.VITE_FIREBASE_PROJECT_ID,
-    appId: env.VITE_FIREBASE_APP_ID,
-    authDomain: `${env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com`,
-  });
-  if (env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY) {
-    initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider(env.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY),
-      isTokenAutoRefreshEnabled: true,
-    });
-  }
-  return app;
-}
+export const builtinAiConfigured = firebaseConfigured;
 
 export interface SpikeResult {
   ok: boolean;

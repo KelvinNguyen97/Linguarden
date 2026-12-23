@@ -404,3 +404,66 @@ input.field { user-select: text; }
 @media (max-height: 680px) { .side-foot { display: none; } .nav-label { padding-top: 8px; } }
 .window { grid-template-rows: minmax(0, 1fr); }
 .sidebar { min-height: 0; }
+
+/* ---------- phones (and narrow browser windows) ----------
+ * The sidebar becomes a drawer that slides in from the left; a slim bar on top opens it.
+ * Sizes follow touch guidelines (44px targets, 16px text in fields so the page doesn't zoom).
+ */
+.mobile-bar, .scrim { display: none; }
+@media (max-width: 640px) {
+  .window { display: block; height: 100%; }
+  .mobile-bar {
+    display: flex; align-items: center; gap: 6px;
+    position: fixed; z-index: 10; top: 0; left: 0; right: 0;
+    height: calc(52px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 10px 0 6px;
+    border-radius: 0; border-width: 0 0 0.5px 0;
+  }
+  .mobile-bar .btn.icon { width: 44px; height: 44px; }
+  .mobile-bar .btn.icon svg { width: 22px; height: 22px; }
+  .mobile-title { flex: 1; font-weight: 600; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lang-pill.mobile-pill { margin: 0; padding: 6px 12px; gap: 4px; font-size: 13px; display: flex; align-items: center; }
+  .mobile-pill b { font-size: 11px; color: var(--label-2); letter-spacing: 0.04em; }
+  .mobile-pill .count { margin-left: 4px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--red); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+
+  .scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(0, 0, 0, 0.35); animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  .sidebar {
+    position: fixed; z-index: 30; top: 0; bottom: 0; left: 0; width: min(300px, 84vw);
+    margin: 0; border-radius: 0 var(--r-pane) var(--r-pane) 0;
+    padding: calc(14px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+    background: var(--surface); overflow: hidden;
+    transform: translateX(-105%); transition: transform .22s ease, visibility .22s; visibility: hidden;
+  }
+  .sidebar.open { transform: none; visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { .sidebar { transition: none; } .scrim { animation: none; } }
+  .side-drag { display: none; }
+  /* undo the icon-only rail of narrow desktop windows */
+  .sidebar .label-text, .brand span, .pill-full { display: inline; }
+  .lang-pill svg { display: inline-block; }
+  .nav-label, .side-foot { display: block; }
+  .sidebar .side-alert, .sidebar .lang-pill .pill-short { display: none; }
+  .sidebar .lang-pill { justify-content: space-between; padding: 9px 12px; margin: 0 2px 10px; font-size: inherit; font-weight: inherit; }
+  .menu { right: 0; width: auto; }
+  .nav button { justify-content: flex-start; padding: 11px 10px; }
+  .nav .count { position: static; margin-left: auto; min-width: 0; height: auto; padding: 0; background: none; color: var(--label-2); font-size: 12px; line-height: inherit; }
+
+  .toolbar { display: none; }
+  .content { height: 100%; }
+  .page { height: 100%; padding: calc(64px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+  .title { font-size: 22px; }
+  .subtitle { margin-bottom: 14px; }
+  .btn { height: 40px; }
+  .btn.icon { width: 40px; }
+  .btn.lg { height: 46px; }
+  select.pop, input.field { height: 42px; font-size: 16px; }
+  .field-area { font-size: 16px; }
+  .row { flex-wrap: wrap; }
+  .card { padding: 14px; }
+  .group .row .grow { min-width: 60%; }
+  .grades { gap: 6px; }
+  .grades button { padding: 12px 4px; }
+  .flash { padding: 24px 14px; }
+  .flash .word { font-size: 48px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lookup-pop { max-width: calc(100vw - 16px); }
+}

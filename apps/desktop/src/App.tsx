@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BarChart3, BookA, BookOpenText, Check, CircleAlert, ChevronDown, MessagesSquare, Mic, PenLine, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
+import { BarChart3, BookA, BookOpenText, Check, CircleAlert, ChevronDown, Menu as MenuIcon, MessagesSquare, Mic, PenLine, FileText, Headphones, Home as HomeIcon, Library as LibraryIcon, ListChecks, RefreshCcw, Settings as SettingsIcon } from "lucide-react";
 import { Home } from "./screens/Home";
 import { Quiz } from "./screens/Quiz";
 import { Listening } from "./screens/Listening";
@@ -24,6 +24,7 @@ import { trackFor, tracks } from "@linguarden/exams";
 import { levelLabel, TrackContext, type TrackState } from "./lib/track";
 import { dailyUpdateCheck, openDownload, type UpdateInfo } from "./lib/update";
 import { stats, store } from "./lib/store";
+import { isMobile } from "./lib/platform";
 
 export type Screen = "home" | "review" | "quiz" | "drill" | "listening" | "mock" | "placement" | "progress" | "tutor" | "writing" | "reading" | "speaking" | "dictionary" | "library" | "settings";
 
@@ -60,6 +61,8 @@ export function App() {
   const [exam, setExam] = useState("jlpt");
   const [level, setLevelState] = useState("N5");
   const [menu, setMenu] = useState(false);
+  /** Phones: the sidebar slides in over the page. */
+  const [drawer, setDrawer] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const track = trackFor(exam);
   const [update, setUpdate] = useState<UpdateInfo | null>(null);
@@ -77,7 +80,7 @@ export function App() {
       await ensureSample();
       const savedExam = (await store.getSetting<string>("track")) ?? "jlpt";
       setExam(savedExam);
-      void dailyUpdateCheck().then(setUpdate);
+      if (!isMobile) void dailyUpdateCheck().then(setUpdate); // phones update from the app store
       void autoPickProvider().then((p) => { if (p) bump(); }).catch(() => {});
       setLevelState((await store.getSetting<string>(`level:${savedExam}`)) ?? (await store.getSetting<string>("level")) ?? trackFor(savedExam).profile.levels[0]!);
     })();
@@ -101,6 +104,13 @@ export function App() {
     window.addEventListener("keydown", esc);
     return () => { window.removeEventListener("mousedown", close); window.removeEventListener("keydown", esc); };
   }, [menu]);
+  useEffect(() => {
+    if (!drawer) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setDrawer(false); };
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [drawer]);
+  const go = useCallback((s: Screen) => { setScreen(s); setDrawer(false); }, []);
 
   const ctx: TrackState = useMemo(() => ({
     track,
@@ -118,7 +128,7 @@ export function App() {
   }), [track, level]);
 
   const navButton = (n: (typeof NAV)[number]) => (
-    <button key={n.id} type="button" className={screen === n.id || (n.id === "quiz" && screen === "drill") ? "on" : ""} aria-current={screen === n.id ? "page" : undefined} aria-label={n.id === "review" && due > 0 ? `${t(`nav.${n.id}`)} (${due})` : t(`nav.${n.id}`)} title={t(`nav.${n.id}`)} onClick={() => setScreen(n.id)}>
+    <button key={n.id} type="button" className={screen === n.id || (n.id === "quiz" && screen === "drill") ? "on" : ""} aria-current={screen === n.id ? "page" : undefined} aria-label={n.id === "review" && due > 0 ? `${t(`nav.${n.id}`)} (${due})` : t(`nav.${n.id}`)} title={t(`nav.${n.id}`)} onClick={() => go(n.id)}>
       <n.icon />
       <span className="label-text">{t(`nav.${n.id}`)}</span>
       {n.id === "review" && due > 0 && <span className="count">{due}</span>}
@@ -128,7 +138,15 @@ export function App() {
   return (
     <TrackContext.Provider value={ctx}>
     <div className="window">
-      <aside className="sidebar glass">
+      <header className="mobile-bar glass">
+        <button type="button" className="btn icon" aria-label={t("nav.menu")} aria-expanded={drawer} onClick={() => setDrawer(true)}><MenuIcon /></button>
+        <span className="mobile-title">{t(`nav.${screen}`)}</span>
+        <button type="button" className="lang-pill mobile-pill" onClick={() => setDrawer(true)} aria-label={`${track.nativeName} · ${levelLabel(track.profile, level)}`}>
+          <b>{track.language.toUpperCase()}</b> {level}{due > 0 && <span className="count">{due}</span>}
+        </button>
+      </header>
+      {drawer && <div className="scrim" onClick={() => setDrawer(false)} aria-hidden="true" />}
+      <aside className={`sidebar glass${drawer ? " open" : ""}`} aria-label={t("nav.main")}>
         <div className="drag side-drag" data-tauri-drag-region />
         <div className="brand"><Logo /><span>Linguarden</span></div>
         <div ref={menuRef} style={{ position: "relative" }}>
@@ -165,13 +183,13 @@ export function App() {
           {NAV.filter((n) => n.group === "app").map(navButton)}
         </nav>
         {ai && !aiReady(ai) && (
-          <button type="button" className="side-alert" title={t("side.notSetUp")} aria-label={`${t("side.notSetUp")}. ${t("side.choose")}`} onClick={() => setScreen("settings")}><CircleAlert /></button>
+          <button type="button" className="side-alert" title={t("side.notSetUp")} aria-label={`${t("side.notSetUp")}. ${t("side.choose")}`} onClick={() => go("settings")}><CircleAlert /></button>
         )}
         <div className="side-foot">
           {ai && !aiReady(ai) ? (
             <>
               <strong>{t("side.notSetUp")}</strong>
-              <button type="button" className="btn bordered" style={{ height: 26, marginTop: 4 }} onClick={() => setScreen("settings")}>{t("side.choose")}</button>
+              <button type="button" className="btn bordered" style={{ height: 26, marginTop: 4 }} onClick={() => go("settings")}>{t("side.choose")}</button>
             </>
           ) : ai && usesAllowance(ai) ? (
             <>
