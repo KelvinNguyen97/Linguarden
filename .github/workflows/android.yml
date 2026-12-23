@@ -47,7 +47,9 @@ jobs:
         shell: bash
         run: |
           rm -rf apps/desktop/src-tauri/target/sherpa-onnx-prebuilt
-          cargo clean --manifest-path apps/desktop/src-tauri/Cargo.toml -p sherpa-onnx-sys
+          for t in aarch64-linux-android x86_64-linux-android; do
+            cargo clean --manifest-path apps/desktop/src-tauri/Cargo.toml -p sherpa-onnx-sys --target "$t"
+          done
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
