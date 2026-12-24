@@ -182,6 +182,7 @@ export function LookupPopup({ lang, onOpen }: { lang: string; onOpen: (word: str
     let timer = 0;
     const onUp = (e: MouseEvent | KeyboardEvent) => {
       if (e.target instanceof Element && e.target.closest(".lookup-pop")) return;
+      if (e instanceof MouseEvent && e.button !== 0) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
         const s = pageSelection();
@@ -192,7 +193,11 @@ export function LookupPopup({ lang, onOpen }: { lang: string; onOpen: (word: str
     };
     const onDown = (e: MouseEvent) => {
       if (e.target instanceof Element && e.target.closest(".lookup-pop")) return;
+      window.clearTimeout(timer);
       setPop(null);
+      // Clicking a button or other unselectable area keeps the old selection, and mouseup would
+      // then reopen the popup for it. Shift+click extends the selection, so leave that alone.
+      if (e.button === 0 && !e.shiftKey) window.getSelection()?.removeAllRanges();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPop(null);
